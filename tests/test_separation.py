@@ -106,6 +106,27 @@ class TestSeparationSynthetic(unittest.TestCase):
         self.assertAlmostEqual(st.t_quantile(0.975, 10), 2.228, delta=0.01)
         self.assertAlmostEqual(st.t_p_two_sided(0.0, 30), 1.0, delta=1e-9)
 
+    def test_dedupe_by_id_keeps_first(self):
+        rows = [
+            {"id": "a-1", "strat": "conf", "barTs": 1_754_000_000_000,
+             "scoreAdj": 80.0, "rMultiple": 1.0},
+            # Duplicat la livrare at-least-once (același id, R diferit) —
+            # trebuie eliminat, păstrat primul.
+            {"id": "a-1", "strat": "conf", "barTs": 1_754_000_000_000,
+             "scoreAdj": 80.0, "rMultiple": -5.0},
+            {"id": "b-1", "strat": "conf", "barTs": 1_754_000_000_000,
+             "scoreAdj": 65.0, "rMultiple": 0.5},
+            # Rând fără id — păstrat (nu poate fi deduplicat).
+            {"strat": "conf", "barTs": 1_754_000_000_000,
+             "scoreAdj": 90.0, "rMultiple": 2.0},
+        ]
+        prep = st.prepare(rows)
+        self.assertEqual(prep["duplicates_removed"], 1)
+        self.assertEqual(len(prep["resolved"]), 3)
+        self.assertAlmostEqual(sum(d["r"] for d in prep["resolved"]), 3.5)
+        report = st.render_report(prep)
+        self.assertIn("Duplicate pe id eliminate", report)
+
     def test_report_renders(self):
         report = st.render_report(self.prep)
         self.assertIn("Primar (pre-înregistrat): 75+ vs 60–74", report)

@@ -142,8 +142,26 @@ def load_rows(input_path=None):
     return data if isinstance(data, list) else []
 
 
+def dedupe_rows_by_id(rows):
+    """Deduplică pe id, păstrează primul rând. Protecție la livrarea
+    at-least-once a jurnalului (POST reușit cu răspuns pierdut → rândul
+    poate ajunge de două ori). Rândurile fără id se păstrează toate."""
+    seen, out, dups = set(), [], 0
+    for r in rows:
+        rid = r.get("id") if isinstance(r, dict) else None
+        if rid is not None:
+            if rid in seen:
+                dups += 1
+                continue
+            seen.add(rid)
+        out.append(r)
+    return out, dups
+
+
 def prepare(rows):
-    """Filtrează stratul conf; rezolvat = rMultiple prezent."""
+    """Filtrează stratul conf; rezolvat = rMultiple prezent.
+    Deduplică întâi pe id (păstrează primul) — vezi dedupe_rows_by_id."""
+    rows, duplicates_removed = dedupe_rows_by_id(rows)
     conf = [r for r in rows if r.get("strat") == "conf"]
     resolved, unresolved, below60 = [], 0, 0
     for r in conf:
@@ -163,8 +181,9 @@ def prepare(rows):
             "scoreAdj": float(sa),
             "r": float(r["rMultiple"]),
         })
-    return {"n_rows": len(rows), "n_conf": len(conf), "resolved": resolved,
-            "unresolved": unresolved, "below60": below60}
+    return {"n_rows": len(rows) + duplicates_removed, "n_conf": len(conf), "resolved": resolved,
+            "unresolved": unresolved, "below60": below60,
+            "duplicates_removed": duplicates_removed}
 
 
 # ─────────────────────────────────────────────
@@ -341,6 +360,7 @@ def render_report(prep, era_cutoff=None, generated_at=None):
          f"Generat: {generated_at}", "",
          "## Eșantion", "",
          f"- Rânduri în jurnal: {prep['n_rows']} (strat conf: {prep['n_conf']})",
+         f"- Duplicate pe id eliminate (păstrat primul): {prep.get('duplicates_removed', 0)}",
          f"- Rezolvate (rMultiple prezent, scoreAdj ≥ 60): **{len(data)}**",
          f"- Nerezolvate / fără scor: {prep['unresolved']}",
          f"- Rezolvate cu scoreAdj < 60 (excluse, nu ar trebui să existe): {prep['below60']}",

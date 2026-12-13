@@ -316,7 +316,7 @@ def build_sfp_message(symbol, sig, bars, i, funding):
         f"🚀 TP2 (pool):    ${fmt_price(tp2)}\n"
         f"🏷️ Grad: <b>{grade}</b> — {risk_note} (funding {frate * 100:+.4f}%)\n"
         f"⏱️ Time-stop: 3×M5 fără +0.5R → ieși\n"
-        f"🕐 {datetime.now().strftime('%H:%M:%S')}\n"
+        f"🕐 {datetime.now(timezone.utc).strftime('%H:%M:%S')} UTC\n"
         f"━━━━━━━━━━━━━━━━━━\n"
         f"👁️ CVD div. ✓ · Confirmă regimul pe chart înainte de execuție.\n"
         f"⚠️ Nu e sfat financiar."
