@@ -179,6 +179,14 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, synthetic, is
     if synthetic:
         w("- **Date sintetice:** cifrele de mai sus NU spun nimic despre piață; demonstrează doar că entrypoint-ul rulează.")
     w("")
+    w("## Proiecție vs realizat (varianta principală)")
+    w("")
+    w(f"- Proiecția înghețată: {pm['projected_oos_n']:.0f} trade-uri OOS; realizat: {s['n']} "
+      f"({(s['n'] / pm['projected_oos_n']) if pm['projected_oos_n'] else float('nan'):.2f}× din proiecție). "
+      f"Trade-uri per fold OOS: " + ", ".join(str(len(main['folds'][f])) for f in (1, 2, 3, 4)) + ".")
+    w("- **Fapt:** frecvența din antrenare nu s-a menținut în OOS (rata de trade-uri variază mult între fold-uri). "
+      "Cauza nu e testată aici; orice explicație e presupunere.")
+    w("")
     w("## Verdict față de porți (varianta principală)")
     w("")
     w(f"1. expectancy>0 și CI95 cluster-zi jos>0: **{'TRECUT' if dec['gate1'] else 'EȘUAT'}** "
