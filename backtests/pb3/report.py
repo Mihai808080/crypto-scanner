@@ -183,4 +183,10 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, synthetic, is
     w("")
     w(f"**Verdict final: {dec['verdict']}.**")
     w("")
+    if dec["verdict"] == "SUB-POWERED" and s["ci_hi"] is not None and s["ci_hi"] < 0:
+        w("**Observație (nu modifică verdictul, scrisă pe regula pre-înregistrată):** verdictul oficial rămâne "
+          "SUB-POWERED pentru că n < n necesar. Totuși CI95 al expectancy-ului OOS e în întregime sub zero "
+          f"([{_f(s['ci_lo'])}; {_f(s['ci_hi'])}]) — datele resping o expectancy pozitivă, nu doar nu o confirmă. "
+          "Motivul „sub-powered” e cerința de a detecta +0,15R, nu lipsa de informație asupra semnului.")
+        w("")
     return "\n".join(L) + "\n", logrows
