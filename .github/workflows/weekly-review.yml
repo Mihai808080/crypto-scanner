@@ -1,0 +1,55 @@
+# Raport săptămânal de trader (P1a A7) — rulează analysis/weekly_review.py
+# pe jurnalul forward test și comite raportul Markdown pe un branch
+# analysis/weekly-<data>. Niciun rând brut din jurnal nu părăsește Actions:
+# raportul conține doar agregate.
+#
+# ATENȚIE: fișierul ăsta NU a fost împins de Muse (GitHub App-ul nu are
+# permisiunea `workflows`). Ca să devină activ, Mihai îl adaugă manual ca
+# .github/workflows/weekly-review.yml (sau acordă App-ului permisiunea
+# Workflows: Read and write și Muse îl împinge).
+name: weekly-review
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # luni 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  weekly-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalează dependențele
+        run: pip install -r requirements.txt
+
+      - name: Generează raportul săptămânal
+        env:
+          SIGNALS_URL: ${{ secrets.SIGNALS_URL }}
+          ALERTS_KEY: ${{ secrets.ALERTS_KEY }}
+        run: |
+          mkdir -p analysis/output
+          python3 analysis/weekly_review.py --out "analysis/output/weekly-review-$(date -u +%F).md"
+
+      - name: Sumar în job summary
+        run: cat "analysis/output/weekly-review-$(date -u +%F).md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comite raportul pe branch analysis/weekly-<data>
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATE=$(date -u +%F)
+          BRANCH="analysis/weekly-${DATE}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add "analysis/output/weekly-review-${DATE}.md"
+          git commit -m "Raport săptămânal ${DATE} (agregate, fără rânduri brute)"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
