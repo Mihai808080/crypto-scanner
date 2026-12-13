@@ -11,3 +11,5 @@ backtests/pb5/.cache/
 backtests/pb5/out_dry/
 backtests/pb6/.cache/
 backtests/pb6/out_dry/
+backtests/pb1x/.cache/
+backtests/pb1x/out_dry/
