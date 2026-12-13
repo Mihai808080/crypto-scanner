@@ -1,0 +1,393 @@
+{
+ "start_ms": 1766073600000,
+ "end_ms": 1797120000000,
+ "bounds": [
+  1766073600000,
+  1772282880000,
+  1778492160000,
+  1784701440000,
+  1790910720000,
+  1797120000000
+ ],
+ "fingerprint": {
+  "BTCUSDT": {
+   "15m": "42ca2bf38760884c",
+   "4h": "82033c573accbc4d",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "e52f04459bda3043",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "ETHUSDT": {
+   "15m": "34bec42f1ac479dd",
+   "4h": "4d9c694b6c9f892f",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "eb88e9be62703b83",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "SOLUSDT": {
+   "15m": "cf6cb0016c0400ae",
+   "4h": "d78f93b1b373cf9b",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "43903aedffa976bd",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "DOGEUSDT": {
+   "15m": "33a7903a02482af0",
+   "4h": "4f293d6b7b91e12e",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "bf71759fb28a3a4f",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "XRPUSDT": {
+   "15m": "7c6238e90f93e977",
+   "4h": "940a6911cdde0b46",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "a07d00e00f4846ac",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "ADAUSDT": {
+   "15m": "c1fc1a5e5fffc9d3",
+   "4h": "ae055ea6d231c961",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "29447877712333b2",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "LINKUSDT": {
+   "15m": "7685cf357d6370e5",
+   "4h": "15762207e318a8f2",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "cb14663a1f3f03c0",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "AVAXUSDT": {
+   "15m": "3b2ca950a7461621",
+   "4h": "1f1b55511e7c2e45",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "f4ed329724902c6b",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "DOTUSDT": {
+   "15m": "048b6956d5488f9a",
+   "4h": "b9f9d5a0782f2546",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "6ec0ab2e3ccb7908",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "NEARUSDT": {
+   "15m": "75a0a08437b7a9a7",
+   "4h": "7ebc78b9846fe761",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "32ec951c47f1709f",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "ARBUSDT": {
+   "15m": "0ac0bfb25ca5c5f5",
+   "4h": "3d0fc2c27951dfce",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "759e609eaeb7dc90",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "LTCUSDT": {
+   "15m": "b6470a0a461764f5",
+   "4h": "7770efd20b42ef6f",
+   "n15": 41697,
+   "funding_n": 1619,
+   "funding_hash": "ca5d7dd4378899e0",
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  }
+ },
+ "train_days": 71.86666666666666,
+ "oos_days": 287.46666666666664,
+ "variants": {
+  "main": {
+   "n_train": 48,
+   "sd": 1.042165091107045,
+   "sd_source": "bloc antrenare",
+   "n_req": 379,
+   "n_needed_for_verdict": 379,
+   "train_rate_per_day": 0.6679035250463823,
+   "projected_oos_n": 192.0,
+   "projection_ratio": 0.5065963060686016,
+   "projection_passes": false,
+   "mde_r_at_projected_n": 0.2107122306487786,
+   "mde_r_formula": "(z_.975+z_.80)*sd/sqrt(n)"
+  },
+  "b_p90": {
+   "n_train": 64,
+   "sd": 1.0698302214342768,
+   "sd_source": "bloc antrenare",
+   "n_req": 400,
+   "n_needed_for_verdict": 400,
+   "train_rate_per_day": 0.8905380333951763,
+   "projected_oos_n": 256.0,
+   "projection_ratio": 0.64,
+   "projection_passes": false,
+   "mde_r_at_projected_n": 0.18732628339129956,
+   "mde_r_formula": "(z_.975+z_.80)*sd/sqrt(n)"
+  }
+ },
+ "params": {
+  "target_r": 0.15,
+  "alpha": 0.05,
+  "power": 0.8,
+  "sd_fallback": 1.2,
+  "min_train_n": 30,
+  "min_n_gate": 100
+ },
+ "brief": "PB5",
+ "plan": {
+  "BTCUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "ETHUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "SOLUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "DOGEUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "XRPUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "ADAUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "LINKUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "AVAXUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "DOTUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "NEARUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "ARBUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  },
+  "LTCUSDT": {
+   "n_real": 1620,
+   "first_ts": 1750521600000,
+   "last_ts": 1797148800000,
+   "start_ms": 1766073600000,
+   "eligible": true,
+   "reason": null,
+   "eval_days": 359.3333333333333,
+   "n_eval": 1079
+  }
+ },
+ "oi": {
+  "BTCUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "ETHUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "SOLUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "DOGEUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "XRPUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "ADAUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "LINKUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "AVAXUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "DOTUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "NEARUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "ARBUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  },
+  "LTCUSDT": {
+   "binance_days": 0,
+   "binance_status": "exc",
+   "mexc_status": 200,
+   "mexc_snapshot_only": true,
+   "coverage": 0.0
+  }
+ },
+ "oi_gate": {
+  "passes": false,
+  "min_coverage": 0.8,
+  "min_symbols": 8,
+  "symbols_ok": 0
+ },
+ "variants_declared": {
+  "run": [
+   "main",
+   "b_p90"
+  ],
+  "a_oi": "nerulabil\u0103 pe date",
+  "cumulative": 12
+ },
+ "episodes_train": {
+  "main": {
+   "n": 218,
+   "with_reclaim": 89
+  },
+  "b_p90": {
+   "n": 282,
+   "with_reclaim": 116
+  }
+ }
+}

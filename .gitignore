@@ -7,3 +7,5 @@ backtests/pb2/.cache/
 backtests/pb2/out_dry/
 backtests/pb4/.cache/
 backtests/pb4/out_dry/
+backtests/pb5/.cache/
+backtests/pb5/out_dry/
