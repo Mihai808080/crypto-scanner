@@ -14,6 +14,16 @@ Conveții R (aceleași ca resolverul v1, ca cifrele să fie comparabile):
 """
 
 import copy
+import json
+import logging
+import os
+import time
+
+import requests
+
+import measure
+
+log = logging.getLogger("journal2")
 
 SETTLE_MS = 8 * 3600 * 1000  # funding settle la fiecare 8h (granițe UTC)
 
@@ -50,6 +60,7 @@ def make_row(signal, context, gates, sizing_pct, entry_scan, band="confirmatory"
         "band": band,
         "filled": None,
         "exitReason": None,
+        "exitPx": None,
         "exitTs": None,
         "rPrice": None,
         "fundingR": None,
@@ -125,7 +136,7 @@ def resolve_row(row, bars_after, funding_history, time_stop_bars=6,
     out["entryExec"] = entry
     out["filled"] = True
     if risk_px <= 0:
-        out.update({"exitReason": "INVALID", "rPrice": 0.0, "fundingR": 0.0,
+        out.update({"exitReason": "INVALID", "exitPx": None, "rPrice": 0.0, "fundingR": 0.0,
                     "fundingEst": False, "rMultiple": 0.0, "mfeR": 0.0, "maeR": 0.0})
         return out
     sl_pct = risk_px / entry
@@ -161,7 +172,7 @@ def resolve_row(row, bars_after, funding_history, time_stop_bars=6,
     funding_r, funding_est = _funding_r(row, entry_ts, exit_ts, funding_history, sl_pct)
     mfe, mae = _excursions(d, entry, risk_px, after[:exit_idx + 1])
     out.update({
-        "exitReason": exit_reason, "exitTs": exit_ts,
+        "exitReason": exit_reason, "exitPx": exit_px, "exitTs": exit_ts,
         "rPrice": round(r_price, 4), "fundingR": round(funding_r, 4),
         "fundingEst": funding_est,
         "rMultiple": round(r_price + funding_r, 4),
@@ -193,7 +204,7 @@ def resolve_sfp_row(row, bars5m_after, funding_history, fee_per_side=0.0005,
             fill_idx = idx
             break
     if fill_idx is None:
-        out.update({"filled": False, "exitReason": "NOFILL", "rPrice": 0.0,
+        out.update({"filled": False, "exitReason": "NOFILL", "exitPx": None, "rPrice": 0.0,
                     "fundingR": 0.0, "fundingEst": False, "rMultiple": 0.0,
                     "mfeR": 0.0, "maeR": 0.0})
         return out
@@ -205,7 +216,7 @@ def resolve_sfp_row(row, bars5m_after, funding_history, fee_per_side=0.0005,
     out["entryExec"] = entry
     out["filled"] = True
     if risk_px <= 0:
-        out.update({"exitReason": "INVALID", "rPrice": 0.0, "fundingR": 0.0,
+        out.update({"exitReason": "INVALID", "exitPx": None, "rPrice": 0.0, "fundingR": 0.0,
                     "fundingEst": False, "rMultiple": 0.0, "mfeR": 0.0, "maeR": 0.0})
         return out
     sl_pct = risk_px / entry
@@ -249,10 +260,297 @@ def resolve_sfp_row(row, bars5m_after, funding_history, fee_per_side=0.0005,
     funding_r, funding_est = _funding_r(row, entry_ts, exit_ts, funding_history, sl_pct)
     mfe, mae = _excursions(d, entry, risk_px, after[fill_idx:exit_idx + 1])
     out.update({
-        "exitReason": exit_reason, "exitTs": exit_ts,
+        "exitReason": exit_reason, "exitPx": exit_px, "exitTs": exit_ts,
         "rPrice": round(r_price, 4), "fundingR": round(funding_r, 4),
         "fundingEst": funding_est,
         "rMultiple": round(r_price + funding_r, 4),
         "mfeR": round(mfe, 4), "maeR": round(mae, 4),
     })
     return out
+
+
+# ─────────────────────────────────────────────
+# PERSISTENȚĂ — același endpoint Netlify ca jurnalul v1
+# ─────────────────────────────────────────────
+# Rândurile v2 (v=2) trăiesc în același jurnal cloud ca v1, prin aceleași
+# moduri ale endpoint-ului (?mode=append / ?mode=patch / ?pending=1).
+# Resolverul v1 sare peste rândurile v=2 (gardă în scanner.py), iar
+# fetch_rows de aici filtrează doar v=2 — cele două măsurări nu se ating.
+# Livrarea oglindește pattern-ul P1a din scanner.push_signals (retry +
+# coadă persistentă + dedupe pe id), cu cod propriu: journal2 nu importă
+# scanner (scanner importă sfp/fmt; un import invers ar cupla modulele
+# v2 de starea globală v1).
+
+_PUSH_BACKOFF = (2, 4)   # pauze între cele 3 încercări (s)
+PENDING_MAX = 5000       # plafon coadă de livrare (rânduri)
+
+
+def _signals_url():
+    return os.environ.get("SIGNALS_URL", "")
+
+
+def _alerts_key():
+    return os.environ.get("ALERTS_KEY", "")
+
+
+def journal_configured():
+    """True dacă endpoint-ul jurnalului e configurat (credențiale prezente)."""
+    return bool(_signals_url() and _alerts_key())
+
+
+def dedupe_by_id(rows):
+    """Deduplică pe id, păstrează primul rând (coada veche are prioritate)."""
+    seen, out = set(), []
+    for r in rows or []:
+        rid = r.get("id") if isinstance(r, dict) else None
+        if rid is not None:
+            if rid in seen:
+                continue
+            seen.add(rid)
+        out.append(r)
+    return out
+
+
+def _queue_pending(state, payload):
+    if len(payload) > PENDING_MAX:
+        log.warning(f"Coadă jurnal v2 la plafon ({PENDING_MAX} rânduri) — "
+                    f"{len(payload) - PENDING_MAX} rânduri noi nu încap în coadă")
+        payload = payload[:PENDING_MAX]
+    state["pending_rows"] = payload
+
+
+def push_rows(rows, state, sleep=time.sleep):
+    """Livrează rânduri v2 în jurnalul cloud, cu coadă persistentă în `state`.
+
+    Coada veche pleacă întâi, împreună cu rândurile noi, într-un singur
+    POST deduplicat pe id (?mode=append). 3 încercări cu backoff 2/4s;
+    succesul golește coada. Fără credențiale (rulare uscată) rândurile
+    rămân în coada locală din stare — nimic nu se pierde și nimic nu
+    pleacă spre exterior; la prima rulare cu credențiale coada se golește.
+    Întoarce True doar la livrare confirmată de endpoint.
+    """
+    payload = dedupe_by_id(list(state.get("pending_rows") or []) + list(rows or []))
+    if not payload:
+        return False
+    if not journal_configured():
+        _queue_pending(state, payload)
+        log.info(f"Jurnal v2 neconfigurat (uscat): {len(payload)} rânduri în coada locală")
+        return False
+    url = _signals_url() + "?mode=append"
+    headers = {"x-ci-key": _alerts_key(), "Content-Type": "application/json"}
+    last_err = None
+    for attempt in range(3):
+        try:
+            r = requests.post(url, headers=headers, json=payload, timeout=20)
+            r.raise_for_status()
+            state["pending_rows"] = []
+            return True
+        except Exception as e:
+            last_err = e
+            if attempt < 2:
+                sleep(_PUSH_BACKOFF[attempt])
+    log.error(f"Jurnal v2: livrare eșuată după 3 încercări: {last_err}")
+    _queue_pending(state, payload)
+    log.warning(f"Jurnal v2: {len(state['pending_rows'])} rânduri rămân în coada de livrare")
+    return False
+
+
+def fetch_rows(pending_only=False):
+    """Citește jurnalul cloud și întoarce doar rândurile v=2, deduplicate.
+
+    pending_only cere serverului doar nerezolvatele (?pending=1, ca v1);
+    filtrul v=2 se aplică local indiferent de răspuns.
+    """
+    if not journal_configured():
+        return []
+    try:
+        url = _signals_url() + ("?pending=1" if pending_only else "")
+        r = requests.get(url, headers={"x-ci-key": _alerts_key()}, timeout=25)
+        r.raise_for_status()
+        data = r.json()
+    except Exception as e:
+        log.warning(f"Jurnal v2: citire eșuată ({e})")
+        return []
+    if not isinstance(data, list):
+        return []
+    return dedupe_by_id([r for r in data if isinstance(r, dict) and r.get("v") == 2])
+
+
+def make_patch(resolved_row):
+    """Patch de rezolvare compatibil cu formatul v1 + câmpurile v2.
+
+    Nucleul v1 ({id, res, exitPx, exitTs, rMultiple}) e identic ca formă
+    cu patch-urile resolverului v1; câmpurile suplimentare (entryExec,
+    fundingR, mfeR/maeR, exitReason...) poartă măsurarea v2. Dacă
+    endpoint-ul ar ignora câmpurile necunoscute, rândul rămâne cu
+    rMultiple dar fără exitReason — resolve_pending îl tratează ca
+    nerezolvat și re-trimite patch-ul (auto-reparare, fără pierdere).
+    """
+    return {
+        "id": resolved_row["id"],
+        "res": resolved_row.get("exitReason"),
+        "exitPx": resolved_row.get("exitPx"),
+        "exitTs": resolved_row.get("exitTs"),
+        "rMultiple": resolved_row.get("rMultiple"),
+        "entryExec": resolved_row.get("entryExec"),
+        "filled": resolved_row.get("filled"),
+        "rPrice": resolved_row.get("rPrice"),
+        "fundingR": resolved_row.get("fundingR"),
+        "fundingEst": resolved_row.get("fundingEst"),
+        "mfeR": resolved_row.get("mfeR"),
+        "maeR": resolved_row.get("maeR"),
+        "exitReason": resolved_row.get("exitReason"),
+    }
+
+
+def patch_rows(patches, sleep=time.sleep):
+    """Trimite patch-uri de rezolvare (?mode=patch), cu retry (idempotent pe id)."""
+    if not patches or not journal_configured():
+        return False
+    url = _signals_url() + "?mode=patch"
+    headers = {"x-ci-key": _alerts_key(), "Content-Type": "application/json"}
+    last_err = None
+    for attempt in range(3):
+        try:
+            r = requests.post(url, headers=headers, json=patches, timeout=25)
+            r.raise_for_status()
+            return True
+        except Exception as e:
+            last_err = e
+            if attempt < 2:
+                sleep(_PUSH_BACKOFF[attempt])
+    log.error(f"Jurnal v2: patch eșuat după 3 încercări: {last_err}")
+    return False
+
+
+def is_resolved(row):
+    """Rezolvat complet = exitReason prezent (nu doar rMultiple).
+
+    Un rând cu rMultiple dar fără exitReason înseamnă patch parțial
+    aplicat de endpoint — se re-rezolvă și se re-trimite (vezi make_patch).
+    """
+    return row.get("exitReason") is not None
+
+
+def resolve_pending(rows, bars_fn, funding_fn, fee_per_side=0.0005, slip_fn=None):
+    """Rezolvă rândurile v2 nerezolvate; întoarce (patch-uri, rânduri rezolvate).
+
+    PB1 se rezolvă pe bare M5 (resolve_sfp_row: fill în 30 min, TP1 1R +
+    BE, pool TP2, time-stop); celelalte playbook-uri pe bare 4h
+    (resolve_row: entryExec = open-ul barei următoare, TP1 1,5R 50%,
+    TP2 3R/SL/time-stop 6 bare). bars_fn(sym, interval, limit) întoarce
+    bare închise; funding_fn(sym) istoricul de funding (best-effort).
+    slip_fn(sym) opțional: slippage estimat per simbol (fracțiune).
+    Rândurile încă în desfășurare rămân fără patch.
+    """
+    patches, resolved = [], []
+    by_sym = {}
+    for row in rows or []:
+        if row.get("v") == 2 and not is_resolved(row):
+            by_sym.setdefault(row["sym"], []).append(row)
+    for sym, sym_rows in by_sym.items():
+        funding = []
+        try:
+            funding = funding_fn(sym) or []
+        except Exception as e:
+            log.warning(f"Jurnal v2: funding indisponibil pentru {sym} ({e}) — estimare marcată")
+        slip = 0.0
+        if slip_fn is not None:
+            try:
+                slip = float(slip_fn(sym) or 0.0)
+            except Exception as e:
+                log.warning(f"Jurnal v2: slippage indisponibil pentru {sym} ({e})")
+        bars_cache = {}
+        for row in sym_rows:
+            interval = "5m" if row.get("playbook") == "PB1" else "4h"
+            if interval not in bars_cache:
+                step_ms = 300_000 if interval == "5m" else 4 * 3600 * 1000
+                oldest = min(r["barTs"] for r in sym_rows)
+                need = int((max(r["barTs"] for r in sym_rows) - oldest) / step_ms) + 400
+                try:
+                    bars_cache[interval] = bars_fn(sym, interval, min(1000, max(200, need))) or []
+                except Exception as e:
+                    log.warning(f"Jurnal v2: bare {interval} indisponibile pentru {sym} ({e})")
+                    bars_cache[interval] = []
+            bars = bars_cache[interval]
+            if not bars:
+                continue
+            if row.get("playbook") == "PB1":
+                out = resolve_sfp_row(row, bars, funding,
+                                      fee_per_side=fee_per_side, slip_pct=slip)
+            else:
+                out = resolve_row(row, bars, funding,
+                                  fee_per_side=fee_per_side, slip_pct=slip)
+            if is_resolved(out):
+                resolved.append(out)
+                patches.append(make_patch(out))
+    return patches, resolved
+
+
+def posteriors_from_rows(rows):
+    """Posterioare per playbook din rândurile rezolvate cu fill.
+
+    Doar trade-urile umplute (filled=True) intră în posterior: un NOFILL
+    nu e un trade, e o rată de fill separată — amestecarea lui ar dilua
+    expectancy-ul măsurat. Clustering-ul pe barTs e în measure.
+    """
+    trades = {}
+    for row in rows or []:
+        if row.get("v") != 2 or not is_resolved(row):
+            continue
+        if row.get("filled") is not True or row.get("rMultiple") is None:
+            continue
+        trades.setdefault(row.get("playbook"), []).append((row["barTs"], float(row["rMultiple"])))
+    out = {}
+    for playbook, tr in trades.items():
+        post = measure.PlaybookPosterior()
+        post.update(sorted(tr))
+        out[playbook] = post
+    return out
+
+
+# ─────────────────────────────────────────────
+# STARE v2 (v2_state.json, cache Actions propriu)
+# ─────────────────────────────────────────────
+
+def default_state():
+    return {
+        "pending_rows": [],        # coada de livrare a jurnalului
+        "local_resolved": [],      # rezolvări din rulări uscate (fără cloud)
+        "journaled": {},           # id -> barTs (dedupe jurnalizare)
+        "alerted": {},             # id -> barTs (dedupe alerte, marcat doar pe trimitere reușită)
+        "pending_alerts": {},      # id -> rând aprobat de porți, alertă încă netrimisă
+        "news_cache": {},          # cache blackout (risk.news_blackout_active)
+        "context": {},             # sym -> snapshot de context la închiderea 4h
+        "last_context_bar": None,  # ultima bară 4h cu snapshot
+    }
+
+
+def load_state(path):
+    """Încarcă starea v2; fișier lipsă/corupt → stare proaspătă (logat)."""
+    state = default_state()
+    if not path or not os.path.exists(path):
+        return state
+    try:
+        with open(path) as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            for key in state:
+                if key in data:
+                    state[key] = data[key]
+    except Exception as e:
+        log.warning(f"Stare v2 neîncărcabilă din {path} ({e}) — pornesc curat")
+    return state
+
+
+def save_state(path, state):
+    """Salvează starea v2 atomic (tmp + replace), ca un kill să nu o corupă."""
+    if not path:
+        return
+    try:
+        tmp = f"{path}.tmp"
+        with open(tmp, "w") as f:
+            json.dump(state, f, ensure_ascii=False)
+        os.replace(tmp, path)
+    except Exception as e:
+        log.error(f"Stare v2 nesalvabilă în {path}: {e}")
