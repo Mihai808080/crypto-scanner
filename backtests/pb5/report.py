@@ -10,7 +10,7 @@ from . import data as d5
 from . import signals, sim
 
 TIE_MASS = 27  # ceil(5% × 540): o valoare repetată de ≥27 ori acoperă singură >5% din fereastră
-PCT_BUCKETS = ((0.90, 0.95), (0.95, 0.97), (0.97, 0.99), (0.99, 1.0001))
+PCT_BUCKETS = ((0.0, 0.90), (0.90, 0.95), (0.95, 0.97), (0.97, 0.99), (0.99, 1.0001))
 
 
 def _log_rows(v, r, iso):
@@ -74,6 +74,8 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, plan, oi, syn
     main = per["main"]
     s, dec, pm = main["s"], main["dec"], mde["variants"]["main"]
     gate_ok, gate_n = d5.oi_gate(oi)
+    sats = [_saturation(d["funding"]) for d in dataset.values()]
+    sat_hi, sat_hi_tied = sum(x["hi"] for x in sats), sum(x["hi_tied"] for x in sats)
 
     w("# PB5-backtest — rezultate" + (" (RULARE USCATĂ SINTETICĂ — NU ESTE UN REZULTAT)" if synthetic else ""))
     w("")
@@ -84,7 +86,9 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, plan, oi, syn
       f"(n necesar pentru +0,15R: {pm['n_req']}, σ={_f(pm['sd'], 2)}R, {pm['sd_source']}). "
       f"Rezultat OOS agregat: n={s['n']} trade-uri, expectancy net {_f(s['mean'])} R, CI95 cluster-robust pe zi "
       f"[{_f(s['ci_lo'])}; {_f(s['ci_hi'])}] ({s['clusters']} zile-clustere); la n={s['n']} efectul minim "
-      f"detectabil e {_f(dec['mde_r_at_n'])} R. Varianta (a) cu OI: "
+      f"detectabil e {_f(dec['mde_r_at_n'])} R. Fapt de interpretat: {sat_hi_tied} din {sat_hi} settle-uri „≥95%” "
+      f"(toate simbolurile, toată fereastra) stau pe o rată saturată (baza 0,0001), nu pe un extrem real; vezi "
+      f"diagnosticul de saturare. Varianta (a) cu OI: "
       f"{'rulabilă' if gate_ok else 'NERULABILĂ pe date'} (acoperire OI ≥80% la {gate_n} din 12 simboluri; "
       f"poartă: ≥{d5.OI_MIN_SYMBOLS}). Variante declarate în proiect: {total_variants} "
       f"(PB2–PB5 câte 3); verdictul oficial e al variantei principale.")
@@ -232,7 +236,7 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, plan, oi, syn
       "o poartă îl suprimă.")
     w("")
     w("| variantă | episoade (start OOS) | cu ≥1 sweep | cu reclaim | sweep-uri | breakout | no_reclaim | episode_ended | "
-      "reclaim-uri | tranzacționate |\n|---|---|---|---|---|---|---|---|---|---|")
+      "reclaim-uri | tranzacționate (înainte de purge/embargo) |\n|---|---|---|---|---|---|---|---|---|---|")
     for v in variants:
         eps = [e for e in res[v]["episodes"] if e["t_start"] >= bounds[1]]
         rows = [x for x in res[v]["log"] if x["t"] >= bounds[1]]
@@ -258,7 +262,7 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, plan, oi, syn
     w("| bandă | trade-uri |\n|---|---|")
     dist = _pct_dist(main["oos"])
     for lo, hi in PCT_BUCKETS:
-        w(f"| [{lo:.2f}; {min(hi, 1.0):.2f}{']' if hi > 1 else ')'} | {dist.get((lo, hi), 0)} |")
+        w(f"| [{lo:.2f}; {min(hi, 1.0):.2f}{']' if hi > 1 else ')'}{' (episod activ, percentila curentă a ieșit din bandă)' if hi == 0.90 else ''} | {dist.get((lo, hi), 0)} |")
     w("")
     w("## Paritate spot–perp (ultimele 30 de zile, M15, close, bps)")
     w("")
