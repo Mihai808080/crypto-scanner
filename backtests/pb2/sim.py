@@ -50,10 +50,13 @@ def pick_tp2(bars, e, d, entry, risk_px, round_step):
 
 
 def resolve_trade(d, bars, e, sl, tp2, funding, fee=FEE, slip=SLIP,
-                  time_stop=TIME_STOP_BARS):
+                  time_stop=TIME_STOP_BARS, funding_fn=None):
     """Rezolvă un trade intrat la open-ul barei e. None dacă datele se termină.
 
     Întoarce dict cu R brut, costuri (fee/slip/funding în R) și R net.
+    `funding_fn(d, entry_ts, exit_ts, funding, sl_pct) -> (R, estimat?)` e opțional
+    (PB2b: convenția PB3–PB6, estimare marcată înainte de primul settle);
+    implicit rămâne `journal2._funding_r`, deci PB2 e neschimbat.
     """
     entry = bars[e]["o"]
     risk_px = abs(entry - sl)
@@ -84,8 +87,11 @@ def resolve_trade(d, bars, e, sl, tp2, funding, fee=FEE, slip=SLIP,
     slip_r = 2 * slip / sl_pct
     entry_ts = bars[e]["t"]
     exit_ts = bars[exit_idx]["t"] + M15_MS
-    f_r, f_est = journal2._funding_r({"dir": d, "context": {}}, entry_ts, exit_ts,
-                                     funding, sl_pct)
+    if funding_fn is not None:
+        f_r, f_est = funding_fn(d, entry_ts, exit_ts, funding, sl_pct)
+    else:
+        f_r, f_est = journal2._funding_r({"dir": d, "context": {}}, entry_ts, exit_ts,
+                                         funding, sl_pct)
     mfe, mae = journal2._excursions(d, entry, risk_px, bars[e:exit_idx + 1])
     return {"entry": entry, "entry_ts": entry_ts, "exit_idx": exit_idx,
             "exit_ts": exit_ts, "exit_reason": reason, "exit_px": px,
@@ -95,7 +101,8 @@ def resolve_trade(d, bars, e, sl, tp2, funding, fee=FEE, slip=SLIP,
             "r_net": r_gross - fee_r - slip_r + f_r, "mfe_r": mfe, "mae_r": mae}
 
 
-def run_symbol(symbol, bars, bars4h, funding, variant, eval_start_ms, reg4=None):
+def run_symbol(symbol, bars, bars4h, funding, variant, eval_start_ms, reg4=None,
+               funding_fn=None):
     """Rulează PB2 pe un simbol: întoarce (jurnal_semnale, trade-uri).
 
     Jurnalul conține FIECARE semnal de după eval_start (cele dinainte sunt
@@ -142,7 +149,7 @@ def run_symbol(symbol, bars, bars4h, funding, variant, eval_start_ms, reg4=None)
                "traded": False}
         if not reasons:
             tp2, src = pick_tp2(bars, e, d, entry, abs(entry - s["inval"]), step)
-            res = resolve_trade(d, bars, e, s["inval"], tp2, funding)
+            res = resolve_trade(d, bars, e, s["inval"], tp2, funding, funding_fn=funding_fn)
             if res is None:
                 row["reasons"].append("unresolved_end")
             else:

@@ -1,0 +1,161 @@
+{
+ "start_ms": 1702425600000,
+ "end_ms": 1797120000000,
+ "bounds": [
+  1702425600000,
+  1721364480000,
+  1740303360000,
+  1759242240000,
+  1778181120000,
+  1797120000000
+ ],
+ "fingerprint": {
+  "BTCUSDT": {
+   "15m": "92606fb0d36622da",
+   "4h": "2602b998216e4065",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "ETHUSDT": {
+   "15m": "d8b31a46089be7e1",
+   "4h": "7950caaee6cea8a9",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "SOLUSDT": {
+   "15m": "2be6aa80c7c59ffc",
+   "4h": "b628959cb7520fef",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "DOGEUSDT": {
+   "15m": "2805f5b2e90e3415",
+   "4h": "e3e281e8fc7d27ea",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "XRPUSDT": {
+   "15m": "291e3097100c0cac",
+   "4h": "10a7ff8a7bb80524",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "ADAUSDT": {
+   "15m": "31cbbb7374143d82",
+   "4h": "5985fc3ebd498ad6",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "LINKUSDT": {
+   "15m": "6a1459b3a2bf71b0",
+   "4h": "2067f7a22c03cc47",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "AVAXUSDT": {
+   "15m": "e6221ed17c43bab3",
+   "4h": "4d461b05dd063779",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "DOTUSDT": {
+   "15m": "5a7e34c2b748d63d",
+   "4h": "c5a4a4594a297c96",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "NEARUSDT": {
+   "15m": "d7a72fd637110700",
+   "4h": "bc5c29dc2bda3d10",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "ARBUSDT": {
+   "15m": "8b3e97ecd42c6a52",
+   "4h": "d11d9a3e3d4933cb",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  },
+  "LTCUSDT": {
+   "15m": "5a56face51dd122c",
+   "4h": "755720337ebf13bf",
+   "n15": 112417,
+   "funding_n": 1618,
+   "src15": "binance_spot",
+   "src4": "binance_spot"
+  }
+ },
+ "train_days": 219.2,
+ "oos_days": 876.8,
+ "variants": {
+  "main": {
+   "n_train": 36,
+   "sd": 0.8828132558276504,
+   "sd_source": "bloc antrenare",
+   "n_req": 272,
+   "n_needed_for_verdict": 272,
+   "train_rate_per_day": 0.1642335766423358,
+   "projected_oos_n": 144.0,
+   "projection_ratio": 0.5294117647058824,
+   "projection_passes": false,
+   "mde_r_at_projected_n": 0.20610638065674391,
+   "mde_r_formula": "(z_.975+z_.80)*sd/sqrt(n)"
+  },
+  "a_bos_only": {
+   "n_train": 34,
+   "sd": 0.7497254126825929,
+   "sd_source": "bloc antrenare",
+   "n_req": 197,
+   "n_needed_for_verdict": 197,
+   "train_rate_per_day": 0.1551094890510949,
+   "projected_oos_n": 136.0,
+   "projection_ratio": 0.6903553299492385,
+   "projection_passes": false,
+   "mde_r_at_projected_n": 0.18010949770242637,
+   "mde_r_formula": "(z_.975+z_.80)*sd/sqrt(n)"
+  },
+  "b_cvd6": {
+   "n_train": 41,
+   "sd": 0.854613017696228,
+   "sd_source": "bloc antrenare",
+   "n_req": 255,
+   "n_needed_for_verdict": 255,
+   "train_rate_per_day": 0.18704379562043796,
+   "projected_oos_n": 164.0,
+   "projection_ratio": 0.6431372549019608,
+   "projection_passes": false,
+   "mde_r_at_projected_n": 0.18696116995416784,
+   "mde_r_formula": "(z_.975+z_.80)*sd/sqrt(n)"
+  }
+ },
+ "params": {
+  "target_r": 0.15,
+  "alpha": 0.05,
+  "power": 0.8,
+  "sd_fallback": 1.2,
+  "min_train_n": 30,
+  "min_n_gate": 100
+ }
+}
