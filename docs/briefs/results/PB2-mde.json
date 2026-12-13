@@ -1,0 +1,66 @@
+{
+ "bounds": [
+  1750550400000,
+  1759871520000,
+  1769192640000,
+  1778513760000,
+  1787834880000,
+  1797156000000
+ ],
+ "fingerprint": {
+  "BTCUSDT": {
+   "15m": "7d45dd51162c96fc",
+   "4h": "3d5526e3235b8a9a",
+   "n15": 58984,
+   "funding_n": 1620
+  },
+  "ETHUSDT": {
+   "15m": "eeede60a71165b13",
+   "4h": "63092b18b051be72",
+   "n15": 58984,
+   "funding_n": 1620
+  },
+  "SOLUSDT": {
+   "15m": "08657f696b08c7a8",
+   "4h": "436de6f922c79914",
+   "n15": 58984,
+   "funding_n": 1620
+  },
+  "DOGEUSDT": {
+   "15m": "e9d50283738ed4e0",
+   "4h": "e13f56963fe60274",
+   "n15": 58984,
+   "funding_n": 1620
+  }
+ },
+ "variants": {
+  "main": {
+   "n_train": 13,
+   "sd": 1.2,
+   "sd_source": "fallback v1 (antrenare <30 trade-uri)",
+   "n_req": 503,
+   "mde_r_formula": "(z_.975+z_.80)*sd/sqrt(n)"
+  },
+  "a_bos_only": {
+   "n_train": 13,
+   "sd": 1.2,
+   "sd_source": "fallback v1 (antrenare <30 trade-uri)",
+   "n_req": 503,
+   "mde_r_formula": "(z_.975+z_.80)*sd/sqrt(n)"
+  },
+  "b_cvd6": {
+   "n_train": 14,
+   "sd": 1.2,
+   "sd_source": "fallback v1 (antrenare <30 trade-uri)",
+   "n_req": 503,
+   "mde_r_formula": "(z_.975+z_.80)*sd/sqrt(n)"
+  }
+ },
+ "params": {
+  "target_r": 0.15,
+  "alpha": 0.05,
+  "power": 0.8,
+  "sd_fallback": 1.2,
+  "min_train_n": 30
+ }
+}
