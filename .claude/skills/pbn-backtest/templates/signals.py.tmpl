@@ -1,0 +1,27 @@
+"""Detector @PB@ — cauzal, doar bare închise. TODO: înlocuiește stub-ul cu regulile din brief §3.
+
+Convenții moștenite (nu le schimba fără motiv scris):
+- Contextul 4h la bara M15 i = ultima bară 4h ÎNCHISĂ înainte de deschiderea barei i
+  (`h4_index`, ca în PB2/PB3/PB4).
+- Evenimentul poartă indicele `i` al barei la care devine cunoscut; seria trunchiată la T trebuie să dea
+  aceleași evenimente pentru i <= T-1 (test obligatoriu în tests/test_@pb@.py).
+- Notează în acest docstring FIECARE interpretare aleasă unde brief-ul lasă loc (scrise înainte de rezultate).
+- Reutilizează `features.py` (ATR, ADX, CVD, ...); dacă adaugi un indicator nou, cu test de cauzalitate.
+"""
+
+import features  # noqa: F401
+from backtests.pb3.signals import H4_MS, cvd_delta, h4_index  # noqa: F401
+
+
+def context(bars4h):
+    """TODO: per bară 4h, dict cu tot ce e cunoscut după închiderea ei (regim, niveluri, ATR, ...)."""
+    return [{} for _ in bars4h]
+
+
+def detect(bars, k15, ctx, atr15):
+    """TODO: întoarce (events, episodes).
+
+    Event: {i, t, dir, side, stop, ...} — `stop` e prețul de invalidare înghețat la semnal.
+    Episod/setup: {i_start, t_start, t_end (None = deschis), fired}. Stub: nimic detectat.
+    """
+    return [], []

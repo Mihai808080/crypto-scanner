@@ -1,0 +1,72 @@
+"""Teste backtest @PB@: detector, porți/rezolvare, anti-look-ahead prin trunchiere, rulare uscată.
+
+Scheletul vine cu testele de infrastructură active și cu teste TODO (skip) pentru ce trebuie scris
+odată cu detectorul. Elimină `@unittest.skip` pe măsură ce implementezi — nu lăsa teste ocolite în PR.
+"""
+
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from backtests.pb3 import data
+from backtests.@pb@ import run, signals, sim
+
+M15 = data.M15_MS
+
+
+def mk(rows, t0=0, v=10.0, tb=5.0):
+    """rows: (o, h, l, c) sau (o, h, l, c, v, tb)."""
+    return [{"t": t0 + i * M15, "o": r[0], "h": r[1], "l": r[2], "c": r[3],
+             "v": r[4] if len(r) > 4 else v, "tb": r[5] if len(r) > 5 else tb} for i, r in enumerate(rows)]
+
+
+class TestDetector(unittest.TestCase):
+    @unittest.skip("TODO: scenarii făcute de mână pentru fiecare regulă din brief §3 (long, short, praguri exacte)")
+    def test_scenarii_manuale(self):
+        pass
+
+    @unittest.skip("TODO: armare / un singur semnal per episod, dacă brief-ul o cere")
+    def test_armare(self):
+        pass
+
+
+class TestSim(unittest.TestCase):
+    @unittest.skip("TODO: rezolvare trade (TP1, TP2, BE, SL, time-stop), SL câștigă la atingere dublă, porți și motive")
+    def test_rezolvare_si_porti(self):
+        pass
+
+
+class TestAntiLookAhead(unittest.TestCase):
+    @unittest.skip("TODO OBLIGATORIU: semnale pe serie trunchiată la T = semnale pe seria completă pentru i <= T-1, "
+                   "inclusiv indicatorii noi (vezi tests/test_pb4.py::TestAntiLookAhead; asigură-te că testul nu e vacuos)")
+    def test_trunchiere(self):
+        pass
+
+
+class TestPipeline(unittest.TestCase):
+    def test_oos_refuza_fara_mde(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(SystemExit) as cm:
+                run.main(["--stage", "oos", "--out", d])  # refuză ÎNAINTE de orice acces la rețea
+            self.assertIn("@PB@-mde.json", str(cm.exception))
+
+    def test_variante_declarate(self):
+        self.assertLessEqual(len(run.VARIANTS) - 1, 2, "maxim 2 iterații pre-declarate (brief §5)")
+        self.assertIn("main", run.VARIANTS)
+
+    def test_rulare_uscata(self):
+        with tempfile.TemporaryDirectory() as d:
+            run.main(["--synthetic", "--out", d])
+            self.assertTrue(os.path.exists(os.path.join(d, "@PB@-mde.json")))
+            with open(os.path.join(d, "@PB@-backtest-results.md"), encoding="utf-8") as f:
+                txt = f.read()
+            self.assertIn("RULARE USCATĂ SINTETICĂ", txt)
+            self.assertIn("Verdict final", txt)
+            self.assertTrue(os.path.exists(os.path.join(d, "@PB@-signal-log.csv")))
+
+
+if __name__ == "__main__":
+    unittest.main()

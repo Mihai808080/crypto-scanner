@@ -1,0 +1,24 @@
+# Backtest @PB@ — @TITLE@
+
+Brief: `docs/briefs/@PB@-backtest.md`. Rezultate: `docs/briefs/results/@PB@-backtest-results.md`.
+
+## Rulare (o singură comandă per etapă)
+
+```bash
+# 1) descarcă datele (cache), simulează DOAR antrenarea, scrie @PB@-mde.json
+#    (σ, n necesar, proiecție OOS) — de comis ÎNAINTE de cifrele OOS
+python3 -m backtests.@pb@.run --stage mde
+# 2) OOS + raport + jurnal de semnale (refuză fără @PB@-mde.json; verifică amprenta datelor)
+python3 -m backtests.@pb@.run --stage oos
+# rulare uscată fără rețea:
+python3 -m backtests.@pb@.run --synthetic
+```
+
+Rețea: `data-api.binance.vision` (bare + taker-buy) și `contract.mexc.com` (funding, paritate, fallback bare).
+Fără credențiale. Cache în `backtests/@pb@/.cache/` (ignorat de git); etapa `oos` citește `end_ms` din `@PB@-mde.json`.
+
+## Module
+
+- `signals.py` — detectorul cauzal (TODO).
+- `sim.py` — porți, rezolvare (reutilizează `backtests.pb3.sim.resolve_trade`), jurnal orb.
+- `report.py`, `run.py` — raport și CLI (date, statistici și formula MDE reutilizate din PB2/PB3).
