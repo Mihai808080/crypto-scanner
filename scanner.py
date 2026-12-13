@@ -1812,6 +1812,11 @@ def resolve_open_signals():
     if not SIGNALS_URL or not ALERTS_KEY:
         return
     pending = load_signals(pending_only=True)
+    # Gardă v2: rândurile jurnalului v2 (v=2) au altă schemă (entryExec,
+    # invalidare, playbook) și propriul resolver (journal2). Resolverul
+    # v1 le sare — altfel ar căuta câmpuri v1 (entry/slPct) și ar eșua.
+    # Rândurile v1 nu au câmpul v, deci comportamentul pe ele e neschimbat.
+    pending = [s for s in pending if s.get("v") != 2]
     if not pending:
         return
 
