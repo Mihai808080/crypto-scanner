@@ -149,6 +149,11 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, synthetic, is
     w(f"- Expectancy fără top-5: {_f(conc['mean_ex_top'])} R (pe {max(s['n'] - conc['k'], 0)} trade-uri); "
       f"cu top-5: {_f(s['mean'])} R.")
     srt = sorted(main["oos"], key=lambda t: t["r_net"])
+    top5 = srt[::-1][:5]
+    w(f"- Top-5 trade-uri: {len({t['entry_ts'] // DAY for t in top5})} zile calendaristice de intrare distincte, "
+      f"{len({t['sym'] for t in top5})} simboluri distincte; intrările se întind pe "
+      f"{(max(t['entry_ts'] for t in top5) - min(t['entry_ts'] for t in top5)) / DAY:.0f} zile "
+      "(trade-urile din aceeași mișcare de piață nu sunt independente).")
     w("")
     w("Cele mai bune 5 trade-uri:")
     w("")
@@ -174,8 +179,8 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, synthetic, is
     w("")
     w("## Suprimări și jurnal de semnale (OOS, jurnal orb complet)")
     w("")
-    w("Un rând de jurnal poate avea mai multe motive de suprimare. Jurnalul complet (inclusiv încălzirea nu — doar "
-      "perioada evaluată, antrenare + OOS) e în `PB6-signal-log.csv`.")
+    w("Un rând de jurnal poate avea mai multe motive de suprimare. Jurnalul complet (doar perioada evaluată, "
+      "antrenare + OOS; încălzirea nu se loghează) e în `PB6-signal-log.csv`; tabelul de mai jos numără doar semnalele OOS.")
     w("")
     w("| variantă | semnale OOS | tranzacționate | " + " | ".join(sim.REASONS) + " |\n|---|---|---|" + "---|" * len(sim.REASONS))
     for v in variants:
