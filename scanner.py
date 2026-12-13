@@ -70,6 +70,10 @@ LOG_MIN_SCORE = int(os.environ.get("LOG_MIN_SCORE", "60"))
 # Cate semnale se trimit pe Telegram per bara. Jurnalul le primeste pe TOATE;
 # limita e doar ca o bara aglomerata sa nu trimita 10 mesaje deodata.
 TG_MAX_PER_BAR = int(os.environ.get("TG_MAX_PER_BAR", "3"))
+# Prag de scor pentru alertele Liquidity Sweep 4h. Fără el, orice sweep
+# confirmat (inclusiv unul slab, doar evenimentul de 40p) alerta la fel ca
+# unul complet — alertele slabe diluau atenția pentru cele bune.
+SWEEP_MIN_SCORE = int(os.environ.get("SWEEP_MIN_SCORE", "65"))
 # Fișier de stare persistat între rulări (anti-spam). Pe GitHub Actions e
 # restaurat/salvat prin actions/cache; local e doar un fișier lângă scanner.
 STATE_FILE = os.environ.get("STATE_FILE", "scan_state.json")
@@ -474,7 +478,11 @@ def btc_trend_dir():
     if now - _btc_trend_cache["ts"] < 600:
         return _btc_trend_cache["dir"]
     try:
-        kl4h = get_closed_klines("BTCUSDT", "4h", 30)
+        # 200 de bare, ca semănarea EMA21 să nu mai depindă de lungimea seriei
+        # (30 de bare dădeau altă valoare decât cele 200 din instrumentul
+        # jurnalului). Aici e doar context afișat în alertă — nu intră în
+        # jurnal, deci creșterea nu schimbă instrumentul de măsură.
+        kl4h = get_closed_klines("BTCUSDT", "4h", 200)
         d = htf_trend_dir(kl4h)
     except Exception:
         d = 0
@@ -859,19 +867,33 @@ def compute_confluence_score(price, cls15, kl15, kl1h, kl4h, bar_ts=None):
 # TELEGRAM
 # ─────────────────────────────────────────────
 def send_telegram(text):
+    """Trimite un mesaj Telegram. Returnează True doar dacă Telegram confirmă.
+
+    O singură reîncercare, cu pauză scurtă: un eșec trecător (rețea, rate-limit)
+    nu trebuie să piardă alerta. La 429 respectăm retry_after din răspuns,
+    plafonat la 10s. Apelanții marchează starea anti-spam DOAR pe True.
+    """
     if not TG_TOKEN or not TG_CHAT_ID:
         log.warning("Telegram nu este configurat (TG_TOKEN / TG_CHAT_ID lipsesc)")
         return False
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
-    try:
-        r = requests.post(url, json={"chat_id": TG_CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=10)
-        ok = r.json().get("ok", False)
-        if not ok:
+    for attempt in range(2):
+        try:
+            r = requests.post(url, json={"chat_id": TG_CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=10)
+            data = r.json()
+            if data.get("ok", False):
+                return True
             log.error(f"Telegram error: {r.text}")
-        return ok
-    except Exception as e:
-        log.error(f"Telegram send failed: {e}")
-        return False
+            if attempt == 0:
+                wait = 2.0
+                if r.status_code == 429:
+                    wait = min(float(data.get("parameters", {}).get("retry_after", 2)), 10.0)
+                time.sleep(wait)
+        except Exception as e:
+            log.error(f"Telegram send failed: {e}")
+            if attempt == 0:
+                time.sleep(2.0)
+    return False
 
 
 def build_alert_message(symbol, cs, price, kl15=None, live_price=None, extras=None):
@@ -1028,8 +1050,16 @@ def evaluate_symbol(symbol):
         # DOAR lumânări închise — semnalul trebuie să fie confirmat, nu în curs.
         # kl_exec = timeframe-ul de EXECUȚIE (implicit 4h); contextul rămâne 1h+4h.
         kl_exec = get_closed_klines(symbol, EXEC_TF, 200)
-        kl1h = get_closed_klines(symbol, "1h", 60)
-        kl4h = get_closed_klines(symbol, "4h", 30)
+        # Contextul oglindește EXACT instrumentul jurnalului din scan_universe:
+        # pe 4h seria proprie (200 de bare) E contextul de 4h; altfel 30 de
+        # bare 4h și 60 de 1h, ca acolo. Înainte, calea de alertă cerea mereu
+        # 30 de bare 4h → același setup primea alt scor în alertă decât în
+        # jurnal (EMA semănată diferit). Instrumentul forward testului rămâne
+        # înghețat pentru testul de separare pre-înregistrat: upgrade-ul
+        # contextului 1h la 200 de bare în AMBELE căi e P1 și cere era-split,
+        # altfel am amesteca două instrumente în același jurnal.
+        kl4h = kl_exec if EXEC_TF == "4h" else get_closed_klines(symbol, "4h", 30)
+        kl1h = kl_exec if EXEC_TF == "1h" else get_closed_klines(symbol, "1h", 60)
         if not kl_exec:
             log.warning(f"{symbol}: nicio lumânare închisă — sar peste")
             return None
@@ -1077,9 +1107,9 @@ def alert_symbol(ev, uni):
         and now - st["last_alert_ts"] > 5 * 60
     ):
         return
-    st["prev_dir"] = cs["dir"]
-    st["last_alert_ts"] = now
-    st["last_bar_ts"] = bar_ts
+    # Marcarea anti-spam se face DOAR după trimitere reușită (mai jos):
+    # marcând înainte, un eșec Telegram pierdea alerta definitiv pentru
+    # bara aceea — anti-spam-ul bloca reîncercarea.
     # Datele de futures (Bybit) + BTC se cer DOAR acum, la alertă — nu
     # la fiecare scanare a fiecărui simbol (rare = puține cereri în plus).
     extras = {"btc_dir": btc_trend_dir()}
@@ -1092,7 +1122,12 @@ def alert_symbol(ev, uni):
     msg = build_alert_message(symbol, cs, ev["price"], kl15=ev["kl"],
                               live_price=ev["live_price"], extras=extras)
     if send_telegram(msg):
+        st["prev_dir"] = cs["dir"]
+        st["last_alert_ts"] = time.time()
+        st["last_bar_ts"] = bar_ts
         log.info(f"  → Alertă trimisă pentru {symbol}")
+    else:
+        log.warning(f"  → Alertă NETRIMISĂ pentru {symbol} — starea rămâne nemarcată, reîncerc la trecerea următoare")
 
 
 # ─────────────────────────────────────────────
@@ -1281,7 +1316,14 @@ def scan_symbol_sweep(symbol):
         # poate anula până la închidere. Timeframe-ul de execuție = EXEC_TF (4h),
         # ca măsurătoarea (Sweep pooled pe 4h) și scanner-ul să vadă același lucru.
         kl15 = get_closed_klines(symbol, EXEC_TF, 200)
-        kl4h = get_closed_klines(symbol, "4h", 30)
+        # 200 de bare 4h: prev_month_dir cere >=100 de bare din luna
+        # precedentă, iar cu 30 de bare componenta sezonieră (+5) era moartă
+        # (returna mereu 0). Pe EXEC_TF=4h seria de execuție e deja cea de
+        # 200 de bare; altfel o cerem explicit. 200 de bare 4h acoperă
+        # >=100 de bare din luna precedentă pentru dom<=12: 200 de bare 4h
+        # înseamnă ~33 de zile, deci în ziua 12 rămân în serie cel puțin
+        # ~128 de bare din luna precedentă (verificat prin test).
+        kl4h = kl15 if EXEC_TF == "4h" else get_closed_klines(symbol, "4h", 200)
         if not kl15:
             return
         bar_ts = kl15[-1]["t"]
@@ -1292,17 +1334,28 @@ def scan_symbol_sweep(symbol):
             return
         price = kl15[-1]["c"]
         log.info(f"{symbol:12s} SWEEP score={sig['score']}/100  dir={sig['dir']}")
+        # Prag de scor: sub el semnalul e suprimat FĂRĂ marcarea anti-spam
+        # (prev_dir/last_bar_ts neatinse), ca o bară următoare peste prag să
+        # poată alerta. Logăm o singură dată per bară (cheie separată).
+        if sig["score"] < SWEEP_MIN_SCORE:
+            if st.get("suppressed_bar_ts") != bar_ts:
+                st["suppressed_bar_ts"] = bar_ts
+                log.info(f"  → SWEEP suprimat sub prag ({sig['score']} < {SWEEP_MIN_SCORE}) pentru {symbol}")
+            return
         now = time.time()
         if (
             sig["dir"] != st["prev_dir"]
             and bar_ts != st.get("last_bar_ts")
             and now - st.get("last_alert_ts", 0) > 5 * 60
         ):
-            st["prev_dir"] = sig["dir"]
-            st["last_alert_ts"] = now
-            st["last_bar_ts"] = bar_ts
+            # Marcarea doar după trimitere reușită — vezi alert_symbol.
             if send_telegram(build_sweep_message(symbol, sig, price)):
+                st["prev_dir"] = sig["dir"]
+                st["last_alert_ts"] = time.time()
+                st["last_bar_ts"] = bar_ts
                 log.info(f"  → Alertă SWEEP trimisă pentru {symbol}")
+            else:
+                log.warning(f"  → Alertă SWEEP NETRIMISĂ pentru {symbol} — starea rămâne nemarcată")
     except Exception as e:
         log.error(f"Eroare la sweep {symbol}: {e}")
 

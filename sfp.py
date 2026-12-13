@@ -26,7 +26,18 @@ from fmt import fmt_price  # aceeași formatare de preț ca în alertele de conf
 
 log = logging.getLogger("sfp")
 
-BINANCE_BASE = "https://fapi.binance.com/fapi/v1"
+# Klines prin mirror-ul spot Binance — fapi.binance.com răspunde 451 de pe
+# GitHub Actions (și de pe alte rețele), deci detectorul nu putea alerta din
+# cloud. Mirror-ul are aceeași formă de răspuns, inclusiv taker-buy volume
+# la index 9, deci CVD-ul rămâne real. Consistent cu scanner.py (aceeași
+# variabilă de mediu). Paritatea spot-vs-perp e măsurată separat
+# (paritate-sfp-2026-12-13.md) — parametrii validați NU se retunează pe ea.
+BINANCE_BASE = os.environ.get("BINANCE_BASE", "https://data-api.binance.vision/api/v3")
+# Doar pentru fallback-ul de funding (futures); 451 acolo e tolerat.
+BINANCE_FUTURES_BASE = "https://fapi.binance.com/fapi/v1"
+# Funding MEXC futures — accesibil de pe Actions (Bybit dă 403, Binance
+# futures 451). Istoricul e descrescător temporal; îl sortăm crescător.
+MEXC_FUNDING_URL = "https://contract.mexc.com/api/v1/contract/funding_rate/history"
 
 # ── Parametri (identici cu backtestul validat — NU-i modifica fără re-test) ──
 BUFFER = 0.0005          # stop = extrema wick-ului ± 0.05%
@@ -66,14 +77,62 @@ def get_klines_5m(symbol, limit=900):
     ]
 
 
-def get_funding(symbol, limit=100):
+def _mexc_fut_sym(symbol):
+    """DOGEUSDT -> DOGE_USDT (formatul contractelor MEXC)."""
+    return symbol[:-4] + "_USDT" if symbol.endswith("USDT") else symbol
+
+
+def _funding_mexc(symbol, limit):
+    """Istoric funding MEXC futures, sortat crescător după settleTime.
+
+    funding_grade folosește funding[-1] ca valoare curentă și ultimele 91
+    de valori pentru percentilă — de aceea cerem >=91 de valori (paginăm
+    dacă pagina mare nu ajunge) și sortăm crescător.
+    """
+    out, page = [], 1
+    while len(out) < limit:
+        r = requests.get(
+            MEXC_FUNDING_URL,
+            params={"symbol": _mexc_fut_sym(symbol), "page_num": page, "page_size": 100},
+            timeout=10,
+        )
+        r.raise_for_status()
+        rows = r.json().get("data", {}).get("resultList", [])
+        if not rows:
+            break
+        out.extend({"t": int(f["settleTime"]), "r": float(f["fundingRate"])} for f in rows)
+        page += 1
+    out.sort(key=lambda f: f["t"])
+    return out[-limit:]
+
+
+def _funding_binance_futures(symbol, limit):
     r = requests.get(
-        f"{BINANCE_BASE}/fundingRate",
+        f"{BINANCE_FUTURES_BASE}/fundingRate",
         params={"symbol": symbol, "limit": limit},
         timeout=10,
     )
     r.raise_for_status()
-    return [{"t": int(f["fundingTime"]), "r": float(f["fundingRate"])} for f in r.json()]
+    out = [{"t": int(f["fundingTime"]), "r": float(f["fundingRate"])} for f in r.json()]
+    out.sort(key=lambda f: f["t"])
+    return out
+
+
+def get_funding(symbol, limit=100):
+    """Funding best-effort: MEXC → Binance futures → [].
+
+    NICIODATĂ nu aruncă: funding-ul doar gradează alerta (A/B); un eșec de
+    rețea nu are voie să omoare o alertă SFP validă. Fără funding, gradul
+    e B (vezi funding_grade).
+    """
+    for fetch in (_funding_mexc, _funding_binance_futures):
+        try:
+            out = fetch(symbol, limit)
+            if out:
+                return out
+        except Exception as e:
+            log.warning(f"Funding indisponibil via {fetch.__name__} pentru {symbol}: {e}")
+    return []
 
 
 # ─────────────────────────────────────────────
@@ -287,12 +346,17 @@ def scan_sfp(symbol, send_fn):
         if abs(limit - stop) / limit < MIN_STOP_PCT:
             log.info(f"{symbol}: SFP detectat dar stop < {MIN_STOP_PCT*100:.2f}% — skip (fees)")
             return False
+        # get_funding e best-effort (returnează [] la eșec total) — alerta
+        # pleacă oricum, cu grad B. Înainte, o excepție aici omora alerta.
         funding = get_funding(symbol)
         msg = build_sfp_message(symbol, sig, bars, i, funding)
-        _alerted[symbol] = bar["t"]
+        # Marcarea anti-spam DOAR după trimitere reușită: marcând înainte,
+        # un eșec de trimitere pierdea setup-ul definitiv pentru bara aceea.
         if send_fn(msg):
+            _alerted[symbol] = bar["t"]
             log.info(f"  → 🎯 Alertă SFP trimisă: {symbol} {'LONG' if sig['dir'] == 1 else 'SHORT'} @ {limit}")
             return True
+        log.warning(f"  → 🎯 Alertă SFP NETRIMISĂ: {symbol} — bara rămâne nemarcată, reîncerc la trecerea următoare")
     except Exception as e:
         log.error(f"Eroare SFP {symbol}: {e}")
     return False
