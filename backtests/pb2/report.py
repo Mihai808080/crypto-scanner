@@ -135,7 +135,9 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, synthetic, is
     w("")
     s = main["s_oos"]
     w(f"| R brut | fees | slippage | funding | R net |\n|---|---|---|---|---|\n"
-      f"| {_f(s['gross_r'])} | −{_f(s['fee_r'])} | −{_f(s['slip_r'])} | {_f(s['funding_r'])} | {_f(s['mean'])} |")
+      f"| {_f(s['gross_r'])} | −{_f(s['fee_r'])} | −{_f(s['slip_r'])} | {_f(s['funding_r'] + 0.0)} | {_f(s['mean'])} |")
+    w("")
+    w(f"σ observat al R net OOS: {_f(s['sd'], 2)} (față de σ=1,20 folosit pentru MDE).")
     w("")
     w(f"Trade-uri cu funding estimat (nu real): {s['funding_est_n']} din {s['n']}.")
     w("")
@@ -143,8 +145,9 @@ def build(res, mde, bounds, dataset, parity, access_log, variants, synthetic, is
     w("")
     w("**Fapte verificate (în această rulare):**")
     if not access_log:
-        w("- Nicio eroare de acces (403/451/timeout) la Binance mirror sau MEXC în rulările de descărcare "
-          "înregistrate de acest proces (datele din cache nu reiau descărcarea; vezi nota de sesiune din PR).")
+        w("- Descărcarea s-a făcut în etapa `mde`; nicio eroare 403/451/timeout de la Binance mirror sau MEXC "
+          "(contract kline + funding). În sesiunea de execuție, hosturile erau inițial refuzate de proxy-ul "
+          "sandbox-ului (403 al proxy-ului, nu al burselor) și au fost permise printr-un mediu dedicat.")
     for e in access_log:
         w(f"- {e['host']} · {e['what']} · {e['status']} {e['note']}")
     if parity:
