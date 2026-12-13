@@ -1,0 +1,67 @@
+name: separation-test
+
+# Testul de separare pe jurnalul forward test: scorul separă câștigătorii
+# de perdanți? Rulează DOAR manual (workflow_dispatch), după merge-ul P0.
+# Jurnalul se citește aici, unde trăiesc secretele (SIGNALS_URL/ALERTS_KEY);
+# în repo ajung DOAR raportul Markdown + CSV-ul cu agregate per bară×bucket
+# — niciun rând brut din jurnal nu părăște Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      era_cutoff:
+        description: "Opțional: timestamp ms sau ISO al merge-ului P0, pentru robustete pre/post"
+        type: string
+        default: ""
+
+permissions:
+  contents: write   # commit-ul raportului pe branch analysis/separation-test-<data>
+
+jobs:
+  separation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Run separation test
+        env:
+          SIGNALS_URL: ${{ secrets.SIGNALS_URL }}
+          ALERTS_KEY: ${{ secrets.ALERTS_KEY }}
+          ERA_CUTOFF: ${{ inputs.era_cutoff }}
+        run: |
+          if [ -n "$ERA_CUTOFF" ]; then
+            python analysis/separation_test.py --out-dir analysis/output --era-cutoff "$ERA_CUTOFF"
+          else
+            python analysis/separation_test.py --out-dir analysis/output
+          fi
+
+      - name: Show report in job summary
+        run: cat analysis/output/separation-test-*.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit report to analysis branch
+        run: |
+          BRANCH="analysis/separation-test-$(date -u +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Re-rulare în aceeași zi: continuă pe branch-ul existent, nu eșua.
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$BRANCH"
+            git checkout "$BRANCH"
+          else
+            git checkout -b "$BRANCH"
+          fi
+          git add analysis/output/
+          if git diff --cached --quiet; then
+            echo "Nicio schimbare față de raportul deja comis pe $BRANCH." >> "$GITHUB_STEP_SUMMARY"
+          else
+            git commit -m "analysis: test de separare $(date -u +%F) (raport + agregate bară×bucket)"
+            git push origin "$BRANCH"
+            echo "Raport pe branch-ul $BRANCH" >> "$GITHUB_STEP_SUMMARY"
+          fi
