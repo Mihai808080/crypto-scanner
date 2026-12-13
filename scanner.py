@@ -77,6 +77,18 @@ SWEEP_MIN_SCORE = int(os.environ.get("SWEEP_MIN_SCORE", "65"))
 # Fișier de stare persistat între rulări (anti-spam). Pe GitHub Actions e
 # restaurat/salvat prin actions/cache; local e doar un fișier lângă scanner.
 STATE_FILE = os.environ.get("STATE_FILE", "scan_state.json")
+# P1a: calendar de știri pentru blackout-ul de alerte (Forex Factory săptămânal,
+# verificat live 200). Doar alertele Telegram sunt suprimate în fereastră —
+# jurnalul și resolverul merg normal (măsurarea rămâne oarbă și completă).
+NEWS_CALENDAR_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+
+
+def _env_float(name, default):
+    """Float din mediu, tolerant la valori invalide (cade pe implicit)."""
+    try:
+        return float(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return float(default)
 
 # Sursa de date. ATENȚIE: fapi.binance.com ȘI api.binance.com răspund cu
 # 451 (Unavailable For Legal Reasons) de pe runnerele GitHub Actions — de aceea
@@ -101,6 +113,16 @@ MAX_RUNTIME_SEC = int(os.environ.get("MAX_RUNTIME_SEC", "0"))
 state = {}  # { "BTCUSDT": {"prev_dir": 0, "last_alert_ts": 0} }
 sweep_state = {}  # anti-spam separat pentru alertele de Liquidity Sweep
 uni_state = {}    # {"last_bar": n} — scanul de univers ruleaza o data per bara
+# P1a A3: registru comun de dedupe între calea watchlist și calea univers.
+# Cheie f"{symbol}|{bar_ts}|{dir}" -> bar_ts (pt pruning). Prefixele "news|"
+# și "cost|" sunt doar pentru logare o dată per (simbol, bară) — NU blochează
+# trimiterea ulterioară (verificarea de blackout/cost se face înaintea dedupe-ului).
+alert_registry = {}
+# P1a A4: coada de rânduri de jurnal nelivrate (persistată în fișierul de stare).
+pending_rows = []
+# P1a A5: cache calendar știri (1h), persistat în stare ca să nu refetch-uim
+# la fiecare rulare RUN_ONCE.
+_news_cache = {"fetched_at": 0, "events": []}
 
 
 # ─────────────────────────────────────────────
@@ -117,6 +139,19 @@ def load_state():
         sweep_state.update(data.get("sweep", {}))
         uni_state.update(data.get("universe", {}))
         sfp._alerted.update(data.get("sfp", {}))
+        alert_registry.clear()
+        for k, v in (data.get("alert_registry") or {}).items():
+            try:
+                alert_registry[str(k)] = int(v)
+            except (TypeError, ValueError):
+                pass
+        _prune_alert_registry()
+        pending_rows.clear()
+        pending_rows.extend(r for r in (data.get("pending_rows") or []) if isinstance(r, dict))
+        nc = data.get("news_cache") or {}
+        if isinstance(nc, dict):
+            _news_cache["fetched_at"] = int(nc.get("fetched_at") or 0)
+            _news_cache["events"] = [e for e in (nc.get("events") or []) if isinstance(e, dict)]
         log.info(f"Stare încărcată din {STATE_FILE}")
     except Exception as e:
         log.warning(f"Nu am putut încărca starea ({e}) — pornesc curat")
@@ -125,9 +160,13 @@ def load_state():
 def save_state():
     """Salvează starea anti-spam în STATE_FILE."""
     try:
+        _prune_alert_registry()
         with open(STATE_FILE, "w") as f:
             json.dump({"confluence": state, "sweep": sweep_state,
-                       "universe": uni_state, "sfp": sfp._alerted}, f)
+                       "universe": uni_state, "sfp": sfp._alerted,
+                       "alert_registry": alert_registry,
+                       "pending_rows": pending_rows,
+                       "news_cache": _news_cache}, f)
     except Exception as e:
         log.error(f"Nu am putut salva starea: {e}")
 
@@ -350,6 +389,113 @@ def bybit_funding_oi(symbol):
     except Exception as e:
         log.info(f"{symbol}: funding/OI Bybit indisponibil ({e})")
         return None
+
+
+def mexc_funding_current(symbol):
+    """Funding-ul curent MEXC futures (fracție) sau None. Best-effort, o
+    singură încercare cu timeout scurt: MEXC poate da 403 (Akamai) de pe
+    unele rețele — orice eșec întoarce None și linia se omite din mesaj,
+    fără retry agresiv și fără să blocheze alerta."""
+    try:
+        r = requests.get(f"{MEXC_BASE}/funding_rate/{_mexc_sym(symbol)}", timeout=5)
+        if r.status_code != 200:
+            log.info(f"{symbol}: funding MEXC indisponibil (HTTP {r.status_code})")
+            return None
+        fr = (r.json().get("data") or {}).get("fundingRate")
+        return float(fr) if fr is not None else None
+    except Exception as e:
+        log.info(f"{symbol}: funding MEXC indisponibil ({e})")
+        return None
+
+
+# ─────────────────────────────────────────────
+# P1a A5/A3/A6 — blackout știri, registru dedupe, prag de cost
+# ─────────────────────────────────────────────
+def _prune_alert_registry(now_ms=None):
+    """Taie intrările mai vechi de ~2 zile (după bar_ts stocat ca valoare)."""
+    now_ms = int(now_ms if now_ms is not None else time.time() * 1000)
+    cutoff = now_ms - 2 * 86_400_000
+    for k in [k for k, v in alert_registry.items() if v < cutoff]:
+        del alert_registry[k]
+
+
+def _alert_key(symbol, bar_ts, direction):
+    return f"{symbol}|{bar_ts}|{direction}"
+
+
+def _log_news_suppression(symbol, bar_ts, title):
+    """Loghează suprimarea de blackout o dată per (simbol, bară). Cheia
+    "news|" e doar pentru logare — nu e consultată ca dedupe, deci după
+    fereastră alerta poate pleca normal."""
+    key = f"news|{symbol}|{bar_ts}"
+    if key not in alert_registry:
+        alert_registry[key] = int(bar_ts)
+        log.info(f"Blackout știri: alertă suprimată pentru {symbol} "
+                 f"(eveniment High: {title}) — jurnalul continuă normal")
+
+
+def _log_cost_skip(symbol, bar_ts, cost_r, threshold):
+    """Loghează skip-ul de cost o dată per (simbol, bară), fără marcarea
+    dedupe/anti-spam: o trecere ulterioară cu cost mai mic poate alerta."""
+    key = f"cost|{symbol}|{bar_ts}"
+    if key not in alert_registry:
+        alert_registry[key] = int(bar_ts)
+        log.info(f"Cost prea mare: alertă suprimată pentru {symbol} "
+                 f"(cost {cost_r:.2f}R > prag {threshold:.2f}R) — rândul rămâne în jurnal")
+
+
+def _max_cost_r():
+    return _env_float("ALERT_MAX_COST_R", 0.25)
+
+
+def _news_events(now_ms):
+    """Evenimentele calendarului Faireconomy, cu cache de 1h (memorie +
+    stare). Eșec de fetch → fail-open: întoarce cache-ul vechi (sau gol) și
+    loghează avertisment; fetched_at se actualizează și la eșec ca să nu
+    lovim sursa la fiecare simbol din aceeași trecere."""
+    if _news_cache["fetched_at"] and now_ms - _news_cache["fetched_at"] < 3_600_000:
+        return _news_cache["events"]
+    try:
+        r = requests.get(NEWS_CALENDAR_URL, timeout=10)
+        r.raise_for_status()
+        raw = r.json()
+        events = []
+        for ev in raw if isinstance(raw, list) else []:
+            try:
+                dt = datetime.fromisoformat(str(ev.get("date", "")).replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                events.append({"title": str(ev.get("title", "")),
+                               "country": str(ev.get("country", "")).upper(),
+                               "impact": str(ev.get("impact", "")),
+                               "ts_ms": int(dt.timestamp() * 1000)})
+            except (TypeError, ValueError):
+                continue
+        _news_cache["events"] = events
+        _news_cache["fetched_at"] = now_ms
+        return events
+    except Exception as e:
+        log.warning(f"Calendar știri indisponibil ({e}) — blackout fail-open (alerte normale)")
+        _news_cache["fetched_at"] = now_ms
+        return _news_cache["events"]
+
+
+def news_blackout_active(now_ms=None):
+    """(True, titlu) dacă suntem în fereastra ±NEWS_BLACKOUT_MIN minute a
+    unui eveniment High pe valutele din NEWS_CURRENCIES (implicit USD).
+    NEWS_BLACKOUT=0 dezactivează complet. Doar alertele Telegram sunt
+    suprimate — jurnalul și resolverul nu trec pe aici."""
+    if os.environ.get("NEWS_BLACKOUT", "1") == "0":
+        return (False, None)
+    now_ms = int(now_ms if now_ms is not None else time.time() * 1000)
+    currencies = {c.strip().upper() for c in os.environ.get("NEWS_CURRENCIES", "USD").split(",") if c.strip()}
+    window_ms = int(_env_float("NEWS_BLACKOUT_MIN", 30) * 60_000)
+    for ev in _news_events(now_ms):
+        if ev.get("impact") != "High" or ev.get("country") not in currencies:
+            continue
+        if abs(now_ms - int(ev.get("ts_ms") or 0)) <= window_ms:
+            return (True, ev.get("title") or "eveniment High")
+    return (False, None)
 
 
 # ─────────────────────────────────────────────
@@ -695,30 +841,6 @@ def setup_label(direction, rsi_val, rvol_val, near_fib):
     return "Bullish Confluence" if long else "Bearish Confluence"
 
 
-def dca_ladder(price, sl_pct, direction, fracs=(0.3, 0.6, 0.9)):
-    """Nivele de intrare scalată (DEFENDER-ele Apex), plasate ca fracțiuni din
-    distanța până la SL — mereu ordonate între entry și stop, indiferent de ATR."""
-    out = []
-    for f in fracs:
-        off = f * sl_pct
-        lvl = price * (1 - direction * off)
-        out.append((lvl, -off * 100))
-    return out
-
-
-def liq_prices(price, direction, levs=(2, 5), mmr=0.005):
-    """Preț de lichidare REAL per levier (isolated). NU inventăm ca Apex un liq
-    la -4.6% pentru 2× — un 2× real se lichidează pe la -50%."""
-    out = []
-    for L in levs:
-        if direction == 1:
-            liq = price * (1 - 1 / L + mmr)
-        else:
-            liq = price * (1 + 1 / L - mmr)
-        out.append((L, liq, (liq - price) / price * 100))
-    return out
-
-
 # ─────────────────────────────────────────────
 # CONFLUENCE SCORE — port 1:1 din dashboard
 # ─────────────────────────────────────────────
@@ -906,29 +1028,21 @@ def build_alert_message(symbol, cs, price, kl15=None, live_price=None, extras=No
     # Podea de 0.4%: sub asta, taxele round-trip (~0.1%) + slippage devin
     # o fracțiune prea mare din distanța de stop și edge-ul dispare.
     sl_pct = max(0.004, atr_pct * 1.2)
-    tp1_pct, tp2_pct, tp3_pct = sl_pct * 1.5, sl_pct * 3, sl_pct * 5
+    # Politica de ieșire afișată = EXACT politica măsurată de resolver
+    # (TP1 1,5R închide 50%; restul TP2 3R / SL original / time-stop 6 bare,
+    # fără SL→BE). Fără TP3, fără ladder DCA, fără levier sugerat pe tiere
+    # de scor — mesajul nu promite o strategie pe care jurnalul n-o măsoară.
+    tp1_pct, tp2_pct = sl_pct * 1.5, sl_pct * 3
     sl = price * (1 - sl_pct) if is_long else price * (1 + sl_pct)
 
     def tgt(pct):
         return price * (1 + pct) if is_long else price * (1 - pct)
 
-    tp1, tp2, tp3 = tgt(tp1_pct), tgt(tp2_pct), tgt(tp3_pct)
-    # Leverage temperat: 20× cu SL de câteva zecimi de procent înseamnă că
-    # taxele+slippage-ul mănâncă o parte mare din edge; 5-10× e sustenabil.
-    lev = 10 if cs["score"] >= 93 else 7 if cs["score"] >= 75 else 5  # tiere recalibrate post-Markov
-
-    # --- DEFENDER / DCA (fracțiuni din distanța până la SL) ---
-    dca = dca_ladder(price, sl_pct, cs["dir"])
-    dca_lines = "".join(
-        f"🛡 DCA {i+1} ({pct:+.1f}%):  ${fmt_price(lvl)}\n"
-        for i, (lvl, pct) in enumerate(dca)
-    )
-
-    # --- Liq real (isolated) pentru levierul sugerat + referință conservatoare 2× ---
-    liqs = liq_prices(price, cs["dir"], levs=(2, lev) if lev != 2 else (2,))
-    liq_line = "⚙️ Liq real: " + " · ".join(
-        f"{L}× ${fmt_price(lp)} ({lpct:+.1f}%)" for L, lp, lpct in liqs
-    ) + "\n"
+    tp1, tp2 = tgt(tp1_pct), tgt(tp2_pct)
+    # Risc afișat ca framing (scannerul nu calculează poziții): levierul
+    # rezultă din distanța până la stop, nu din scor.
+    risk_pct = _env_float("RISK_PCT_MSG", 0.5)
+    risk_str = f"{risk_pct:g}".replace(".", ",")
 
     # --- Detalii de order-flow / volum (din klines) ---
     detail_lines = ""
@@ -960,7 +1074,7 @@ def build_alert_message(symbol, cs, price, kl15=None, live_price=None, extras=No
         if poc:
             detail_lines += f"🧲 POC: ${fmt_price(poc)}\n"
 
-    # --- Funding / OI (Bybit) ---
+    # --- Funding curent (MEXC best-effort) / OI ---
     fund_bits = []
     if extras.get("funding") is not None:
         fund_bits.append(f"funding {extras['funding']*100:+.3f}%")
@@ -991,6 +1105,11 @@ def build_alert_message(symbol, cs, price, kl15=None, live_price=None, extras=No
     if extras.get("cost_r") is not None:
         cost_line = (f"🧾 Cost: <b>{extras['cost_r']:.2f} R</b>"
                      f" · scor ajustat <b>{extras.get('score_adj', 0):.0f}</b>\n")
+    # --- Avertisment de corelare: ≥2 alerte cu aceeași direcție în bara asta ---
+    corr_line = ""
+    if extras.get("corr_count", 0) >= 2:
+        corr_line = (f"⚠️ expunere corelată: {extras['corr_count']} alerte "
+                     f"{'LONG' if is_long else 'SHORT'} în bara asta\n")
 
     factor_lines = "\n".join(
         f"{'✅' if pts >= mx * 0.6 else '⚠️'} {name}: {pts}/{mx}"
@@ -1011,24 +1130,23 @@ def build_alert_message(symbol, cs, price, kl15=None, live_price=None, extras=No
         f"🧠 Score: <b>{cs['score']}/100</b>{setup_txt}\n"
         f"{uni_line}"
         f"{cost_line}"
+        f"{corr_line}"
         f"ℹ️ <i>Informativ (backtest: fără edge de intrare mecanică) — nu e semnal de execuție.</i>\n"
         f"━━━━━━━━━━━━━━━━━━\n"
         f"💰 Entry:    <b>${fmt_price(price)}</b>  <i>(close bară închisă)</i>\n"
         f"{slip_line}"
-        f"{dca_lines}"
-        f"🛑 SL (ATR {sl_pct*100:.1f}%): ${fmt_price(sl)}\n"
-        f"🎯 TP1 (+{tp1_pct*100:.1f}%): ${fmt_price(tp1)} — vinde 25%\n"
-        f"🎯 TP2 (+{tp2_pct*100:.1f}%): ${fmt_price(tp2)} — vinde 25%\n"
-        f"🎯 TP3 (+{tp3_pct*100:.1f}%): ${fmt_price(tp3)} — vinde 50%\n"
+        f"🛑 Invalidare — SL (ATR {sl_pct*100:.1f}%): ${fmt_price(sl)}\n"
+        f"🎯 TP1 (+{tp1_pct*100:.1f}%): ${fmt_price(tp1)} — închide 50% (1,5R)\n"
+        f"🎯 TP2 (+{tp2_pct*100:.1f}%): ${fmt_price(tp2)} — restul (3R)\n"
+        f"📏 Politică măsurată: TP1 1,5R închide 50%; restul la TP2 3R / SL original / time-stop 6 bare (fără SL→BE).\n"
         f"━━━━━━━━━━━━━━━━━━\n"
-        f"⚡ Leverage sugerat: <b>{lev}×</b>\n"
-        f"{liq_line}"
+        f"⚖️ risc sugerat {risk_str}% din cont; levierul rezultă din stop\n"
         f"{fund_line}"
         f"━━━━━━━━━━━━━━━━━━\n"
         f"{detail_lines}"
         f"{btc_line}"
         f"{adx_line}"
-        f"🕐 {datetime.now().strftime('%H:%M:%S')}\n"
+        f"🕐 {datetime.now(timezone.utc).strftime('%H:%M:%S')} UTC\n"
         f"━━━━━━━━━━━━━━━━━━\n"
         f"<b>Factori:</b>\n{factor_lines}\n"
         f"━━━━━━━━━━━━━━━━━━\n"
@@ -1107,6 +1225,24 @@ def alert_symbol(ev, uni):
         and now - st["last_alert_ts"] > 5 * 60
     ):
         return
+    # P1a A5: blackout de știri — verificat ÎNAINTEA dedupe-ului; cheia
+    # "news|" e doar pentru logare, deci după fereastră alerta poate pleca.
+    _nb, _nb_title = news_blackout_active()
+    if _nb:
+        _log_news_suppression(symbol, bar_ts, _nb_title)
+        return
+    # P1a A6: cost peste prag → suprimat fără marcarea dedupe/anti-spam
+    # (o trecere ulterioară cu cost mai mic poate alerta). Jurnalul nu e
+    # atins de calea asta oricum (watchlist-ul nu loghează).
+    if ev["cost_r"] > _max_cost_r():
+        _log_cost_skip(symbol, bar_ts, ev["cost_r"], _max_cost_r())
+        return
+    # P1a A3: dedupe comun cu calea univers — aceeași (simbol, bară, direcție)
+    # nu alertează de două ori, indiferent de calea care a trimis prima.
+    _dkey = _alert_key(symbol, bar_ts, cs["dir"])
+    if _dkey in alert_registry:
+        log.info(f"  → Alertă duplicat suprimată pentru {symbol} (deja trimisă pe bara asta)")
+        return
     # Marcarea anti-spam se face DOAR după trimitere reușită (mai jos):
     # marcând înainte, un eșec Telegram pierdea alerta definitiv pentru
     # bara aceea — anti-spam-ul bloca reîncercarea.
@@ -1116,6 +1252,11 @@ def alert_symbol(ev, uni):
     fo = bybit_funding_oi(symbol)
     if fo:
         extras.update(fo)
+    # Funding-ul curent MEXC are prioritate (Bybit dă 403 de pe Actions);
+    # eșecul lui omite doar linia din mesaj.
+    _mfund = mexc_funding_current(symbol)
+    if _mfund is not None:
+        extras["funding"] = _mfund
     extras.update(uni)
     extras["score_adj"] = ev["score_adj"]
     extras["cost_r"] = ev["cost_r"]
@@ -1125,6 +1266,7 @@ def alert_symbol(ev, uni):
         st["prev_dir"] = cs["dir"]
         st["last_alert_ts"] = time.time()
         st["last_bar_ts"] = bar_ts
+        alert_registry[_dkey] = int(bar_ts)
         log.info(f"  → Alertă trimisă pentru {symbol}")
     else:
         log.warning(f"  → Alertă NETRIMISĂ pentru {symbol} — starea rămâne nemarcată, reîncerc la trecerea următoare")
@@ -1297,13 +1439,13 @@ def build_sweep_message(symbol, sig, price):
     is_long = sig["dir"] == 1
     disp = symbol.replace("USDT", "/USDT")
     return (
-        f"🎯 <b>LIQUIDITY SWEEP</b>\n"
+        f"🧲 <b>SWEEP 4H</b>\n"
         f"⚡ <b>{disp}</b> · {EXEC_TF}\n\n"
         f"{'▲' if is_long else '▼'} <b>{'LONG' if is_long else 'SHORT'}</b> · sweep + reclaim confirmat\n"
         f"━━━━━━━━━━━━━━━━━━\n"
         f"💰 Preț: <b>${fmt_price(price)}</b>\n"
         f"📊 Scor sweep: <b>{sig['score']}/100</b>\n"
-        f"🕐 {datetime.now().strftime('%H:%M:%S')}\n"
+        f"🕐 {datetime.now(timezone.utc).strftime('%H:%M:%S')} UTC\n"
         f"━━━━━━━━━━━━━━━━━━\n"
         f"⚠️ Nu e sfat financiar. Verifică manual."
     )
@@ -1348,6 +1490,12 @@ def scan_symbol_sweep(symbol):
             and bar_ts != st.get("last_bar_ts")
             and now - st.get("last_alert_ts", 0) > 5 * 60
         ):
+            # P1a A5: blackout de știri suprimă și alertele sweep (fără
+            # marcarea anti-spam — după fereastră, bara următoare poate alerta).
+            _nb, _nb_title = news_blackout_active()
+            if _nb:
+                _log_news_suppression(symbol, bar_ts, _nb_title)
+                return
             # Marcarea doar după trimitere reușită — vezi alert_symbol.
             if send_telegram(build_sweep_message(symbol, sig, price)):
                 st["prev_dir"] = sig["dir"]
@@ -1429,19 +1577,69 @@ def check_price_alerts():
 # parametrii de intrare, ca peste luni să putem calcula PF/WR pe date pe care
 # nu le-am ales retroactiv. Fără asta, orice concluzie e selecție post-hoc.
 # ─────────────────────────────────────────────
+_PUSH_BACKOFF = (2, 4, 8)   # pauze între încercări (s); 3 încercări în total
+_PENDING_MAX = 5000         # plafon coadă de livrare (rânduri)
+
+
+def _dedupe_rows_by_id(rows):
+    """Deduplică pe id, păstrează primul rând (coada veche are prioritate)."""
+    seen, out = set(), []
+    for r in rows:
+        rid = r.get("id") if isinstance(r, dict) else None
+        if rid is not None:
+            if rid in seen:
+                continue
+            seen.add(rid)
+        out.append(r)
+    return out
+
+
 def push_signals(rows, replace=False):
-    """Adaugă (sau înlocuiește) intrări în jurnalul din cloud."""
-    if not SIGNALS_URL or not ALERTS_KEY or not rows:
+    """Adaugă (sau înlocuiește) intrări în jurnalul din cloud.
+
+    Livrare garantată (P1a A4): 3 încercări cu backoff 2/4/8s. La eșec,
+    rândurile (coada veche + cele noi, deduplicate pe id) rămân în coada
+    persistentă pending_rows; la chemarea următoare coada pleacă întâi,
+    împreună cu rândurile noi, într-un singur POST deduplicat pe id.
+    Succesul golește coada. Deduplicarea pe id protejează și la răspuns
+    pierdut (POST reușit, răspuns pierdut → re-trimiterea nu dublează
+    logic; analysis/separation_test.py deduplică la fel pe id).
+    Modul replace nu folosește coada (semantica lui e înlocuire totală).
+    """
+    if not SIGNALS_URL or not ALERTS_KEY:
         return False
-    url = SIGNALS_URL + ("" if replace else "?mode=append")
-    try:
-        r = requests.post(url, headers={"x-ci-key": ALERTS_KEY, "Content-Type": "application/json"},
-                          json=rows, timeout=20)
-        r.raise_for_status()
-        return True
-    except Exception as e:
-        log.error(f"Nu am putut scrie in jurnalul de semnale: {e}")
-        return False
+    rows = rows or []
+    if replace:
+        payload, url = rows, SIGNALS_URL
+        if not payload:
+            return False
+    else:
+        payload = _dedupe_rows_by_id(list(pending_rows) + list(rows))
+        url = SIGNALS_URL + "?mode=append"
+        if not payload:
+            return False
+    last_err = None
+    for attempt in range(3):
+        try:
+            r = requests.post(url, headers={"x-ci-key": ALERTS_KEY, "Content-Type": "application/json"},
+                              json=payload, timeout=20)
+            r.raise_for_status()
+            if not replace:
+                pending_rows.clear()
+            return True
+        except Exception as e:
+            last_err = e
+            if attempt < 2:
+                time.sleep(_PUSH_BACKOFF[attempt])
+    log.error(f"Nu am putut scrie in jurnalul de semnale după 3 încercări: {last_err}")
+    if not replace:
+        if len(payload) > _PENDING_MAX:
+            log.warning(f"Coadă jurnal la plafon ({_PENDING_MAX} rânduri) — "
+                        f"{len(payload) - _PENDING_MAX} rânduri noi nu încap în coadă")
+            payload = payload[:_PENDING_MAX]
+        pending_rows[:] = payload
+        log.warning(f"Jurnal: {len(pending_rows)} rânduri rămân în coada de livrare (pending_rows)")
+    return False
 
 
 def load_signals(pending_only=False):
@@ -1536,6 +1734,7 @@ def scan_universe():
     log.info(f"UNIVERS: {n} evaluate | mediana adj={median:.0f} | top: {top5}")
 
     rows, alerted = [], 0
+    _sent_by_dir = {1: 0, -1: 0}   # P1a A1: alerte trimise în bara asta, pe direcție
     for rank, ev in enumerate(evals, start=1):
         # Logam de la LOG_MIN_SCORE in sus (date pentru testul de separare);
         # pe Telegram trimitem doar de la MIN_SCORE in sus.
@@ -1559,15 +1758,36 @@ def scan_universe():
         # TG_MAX_PER_BAR, ca o bară aglomerată să nu trimită 10 mesaje deodată.
         # Jurnalul primește tot ce e peste LOG_MIN_SCORE.
         if ev["score_adj"] >= MIN_SCORE and alerted < TG_MAX_PER_BAR:
+            # P1a A5/A6/A3: gardurile ating DOAR trimiterea Telegram —
+            # rândul de jurnal de mai sus e deja scris, indiferent de garduri.
+            _nb, _nb_title = news_blackout_active()
+            if _nb:
+                _log_news_suppression(ev["sym"], ev["bar_ts"], _nb_title)
+                continue
+            if ev["cost_r"] > _max_cost_r():
+                _log_cost_skip(ev["sym"], ev["bar_ts"], ev["cost_r"], _max_cost_r())
+                continue
+            _dkey = _alert_key(ev["sym"], ev["bar_ts"], d)
+            if _dkey in alert_registry:
+                log.info(f"  → Alertă duplicat suprimată pentru {ev['sym']} (deja trimisă pe bara asta)")
+                continue
             uni_info = {"uni_rank": rank, "uni_total": n,
                         "uni_pct": 100.0 * below / n, "uni_median": median,
                         "score_adj": ev["score_adj"], "cost_r": ev["cost_r"],
-                        "btc_dir": btc_trend_dir()}
+                        "btc_dir": btc_trend_dir(),
+                        "corr_count": _sent_by_dir[d] + 1}
             if ev["funding"] is not None:
                 uni_info["funding"] = ev["funding"]
+            # Funding curent MEXC best-effort, doar pentru candidații de
+            # alertă (puține cereri); eșecul omite doar linia din mesaj.
+            _mfund = mexc_funding_current(ev["sym"])
+            if _mfund is not None:
+                uni_info["funding"] = _mfund
             msg = build_alert_message(ev["sym"], cs, ev["price"], kl15=ev["kl"], extras=uni_info)
             if send_telegram(msg):
                 alerted += 1
+                _sent_by_dir[d] += 1
+                alert_registry[_dkey] = int(ev["bar_ts"])
 
     if rows:
         push_signals(rows)
@@ -1680,6 +1900,20 @@ def load_watchlist_cloud():
     return [{"sym": s, "strat": "conf"} for s in load_watchlist()]
 
 
+def _make_sfp_send(symbol):
+    """Send gardat pentru SFP (P1a A5): în blackout loghează suprimarea și
+    returnează False, deci sfp.scan_sfp NU marchează bara ca alertată și
+    poate reîncerca la trecerea următoare, după fereastră."""
+    def _send(text):
+        _nb, _nb_title = news_blackout_active()
+        if _nb:
+            _bar5m = int(time.time() * 1000) // 300_000 * 300_000
+            _log_news_suppression(symbol, _bar5m, _nb_title)
+            return False
+        return send_telegram(text)
+    return _send
+
+
 def scan_pass():
     """O singură trecere: alerte de preț + watchlist (conf/sweep per monedă) + SFP."""
     # Alertele de preț ale userului (rapid, un fetch de preț per simbol).
@@ -1716,7 +1950,7 @@ def scan_pass():
     # SFP dedicat (Playbook 1) — rulează doar în ferestrele Londra/NY open;
     # în afara lor, scan_sfp iese imediat, fără apeluri API.
     for sym in SFP_SYMBOLS:
-        sfp.scan_sfp(sym, send_telegram)
+        sfp.scan_sfp(sym, _make_sfp_send(sym))
         time.sleep(1)
 
     # Forward test: scanul universului (o dată per bară) + evaluarea semnalelor

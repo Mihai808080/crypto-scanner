@@ -62,6 +62,7 @@ class TestPrevMonthDir(unittest.TestCase):
 class TestSweepThresholdAndMarking(unittest.TestCase):
     def setUp(self):
         scanner.sweep_state.clear()
+        scanner.alert_registry.clear()
         self.bars = _bars(200, 1_797_000_000_000)
         self.bar_ts = self.bars[-1]["t"]
 
@@ -69,6 +70,7 @@ class TestSweepThresholdAndMarking(unittest.TestCase):
         send = mock.Mock(return_value=send_ok)
         with mock.patch.object(scanner, "get_closed_klines", return_value=self.bars), \
              mock.patch.object(scanner, "sweep_signal", return_value=sig), \
+             mock.patch.object(scanner, "news_blackout_active", return_value=(False, None)), \
              mock.patch.object(scanner, "send_telegram", send):
             scanner.scan_symbol_sweep("DOGEUSDT")
         return send
@@ -99,6 +101,7 @@ class TestSweepThresholdAndMarking(unittest.TestCase):
 class TestAlertSymbolMarking(unittest.TestCase):
     def setUp(self):
         scanner.state.clear()
+        scanner.alert_registry.clear()
         self.ev = {
             "symbol": "BTCUSDT",
             "cs": {"dir": 1, "score": 90},
@@ -111,8 +114,10 @@ class TestAlertSymbolMarking(unittest.TestCase):
         }
 
     def _run(self, send_ok):
-        with mock.patch.object(scanner, "btc_trend_dir", return_value=0), \
+        with mock.patch.object(scanner, "news_blackout_active", return_value=(False, None)), \
+             mock.patch.object(scanner, "btc_trend_dir", return_value=0), \
              mock.patch.object(scanner, "bybit_funding_oi", return_value=None), \
+             mock.patch.object(scanner, "mexc_funding_current", return_value=None), \
              mock.patch.object(scanner, "build_alert_message", return_value="msg"), \
              mock.patch.object(scanner, "send_telegram", return_value=send_ok):
             scanner.alert_symbol(self.ev, {})
