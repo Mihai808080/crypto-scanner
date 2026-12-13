@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 scan_state.json
+backtests/pb3/.cache/
+backtests/pb3/out_dry/
+backtests/pb2/.cache/
+backtests/pb2/out_dry/

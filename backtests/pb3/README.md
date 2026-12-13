@@ -1,0 +1,26 @@
+# Backtest PB3 — range mean-reversion cu sweep
+
+Brief: `docs/briefs/PB3-backtest.md`. Rezultate: `docs/briefs/results/PB3-backtest-results.md`.
+
+## Rulare (o singură comandă per etapă)
+
+```bash
+# 1) descarcă datele (cache), simulează DOAR antrenarea, scrie PB3-mde.json
+#    (σ, n necesar, proiecție OOS) — de comis ÎNAINTE de cifrele OOS
+python3 -m backtests.pb3.run --stage mde
+# 2) OOS + raport + jurnal de semnale (refuză fără PB3-mde.json)
+python3 -m backtests.pb3.run --stage oos
+# rulare uscată fără rețea:
+python3 -m backtests.pb3.run --synthetic
+```
+
+Rețea: `data-api.binance.vision` (bare + taker-buy) și `contract.mexc.com` (funding,
+paritate, fallback bare). Fără credențiale. Cache în `backtests/pb3/.cache/` (ignorat de git);
+`--end-ms` fixează sfârșitul perioadei; etapa `oos` îl citește din `PB3-mde.json`.
+
+## Module
+
+- `data.py` — descărcare + fallback MEXC (reutilizează `backtests.pb2.data`).
+- `signals.py` — contextul de range 4h și detectorul sweep/reclaim (cauzal).
+- `sim.py` — porți, rezolvare trade, jurnal orb.
+- `report.py`, `run.py` — raport și CLI (statistici reutilizate din `backtests.pb2.stats`).
