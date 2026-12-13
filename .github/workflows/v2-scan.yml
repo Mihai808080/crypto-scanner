@@ -1,0 +1,68 @@
+name: v2-scan
+
+# Bucla de producție v2 (PB1 + jurnal v2 + resolver v2), în paralel cu
+# crypto-scan (v1). Același model de job lung: o rulare ține ~5h45m,
+# iterații la 60s; cron-ul doar pornește jobul, iar `concurrency` ține
+# rulările la coadă pentru acoperire aproape continuă.
+# Starea v2 (v2_state.json: coadă jurnal, dedupe, context) se restaurează
+# din cache cu cheie proprie — nu se amestecă cu scan_state.json (v1).
+# Jurnalul v2 folosește același endpoint Netlify ca v1 (SIGNALS_URL /
+# ALERTS_KEY); rândurile sunt marcate v=2 și resolverul v1 le sare.
+# Alertele PB1 v2 pleacă doar cu sizing > 0 din posterior (fără evidență
+# forward, sizing = 0 → v2 doar jurnalizează, fără alerte duble cu v1).
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      once:
+        description: "O singură trecere uscată (debug), nu buclă"
+        type: boolean
+        default: false
+      test_ping:
+        description: "Trimite un mesaj de test pe Telegram"
+        type: boolean
+        default: false
+
+concurrency:
+  group: v2-scan
+  cancel-in-progress: false
+
+jobs:
+  v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355   # 5h55m; bucla iese singură la 5h45m (V2_MAX_RUNTIME_SEC)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Restaurează starea v2 din ultima rulare (cheie cu prefix).
+      - name: Restore v2 state
+        uses: actions/cache@v4
+        with:
+          path: v2_state.json
+          key: v2-state-${{ github.run_id }}
+          restore-keys: |
+            v2-state-
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Run v2 loop
+        env:
+          RUN_ONCE: ${{ inputs.once && '1' || '' }}
+          V2_TEST_PING: ${{ inputs.test_ping }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          SIGNALS_URL: ${{ secrets.SIGNALS_URL }}
+          ALERTS_KEY: ${{ secrets.ALERTS_KEY }}
+          V2_SYMBOLS: "DOGEUSDT,SOLUSDT,BTCUSDT,ETHUSDT"
+          V2_PB1_SYMBOLS: "DOGEUSDT,SOLUSDT"
+          V2_WINDOWS: "utc"
+          V2_LOOP_INTERVAL_SEC: "60"
+          V2_MAX_RUNTIME_SEC: "20700"   # 5h45m
+          V2_ALERTS: "1"
+        run: python v2_scan.py
