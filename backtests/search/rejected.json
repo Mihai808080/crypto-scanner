@@ -1,0 +1,166 @@
+{
+ "items": [
+  {
+   "repo": "iterativv/NostalgiaForInfinity",
+   "stars": 3574,
+   "reason": "Strategie freqtrade cu sute de condiții/tag-uri și parametri tunați prin hyperopt; nicio regulă simplă extractibilă, fără mecanism declarabil. (Triaj pe descriere/structură; cod neparcurs integral.)",
+   "status": "respins la minare"
+  },
+  {
+   "repo": "Drakkar-Software/OctoBot",
+   "stars": 7049,
+   "reason": "Platformă de boturi (grid/DCA/AI). Grid/DCA fără stop pe poziție = necontrolat, respins din oficiu (brief minare §1).",
+   "status": "respins din oficiu (grid/DCA)"
+  },
+  {
+   "repo": "chrisleekr/binance-trading-bot",
+   "stars": 5640,
+   "reason": "Bot grid-trade cu cumpărări în grilă; fără stop per poziție => respins din oficiu.",
+   "status": "respins din oficiu (grid/DCA)"
+  },
+  {
+   "repo": "Open-Trader/opentrader",
+   "stars": 2978,
+   "reason": "Boturi grid/DCA; fără stop per poziție => respins din oficiu.",
+   "status": "respins din oficiu (grid/DCA)"
+  },
+  {
+   "repo": "51bitquant/binance_grid_trader",
+   "stars": 995,
+   "reason": "Grid trader (README citit): fără stop per poziție => respins din oficiu.",
+   "status": "respins din oficiu (grid/DCA)"
+  },
+  {
+   "repo": "DogsTailFarmer/martin-binance",
+   "stars": 232,
+   "reason": "Martingale/grid: risc nelimitat per poziție => respins din oficiu.",
+   "status": "respins din oficiu (grid/DCA)"
+  },
+  {
+   "repo": "aoki-h-jp/funding-rate-arbitrage",
+   "stars": 315,
+   "reason": "Arbitraj de funding între burse (delta-neutru, două picioare, istoric de funding multi-bursă). Istoricul nostru de funding: MEXC doar din 2025-06 (≈6 luni), Binance futures dă 451 => nu se poate testa fidel; nu se aproximează.",
+   "status": "blocat pe date"
+  },
+  {
+   "repo": "jironghuang/fundingrate",
+   "stars": 40,
+   "reason": "Utilitar de interogare/stocare a funding-ului, nu strategie. Ideea directională pe funding = PB5 (deja testat).",
+   "status": "duplicat (PB5)"
+  },
+  {
+   "repo": "notaconduit/Statistical-Arbitrage-in-Cryptocurrencies",
+   "stars": 27,
+   "reason": "Pairs BTC/ETH (două picioare); convenția 'o poziție per simbol' și harness-ul curent nu acoperă. Candidat pentru lotul 2 cu harness de perechi.",
+   "status": "amânat (harness)"
+  },
+  {
+   "repo": "nateemma/strategies",
+   "stars": 445,
+   "reason": "Strategii cu rețele neuronale/GAN pe date sintetice; autorul însuși concluzionează că nu sunt profitabile pe spot SUA. Neexprimabil ca regulă simplă; parametri = modele antrenate.",
+   "status": "respins la minare"
+  },
+  {
+   "repo": "ysdede/jesse_strategies",
+   "stars": 72,
+   "reason": "OTT Bands/KAMA pe 1m/5m cu parametri optimizați cu Optuna per monedă: exact tipul de parametri tunați care nu se preiau; mecanism absent.",
+   "status": "respins la minare"
+  },
+  {
+   "repo": "jefrnc/strategy-orb15-momentum",
+   "stars": 18,
+   "reason": "ORB pe acțiuni US (long-only, ancorat la programul bursei și date Polygon). Analogul crypto (sesiuni) e acoperit de M11/M12.",
+   "status": "respins la minare"
+  },
+  {
+   "repo": "jnidzwetzki/crypto-bot",
+   "stars": 104,
+   "reason": "Bot arhivat (Donchian/EMA/ATR pe Bitfinex): regula Donchian e deja acoperită de PB6 (4h) și M01/M02 (1d).",
+   "status": "duplicat (PB6/M01)"
+  },
+  {
+   "repo": "kuncle/supertrend-trading",
+   "stars": 75,
+   "reason": "Nucleul Supertrend(10,3) -> M03/M04. Scorul pe open interest nu se poate testa: istoric OI indisponibil (se declară blocat, nu se aproximează).",
+   "status": "parțial: nucleu inclus, partea OI blocată pe date"
+  },
+  {
+   "repo": "freqtrade/freqtrade-strategies: Strategy002/003/004/005 (5m)",
+   "stars": 5721,
+   "reason": "Confluențe multi-indicator cu praguri tunate (RSI<28, MFI<16, fisher<-0.94, volum×4 etc.) pe 5m, cu tabel ROI. Parametrii tunați nu se preiau; structura 'supravândut + sub banda Bollinger' e reprezentată de M14/M15 pe 4h. 5m e structural dezavantajat la costuri taker (vezi sonda cost_R).",
+   "status": "respins la minare (structură în M14/M15)"
+  },
+  {
+   "repo": "freqtrade/freqtrade-strategies: BinHV45 (1m)",
+   "stars": 5721,
+   "reason": "Bollinger inferior + 4 filtre tunate pe 1m. 1m: cost_R structural prohibitiv la costuri taker (sonda cost_R); varianta maker nu se rulează în lotul 1 (fără simulare de fill).",
+   "status": "respins la minare (structură în M15)"
+  },
+  {
+   "repo": "freqtrade/freqtrade-strategies: Bandtastic/UniversalMACD/TrendRider/multi-MA",
+   "stars": 5721,
+   "reason": "Spații de parametri hyperopt-ate (praguri RSI/MFI/EMA alese de optimizator): parametrii sunt rezultatul căutării, nu regula; mecanismul de bază = MA-cross/Bollinger (M06/M07/M15).",
+   "status": "respins la minare (structură acoperită)"
+  },
+  {
+   "repo": "je-suis-tm/quant-trading: Bollinger W-bottom",
+   "stars": 11465,
+   "reason": "Pattern cu 5 noduri și 4 condiții cu ferestre alese arbitrar; nu are definiție canonică fără parametri liberi. Bollinger simplu -> M15.",
+   "status": "respins la minare"
+  },
+  {
+   "repo": "je-suis-tm/quant-trading: MACD / Awesome Oscillator",
+   "stars": 11465,
+   "reason": "Cross de medii mobile (MACD = EMA12−EMA26; AO = SMA5−SMA34 pe hl2): reparametrizări ale aceluiași mecanism ca M06/M07/M08. Nu se testează variante ale aceleiași familii (ar umfla N fără informație nouă).",
+   "status": "duplicat intern (familia MA-cross)"
+  },
+  {
+   "repo": "je-suis-tm/quant-trading: Shooting Star / candlestick",
+   "stars": 11465,
+   "reason": "Pattern de lumânare fără mecanism economic declarabil.",
+   "status": "respins la minare"
+  },
+  {
+   "repo": "je-suis-tm/quant-trading: RSI divergence",
+   "stars": 11465,
+   "reason": "Autorul însuși o abandonează ('bs'); divergențele nu au definiție cauzală fără parametri aleși.",
+   "status": "respins la minare"
+  },
+  {
+   "repo": "je-suis-tm/quant-trading: Pair trading / Oil Money / Options Straddle / VIX / Monte Carlo",
+   "stars": 11465,
+   "reason": "Alt instrument sau structură (opțiuni, perechi macro, date non-crypto).",
+   "status": "nu se aplică"
+  },
+  {
+   "repo": "sofus-nl/swing-trading-strategies: 04 RSI pullback / 23 Trend pullback",
+   "stars": 28,
+   "reason": "Pullback la medie în trend = mecanismul PB2/PB2b (deja testat). 23 depinde și de RS rank pe univers de acțiuni.",
+   "status": "duplicat (PB2/PB2b)"
+  },
+  {
+   "repo": "sofus-nl/swing-trading-strategies: 18 ROC breakout / 07 / 11 / 12 / 15 / 20",
+   "stars": 28,
+   "reason": "Breakout/momentum de acțiuni cu RS rank cross-sectional, gap-uri la earnings etc.: neexprimabile pe 12 cripto; breakout-ul simplu e M01/M02/PB6.",
+   "status": "respins la minare"
+  },
+  {
+   "repo": "Co-Messi/HyperData-Terminal, SpiralDevelopment/crypto-hft-data (lichidări/flow)",
+   "stars": 78,
+   "reason": "Strategii pe lichidări/flow cer istoric de lichidări/order flow indisponibil verificabil (PB7 rămâne blocat pe date). Nu se aproximează cu proxy inventat.",
+   "status": "blocat pe date"
+  },
+  {
+   "repo": "Căutare 'squeeze' / TTM (topic squeeze-momentum, stars>10)",
+   "stars": 0,
+   "reason": "Niciun repo peste prag găsit. Oricum, comprimare->expansiune de volatilitate = mecanismul PB4 (respins).",
+   "status": "duplicat (PB4)"
+  }
+ ],
+ "notes": [
+  "Contorul N include doar ipotezele efectiv declarate (M01–M16); cele respinse/blocate/duplicate nu intră în contor (motiv scris mai sus).",
+  "Strategiile freqtrade pe 5m/1m și varianta maker nu se rulează în lotul 1: costul taker în R la aceste timeframe-uri e structural prohibitiv (sonda cost_R, docs/search/cost-probe.json); varianta maker necesită simulare de fill de limit, neimplementată — se declară, nu se aproximează.",
+  "Regulile s-au extras din cod/README citit local (clonă publică read-only); nu s-a copiat cod. Parametrii tunați (ex. k=0,6 la Williams în SC4RECOIN, N=5 la Dual Thrust în je-suis-tm) s-au înlocuit cu valori canonice declarate.",
+  "Stelele/fork-urile/licențele sunt cele raportate de GitHub Search API la 2026-12-14. Repo-uri cu citirea codului: freqtrade-strategies, quant-trading, supertrend-crypto-bot, crypto-trend-following, simple-crypto-breakout-strategy, supertrend-trading, swing-trading-strategies, turtle-trading-python, plus README-urile celorlalte clonate. Triaj doar pe descriere: NostalgiaForInfinity, OctoBot, binance-trading-bot, opentrader, martin-binance."
+ ]
+}
