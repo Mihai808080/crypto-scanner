@@ -487,19 +487,33 @@ def _pb6_stats_line(posterior, status):
 
 
 def build_pb6_entry_message(row, posterior, status):
-    """Alertă informativă PB6 la intrare: etichetată exploratoriu, fără risc propus."""
+    """Alertă informativă PB6 la intrare: prețuri concrete, etichetată
+    exploratoriu, fără risc propus. PB6 nu are TP fix (ieșirea e pe
+    canalul invers de 10 bare); reperele +1R/+2R/+3R sunt niveluri de
+    referință pentru management discreționar, nu ieșiri ale strategiei."""
     from fmt import fmt_price
 
-    arrow = "🟢 LONG" if row["dir"] == 1 else "🔴 SHORT"
+    d = row["dir"]
+    arrow = "🟢 LONG" if d == 1 else "🔴 SHORT"
     ctx = row.get("context") or {}
     cost_r = ctx.get("cost_r")
+    entry = row["entryRef"]
+    risk_px = abs(entry - row["invalidare"])
+    r1 = entry + d * risk_px
+    r2 = entry + d * 2 * risk_px
+    r3 = entry + d * 3 * risk_px
+    exit_ch = ctx.get("exit_ch")
+    exit_line = "Ieșire strategie: canal invers 10 bare 4h"
+    if exit_ch is not None:
+        sens = "sub" if d == 1 else "peste"
+        exit_line += f" — declanșator curent: close 4h {sens} {fmt_price(exit_ch)} (nivelul se mișcă la fiecare bară)"
     lines = [
         "📋 <b>PB6 EXPLORATORIU — Donchian 4h</b> · " + f"{row['sym']} {arrow}",
         "⚠️ Strategie NEVALIDATĂ, pe hârtie (sizing 0) — semnal informativ, fără sugestie de risc.",
-        f"Entry: open-ul barei 4h următoare (referință close semnal: {fmt_price(row['entryRef'])})",
-        f"Stop: {fmt_price(row['invalidare'])} ({row['slPct'] * 100:.2f}%, 2×ATR)",
-        "Ieșire: canal invers 10 bare 4h (fără TP fix)"
-        + (f" · cost {cost_r:.3f}R" if cost_r is not None else ""),
+        f"Entry ≈ <b>{fmt_price(entry)}</b> (open-ul barei 4h următoare; referință: close-ul barei de semnal)",
+        f"SL: <b>{fmt_price(row['invalidare'])}</b> ({row['slPct'] * 100:.2f}%, 2×ATR)",
+        f"Repere: +1R {fmt_price(r1)} · +2R {fmt_price(r2)} · +3R {fmt_price(r3)}",
+        exit_line + (f" · cost {cost_r:.3f}R" if cost_r is not None else ""),
         _pb6_stats_line(posterior, status),
         "Dacă tranzacționezi discreționar, verifică graficul — dovada forward e cea de mai sus.",
     ]
@@ -609,8 +623,12 @@ def _pb6_apply_bar(sym, sub, rows_sym, *, src, gates_fn, entry_scan):
     if journal2.pb6_position_open(local, sym, sig["bar_ts"]):
         suppress.append("position_open")
     reg = regime.classify_regime(sub)
+    last10 = sub[-10:]
+    exit_ch = (min(b["l"] for b in last10) if sig["dir"] == 1
+               else max(b["h"] for b in last10))
     sig["context"].update({"regime": reg["regime"], "adx": reg["adx"],
-                           "vol_pctile": reg["vol_pctile"], "src": src})
+                           "vol_pctile": reg["vol_pctile"], "src": src,
+                           "exit_ch": exit_ch})
     alert_gates = gates_fn(sig)
     row = journal2.make_pb6_row(sig, suppress, alert_gates, entry_scan)
     return row

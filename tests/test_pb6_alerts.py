@@ -38,6 +38,18 @@ class TestPb6Alerts(unittest.TestCase):
         self.assertIn("Forward PB6", msg)
         self.assertNotIn("Risc propus", msg)
 
+    def test_entry_message_concrete_prices(self):
+        row = _row()
+        row["context"]["exit_ch"] = 95.0
+        msg = v2_scan.build_pb6_entry_message(row, self.post, "exploratory")
+        # entry 100, SL 97 → risc 3 → +1R 103, +2R 106, +3R 109
+        self.assertIn("Entry ≈ <b>100</b>", msg)
+        self.assertIn("SL: <b>97</b>", msg)
+        self.assertIn("+1R 103", msg)
+        self.assertIn("+2R 106", msg)
+        self.assertIn("+3R 109", msg)
+        self.assertIn("close 4h sub 95", msg)
+
     def test_entry_alert_sent_once(self):
         sent = []
         with mock.patch.object(v2_scan.scanner, "send_telegram",
