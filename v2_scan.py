@@ -226,7 +226,7 @@ def _dry_pb6():
             log.warning(f"{sym}: PB6 uscat eșuat ({e})")
     summ = pb6_dry_summary(per_symbol, days)
     log.info(f"PB6_DRY_SUMMARY {json.dumps(summ, ensure_ascii=False)}")
-    log.info("PB6: sizing 0%, alerte trimise: 0 (lane exploratoriu)")
+    log.info("PB6: sizing 0%, alerte: 0 în trecerea uscată (în producție: informative, V2_PB6_ALERTS)")
 
 
 # ─────────────────────────────────────────────
@@ -329,7 +329,10 @@ def _resolve_cycle(state):
                                      if r.get("id") not in done_ids]
             state.setdefault("local_resolved", []).extend(resolved)
             log.info(f"Resolver v2 (uscat): {len(resolved)} rânduri rezolvate local")
-    return journal2.posteriors_from_rows(_journal_rows(state))
+    posteriors = journal2.posteriors_from_rows(_journal_rows(state))
+    pb6_post = posteriors.get("PB6") or measure.PlaybookPosterior()
+    _pb6_send_exit_alerts(state, resolved, pb6_post, measure.promotion_status(pb6_post))
+    return posteriors
 
 
 def build_pb1_message(row, posterior):
@@ -464,10 +467,144 @@ def _scan_pb1(state, now_ms, posteriors, windows_mode):
 
 
 # ─────────────────────────────────────────────
-# PB6 — Donchian 4h, lane exploratoriu: jurnal orb, sizing 0, FĂRĂ alerte
+# PB6 — Donchian 4h, lane exploratoriu: jurnal orb, sizing 0.
+# Alerte Telegram INFORMATIVE din 14 decembrie 2026 (decizia lui Mihai):
+# etichetate exploratoriu/nevalidat, cu statistica forward în mesaj,
+# fără sugestie de risc. Jurnalizarea și măsurarea nu se schimbă.
 # ─────────────────────────────────────────────
 PB6_CATCHUP_MAX = 12           # bare 4h recuperate după o pauză a buclei (2 zile)
 PB6_RETRY_MS = 5 * 60 * 1000   # fără bară nouă la sursă: reîncerc la 5 min
+PB6_ALERT_MAX_AGE_MS = 8 * 60 * 60 * 1000  # alerte de intrare doar proaspete (2 bare 4h)
+
+
+def _pb6_alerts_enabled():
+    return _alerts_enabled() and os.environ.get("V2_PB6_ALERTS", "1") == "1"
+
+
+def _pb6_stats_line(posterior, status):
+    return (f"Forward PB6: n={posterior.n}, expectancy {posterior.mean_r:+.3f}R, "
+            f"P(edge&gt;0)={posterior.p_edge:.2f} · status: {status}")
+
+
+def build_pb6_entry_message(row, posterior, status):
+    """Alertă informativă PB6 la intrare: prețuri concrete, etichetată
+    exploratoriu, fără risc propus. PB6 nu are TP fix (ieșirea e pe
+    canalul invers de 10 bare); reperele +1R/+2R/+3R sunt niveluri de
+    referință pentru management discreționar, nu ieșiri ale strategiei."""
+    from fmt import fmt_price
+
+    d = row["dir"]
+    arrow = "🟢 LONG" if d == 1 else "🔴 SHORT"
+    ctx = row.get("context") or {}
+    cost_r = ctx.get("cost_r")
+    entry = row["entryRef"]
+    risk_px = abs(entry - row["invalidare"])
+    r1 = entry + d * risk_px
+    r2 = entry + d * 2 * risk_px
+    r3 = entry + d * 3 * risk_px
+    exit_ch = ctx.get("exit_ch")
+    exit_line = "Ieșire strategie: canal invers 10 bare 4h"
+    if exit_ch is not None:
+        sens = "sub" if d == 1 else "peste"
+        exit_line += f" — declanșator curent: close 4h {sens} {fmt_price(exit_ch)} (nivelul se mișcă la fiecare bară)"
+    lines = [
+        "📋 <b>PB6 EXPLORATORIU — Donchian 4h</b> · " + f"{row['sym']} {arrow}",
+        "⚠️ Strategie NEVALIDATĂ, pe hârtie (sizing 0) — semnal informativ, fără sugestie de risc.",
+        f"Entry ≈ <b>{fmt_price(entry)}</b> (open-ul barei 4h următoare; referință: close-ul barei de semnal)",
+        f"SL: <b>{fmt_price(row['invalidare'])}</b> ({row['slPct'] * 100:.2f}%, 2×ATR)",
+        f"Repere: +1R {fmt_price(r1)} · +2R {fmt_price(r2)} · +3R {fmt_price(r3)}",
+        exit_line + (f" · cost {cost_r:.3f}R" if cost_r is not None else ""),
+        _pb6_stats_line(posterior, status),
+        "Dacă tranzacționezi discreționar, verifică graficul — dovada forward e cea de mai sus.",
+    ]
+    return "\n".join(lines)
+
+
+def build_pb6_exit_message(row, posterior, status):
+    """Alertă informativă PB6 la ieșire: rezultat pe hârtie + statistica actualizată."""
+    from fmt import fmt_price
+
+    arrow = "🟢 LONG" if row["dir"] == 1 else "🔴 SHORT"
+    r = row.get("rMultiple") or 0.0
+    icon = "✅" if r > 0 else "❌"
+    lines = [
+        f"📋 <b>PB6 EXPLORATORIU — ieșire</b> · {row['sym']} {arrow} {icon}",
+        f"Rezultat pe hârtie: <b>{r:+.3f}R</b> · motiv: {row.get('exitReason')}",
+        f"Entry {fmt_price(row.get('entryExec') or row['entryRef'])} → ieșire {fmt_price(row.get('exitPx'))}",
+        _pb6_stats_line(posterior, status),
+    ]
+    return "\n".join(lines)
+
+
+def build_pb6_status_message(status, posterior):
+    """Alertă la tranziția de status PB6 (pauză / candidat la promovare)."""
+    if status == "pause":
+        head = "⏸️ <b>PB6 — PAUZĂ</b>: dovada forward e slabă"
+    else:
+        head = "🎓 <b>PB6 — CANDIDAT la promovare</b>: dovada forward e tare"
+    return "\n".join([
+        head,
+        _pb6_stats_line(posterior, status),
+        "Sizing rămâne 0 — promovarea la bani reali cere decizia lui Mihai.",
+    ])
+
+
+def _pb6_send_entry_alert(state, row, posterior, status, now_ms):
+    """Trimite alerta de intrare PB6 o singură dată; marchează doar după succes.
+
+    În blackout de știri amână (reîncearcă la iterația următoare cât timp
+    semnalul e proaspăt). Semnalele mai vechi de PB6_ALERT_MAX_AGE_MS se
+    marchează „skipped" — fără spam de backlog după pauze/catch-up.
+    """
+    if not _pb6_alerts_enabled() or not (row.get("gates") or {}).get("allowed"):
+        return False
+    alerted = state.setdefault("pb6_alerted", {})
+    key = f"{row['id']}:entry"
+    if key in alerted:
+        return False
+    if now_ms - int(row["barTs"]) > PB6_ALERT_MAX_AGE_MS:
+        alerted[key] = "skipped_stale"
+        return False
+    reasons = (row.get("context") or {}).get("alert_gates") or []
+    if "blackout_stiri" in reasons and risk.news_blackout_active(
+            now_ms, state.setdefault("news_cache", {})):
+        log.info(f"{row['sym']}: alertă PB6 amânată (blackout știri), reîncerc la următoarea iterație")
+        return False
+    if scanner.send_telegram(build_pb6_entry_message(row, posterior, status)):
+        alerted[key] = row["barTs"]
+        return True
+    return False
+
+
+def _pb6_retry_entry_alerts(state, now_ms, posterior, status):
+    """Reîncearcă alertele de intrare PB6 neexpediate (eșec trimitere/blackout)."""
+    if not _pb6_alerts_enabled():
+        return 0
+    n = 0
+    for row in _journal_rows(state):
+        if row.get("playbook") != "PB6" or journal2.is_resolved(row):
+            continue
+        if _pb6_send_entry_alert(state, row, posterior, status, now_ms):
+            n += 1
+    return n
+
+
+def _pb6_send_exit_alerts(state, resolved_rows, posterior, status):
+    """Alerte de ieșire PB6 pentru rândurile rezolvate în acest ciclu (o singură dată)."""
+    if not _pb6_alerts_enabled() or not journal2.journal_configured():
+        return 0
+    alerted = state.setdefault("pb6_alerted", {})
+    n = 0
+    for row in resolved_rows or []:
+        if row.get("playbook") != "PB6" or not (row.get("gates") or {}).get("allowed"):
+            continue
+        key = f"{row['id']}:exit"
+        if key in alerted:
+            continue
+        if scanner.send_telegram(build_pb6_exit_message(row, posterior, status)):
+            alerted[key] = row.get("exitTs")
+            n += 1
+    return n
 
 
 def _pb6_apply_bar(sym, sub, rows_sym, *, src, gates_fn, entry_scan):
@@ -486,8 +623,12 @@ def _pb6_apply_bar(sym, sub, rows_sym, *, src, gates_fn, entry_scan):
     if journal2.pb6_position_open(local, sym, sig["bar_ts"]):
         suppress.append("position_open")
     reg = regime.classify_regime(sub)
+    last10 = sub[-10:]
+    exit_ch = (min(b["l"] for b in last10) if sig["dir"] == 1
+               else max(b["h"] for b in last10))
     sig["context"].update({"regime": reg["regime"], "adx": reg["adx"],
-                           "vol_pctile": reg["vol_pctile"], "src": src})
+                           "vol_pctile": reg["vol_pctile"], "src": src,
+                           "exit_ch": exit_ch})
     alert_gates = gates_fn(sig)
     row = journal2.make_pb6_row(sig, suppress, alert_gates, entry_scan)
     return row
@@ -503,8 +644,9 @@ def _pb6_alert_gates(sig, now_ms, news_cache, open_positions):
 def _scan_pb6(state, now_ms, posteriors):
     """O trecere PB6: la fiecare bară 4h nouă închisă, per simbol.
 
-    Jurnalizează orb (inclusiv suprimatele, cu motiv). NU trimite nicio alertă
-    și nu apelează Telegram: lane exploratoriu, sizing 0 (playbooks.PB6_SIZING_PCT).
+    Jurnalizează orb (inclusiv suprimatele, cu motiv). Lane exploratoriu,
+    sizing 0 (playbooks.PB6_SIZING_PCT); alertele Telegram sunt informative
+    (V2_PB6_ALERTS, decizia lui Mihai 2026-12-14) și nu schimbă măsurarea.
     Era începe la deploy: prima vedere a unui simbol doar înregistrează bara
     curentă (fără backfill). După o pauză a buclei se recuperează bare
     (maxim PB6_CATCHUP_MAX), în ordine, cu starea de poziție recalculată.
@@ -516,8 +658,11 @@ def _scan_pb6(state, now_ms, posteriors):
                            "mean_r": posterior.mean_r, "sizing_pct": playbooks.PB6_SIZING_PCT}
     if status != prev and status in ("pause", "candidate"):
         log.warning(f"PB6 status → {status.upper()} (n={posterior.n}, P(edge>0)={posterior.p_edge:.2f}, "
-                    f"expectancy {posterior.mean_r:+.3f}R): de RAPORTAT lui Mihai; sizing rămâne 0, "
-                    f"fără alerte (decizia îi aparține)")
+                    f"expectancy {posterior.mean_r:+.3f}R): de RAPORTAT lui Mihai; sizing rămâne 0 "
+                    f"(decizia îi aparține)")
+        if _pb6_alerts_enabled() and journal2.journal_configured():
+            scanner.send_telegram(build_pb6_status_message(status, posterior))
+    _pb6_retry_entry_alerts(state, now_ms, posterior, status)
     expected_last = (now_ms // H4_MS) * H4_MS - H4_MS  # open-ul ultimei bare care ar trebui să fie închisă
     seen = state.setdefault("pb6_seen", {})
     retry = state.setdefault("pb6_retry", {})
@@ -570,6 +715,7 @@ def _scan_pb6(state, now_ms, posteriors):
                 log.info(f"{sym}: SEMNAL PB6 dir={row['dir']} bar={row['barTs']} "
                          f"{'TRANZACȚIONAT (sizing 0)' if row['gates']['allowed'] else 'SUPRIMAT'} "
                          f"motive={row['gates']['reasons']} alert_gates={row['context']['alert_gates']}")
+                _pb6_send_entry_alert(state, row, posterior, status, now_ms)
             seen[sym] = bars[todo[-1]]["t"]
             retry.pop(sym, None)
         except Exception as e:

@@ -289,24 +289,30 @@ class TestScanFaraAlerte(unittest.TestCase):
         self.assertEqual(state["pb6_seen"]["BTCUSDT"], self.bars[-1]["t"])
         self.assertEqual(state["pending_rows"], [])
 
-    def test_semnal_pe_bara_noua_jurnalizat_sizing_zero_fara_telegram(self):
+    def test_semnal_pe_bara_noua_jurnalizat_sizing_zero_cu_alerta_exploratorie(self):
         state = journal2.default_state()
         state["pb6_seen"]["BTCUSDT"] = self.bars[-2]["t"]
-        # posterior PB6 foarte puternic: promovarea NU deblochează sizing/alerte
+        # posterior PB6 foarte puternic: promovarea NU deblochează sizing;
+        # alerta rămâne informativă, etichetată exploratoriu (decizia lui
+        # Mihai, 2026-12-14)
         post = measure.PlaybookPosterior().update([(i, 1.0 + 0.01 * i) for i in range(60)])
         self.assertEqual(measure.promotion_status(post), "candidate")
         n, tg = self.run_scan(state, self.bars, self.now, {"PB6": post})
         self.assertEqual(n, 1)
-        tg.assert_not_called()
+        tg.assert_called_once()
+        self.assertIn("EXPLORATORIU", tg.call_args[0][0])
+        self.assertIn("NEVALIDATĂ", tg.call_args[0][0])
         row = state["pending_rows"][0]
         self.assertEqual((row["playbook"], row["v"], row["sizingPct"], row["band"]), ("PB6", 2, 0.0, "exploratory"))
         self.assertTrue(row["gates"]["allowed"])
         self.assertEqual(state["pb6_status"]["sizing_pct"], 0.0)
         self.assertEqual(state["pending_alerts"], {})
         self.assertEqual(state["alerted"], {})
-        # dedupe: a doua trecere pe aceeași bară nu dublează
-        n2, _ = self.run_scan(state, self.bars, self.now + 60_000)
+        self.assertIn(f"{row['id']}:entry", state["pb6_alerted"])
+        # dedupe: a doua trecere pe aceeași bară nu dublează rândul, nici alerta
+        n2, tg2 = self.run_scan(state, self.bars, self.now + 60_000)
         self.assertEqual(n2, 0)
+        tg2.assert_not_called()
         self.assertEqual(len(state["pending_rows"]), 1)
 
     def test_semnalul_suprimat_e_jurnalizat_cu_motiv(self):
@@ -346,10 +352,16 @@ class TestScanFaraAlerte(unittest.TestCase):
             self.assertTrue(v2_scan._pb6_enabled())
             self.assertEqual(len(v2_scan._pb6_symbols()), 12)
 
-    def test_nicio_cale_de_alerta_pb6_in_cod(self):
+    def test_alertele_pb6_doar_prin_helperi_informativi(self):
         import inspect
-        src = inspect.getsource(v2_scan._scan_pb6) + inspect.getsource(v2_scan._pb6_apply_bar)
-        self.assertNotIn("send_telegram", src)
+        # detectorul/jurnalizarea nu trimit nimic; alertele PB6 trec doar
+        # prin helperii informativi etichetați exploratoriu
+        self.assertNotIn("send_telegram", inspect.getsource(v2_scan._pb6_apply_bar))
+        scan_src = inspect.getsource(v2_scan._scan_pb6)
+        self.assertIn("_pb6_send_entry_alert", scan_src)
+        self.assertNotIn("build_pb1_message", scan_src)
+        self.assertIn("EXPLORATORIU", inspect.getsource(v2_scan.build_pb6_entry_message))
+        self.assertIn("EXPLORATORIU", inspect.getsource(v2_scan.build_pb6_exit_message))
 
 
 class TestPoartaForward(unittest.TestCase):
