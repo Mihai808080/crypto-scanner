@@ -308,7 +308,8 @@ def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic, m_lot
     w("- Ora sesiunii NY e fixă în UTC (fără DST). VWAP-ul e ancorat la ziua UTC.")
     w("- Statistica a fost pe σ din antrenare; ipotezele cu σ mare (trend 1d) cer mii de trade-uri pentru +0,15R — neatingibil cu 12 simboluri în 36 de luni.")
     w("")
-    if os.path.exists(NOTES) and not synthetic:
-        w(open(NOTES).read().rstrip())
+    notes_path = NOTES.replace("lot-1-notes.md", f"lot-{lot_label}-notes.md")
+    if os.path.exists(notes_path) and not synthetic:
+        w(open(notes_path).read().rstrip())
         w("")
     return "\n".join(L) + "\n", sig_files
