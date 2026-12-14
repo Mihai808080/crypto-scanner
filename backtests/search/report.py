@@ -152,7 +152,7 @@ def _render(rows, mde, bounds, dataset, access_log, iso, n_before, alpha, n_lot,
           f"- Fals-pozitive așteptate sub H0: la poarta CI95 (unilateral 2,5%) ≈ {len(opened) * 0.025:.2f} din {len(opened)} deschise; "
           f"sub Holm, FWER ≤ {alpha:.2f} pe întreaga familie.", ""]
     L += ["## Metodă", "",
-          f"- Perioadă: {iso(mde['start_ms'])} → {iso(mde['end_ms'])} UTC (36 luni) + încălzire per timeframe (1h: 30 zile, 4h: 100 zile, 1d: 320 zile). "
+          f"- Perioadă: {iso(mde['start_ms'])} → {iso(mde['end_ms'])} UTC (36 luni) + încălzire per timeframe (5m: 10 zile, 1h: 30 zile, 4h: 100 zile, 1d: 320 zile). "
           f"Granițe walk-forward: {', '.join(iso(b) for b in bounds)}.",
           "- Bare: mirror Binance spot (`data-api.binance.vision`), doar bare închise; funding MEXC (istoric real doar din 2025-06; înainte: estimare marcată `funding_est`).",
           "- Reguli de decizie și convenții: vezi `docs/search/registry.md` (comis înainte de OOS); convențiile de execuție = PB6 (entry open bara următoare, SL-first, costuri complete).",

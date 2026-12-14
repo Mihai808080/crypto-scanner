@@ -14,6 +14,7 @@ e reutilizată din PB2 fără modificări.
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import os
@@ -217,12 +218,19 @@ def main(argv=None):
         rpath = os.path.join(out_dir, "results", "lot-1.md")
         with open(rpath, "w") as f:
             f.write(md)
+        hdr = ["hypothesis", "sym", "t_utc", "dir", "side", "close", "atr14", "entry", "stop", "sl_pct", "cost_r",
+               "traded", "reasons", "exit_reason", "r_net", "oos_outcome_withheld"]
+        big = {"M17"}  # seria 5m e ~13 MB: se arhivează separat (gzip), restul rămân CSV lizibil în GitHub
         lpath = os.path.join(out_dir, "results", "lot-1-signal-log.csv")
         with open(lpath, "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["hypothesis", "sym", "t_utc", "dir", "side", "close", "atr14", "entry", "stop", "sl_pct", "cost_r",
-                        "traded", "reasons", "exit_reason", "r_net", "oos_outcome_withheld"])
-            w.writerows(logrows)
+            w.writerow(hdr)
+            w.writerows(r for r in logrows if r[0] not in big)
+        for hid in sorted(big):
+            with gzip.open(os.path.join(out_dir, "results", f"lot-1-signal-log-{hid}.csv.gz"), "wt", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(hdr)
+                w.writerows(r for r in logrows if r[0] == hid)
         print(f"Raport: {rpath}\nJurnal semnale: {lpath}")
 
 
