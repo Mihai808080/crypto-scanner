@@ -264,8 +264,8 @@ class TestRegistruSiEtape(unittest.TestCase):
         # + ipotezele de minare M01–M17; contorul cumulativ al programului e 62.
         self.assertEqual(disk["hypotheses"][:len(code["hypotheses"])], code["hypotheses"],
                          "ipotezele lotului 1 diferă de hypotheses.py — registrul e înghețat")
-        self.assertEqual(disk["counter_end"], 64)
-        self.assertEqual([h["id"] for h in disk["hypotheses"][-2:]], ["MSS1", "MSS2"])
+        self.assertEqual(disk["counter_end"], 65)
+        self.assertEqual([h["id"] for h in disk["hypotheses"][-3:]], ["MSS1", "MSS2", "MSS3"])
         self.assertIn("mining", disk)
 
     def test_oos_refuza_fara_mde(self):
