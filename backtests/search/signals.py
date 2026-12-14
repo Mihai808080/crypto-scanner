@@ -1,0 +1,346 @@
+"""Constructori de semnale SEARCH — toate cauzale, doar bare închise.
+
+Contract: `BUILDERS[nume](bars, p, ctx) -> (events, exit_fn)`.
+
+- `bars`: bare închise [{t,o,h,l,c,v,tb}] pe timeframe-ul ipotezei; `p`: parametrii înghețați din registru;
+  `ctx`: {"step": ms/bară, "funding": [{settleTime, fundingRate}] sortat}.
+- `events`: semnale brute (ambele direcții). Eveniment = {i, t, dir, close, atr, fails, info, [limit_px], [tp_px]}.
+  `fails` = filtre eșuate (semnalul se loghează cu motivul, nu se tranzacționează). Evenimentul de la
+  indicele i depinde DOAR de bare <= i (testat prin trunchiere pe fiecare timeframe).
+- `exit_fn(m, d)`: True dacă poziția de direcție d trebuie închisă (la open-ul barei m+1) pe baza barelor <= m
+  (și ea cauzală; același test de trunchiere). None dacă ipoteza nu are ieșire pe semnal.
+
+Interpretările alese sunt cele din docs/search/registry.md (scrise înainte de orice cifră OOS).
+"""
+
+import bisect
+
+import features
+
+from . import ind
+
+DAY_MS = 86_400_000
+HOUR_MS = 3_600_000
+
+
+def _ev(i, bars, d, atr, fails, info, **kw):
+    e = {"i": i, "t": bars[i]["t"], "dir": d, "close": bars[i]["c"], "atr": atr[i],
+         "fails": fails, "info": info}
+    e.update(kw)
+    return e
+
+
+# ----------------------------------------------------------------------------------------------------- trend
+
+def donchian(bars, p, ctx):
+    """Breakout Donchian: close_i > max(high[i-N..i-1]) (long) / < min(low[...]) (short), egalitatea nu e breakout.
+    Filtru EMA (opțional): long doar peste EMA(span), short doar sub. Ieșire: close dincolo de canalul invers de M bare."""
+    n_in, n_out = p["n_entry"], p["n_exit"]
+    closes = [b["c"] for b in bars]
+    atr = features.atr(bars, 14)
+    ema = features.ema(closes, p["ema_span"]) if p.get("ema_span") else None
+    hi_in = ind.rolling_max_prev([b["h"] for b in bars], n_in)
+    lo_in = ind.rolling_min_prev([b["l"] for b in bars], n_in)
+    hi_out = ind.rolling_max_prev([b["h"] for b in bars], n_out)
+    lo_out = ind.rolling_min_prev([b["l"] for b in bars], n_out)
+    events = []
+    for i in range(max(n_in, p["min_idx"]), len(bars)):
+        c = closes[i]
+        if c > hi_in[i]:
+            d = 1
+        elif c < lo_in[i]:
+            d = -1
+        else:
+            continue
+        fails = []
+        if ema is not None and not ((c > ema[i]) if d == 1 else (c < ema[i])):
+            fails.append("ema_filter")
+        events.append(_ev(i, bars, d, atr, fails, {"ch_hi": hi_in[i], "ch_lo": lo_in[i],
+                                                  "ema": ema[i] if ema else None}))
+
+    def exit_fn(m, d):
+        if d == 1:
+            return lo_out[m] is not None and closes[m] < lo_out[m]
+        return hi_out[m] is not None and closes[m] > hi_out[m]
+    return events, exit_fn
+
+
+def ma_cross(bars, p, ctx):
+    """Încrucișare EMA(fast)/EMA(slow). Filtru de volatilitate (opțional): rangul percentilic al ATR/close în
+    fereastra `vol_win` >= 50. Ieșire: încrucișare opusă (flip), indiferent de filtru."""
+    closes = [b["c"] for b in bars]
+    atr = features.atr(bars, 14)
+    f, s = features.ema(closes, p["fast"]), features.ema(closes, p["slow"])
+    cross = [0] * len(bars)
+    for i in range(1, len(bars)):
+        if f[i] > s[i] and f[i - 1] <= s[i - 1]:
+            cross[i] = 1
+        elif f[i] < s[i] and f[i - 1] >= s[i - 1]:
+            cross[i] = -1
+    rank = None
+    if p.get("vol_win"):
+        rank = ind.trailing_rank([atr[i] / closes[i] for i in range(len(bars))], p["vol_win"])
+    events = []
+    for i in range(p["min_idx"], len(bars)):
+        if cross[i] == 0:
+            continue
+        fails = []
+        if rank is not None and (rank[i] is None or rank[i] < 50.0):
+            fails.append("vol_filter")
+        events.append(_ev(i, bars, cross[i], atr, fails,
+                          {"ema_fast": f[i], "ema_slow": s[i], "vol_rank": rank[i] if rank else None}))
+    return events, (lambda m, d: cross[m] == -d)
+
+
+def tsmom(bars, p, ctx):
+    """Momentum time-series: sign(close_i/close_{i-L}-1). Eveniment la schimbarea stării (flip); ieșire: starea opusă."""
+    L = p["lookback"]
+    closes = [b["c"] for b in bars]
+    atr = features.atr(bars, 14)
+    state = [0] * len(bars)
+    for i in range(L, len(bars)):
+        r = closes[i] / closes[i - L] - 1.0
+        state[i] = 1 if r > 0 else (-1 if r < 0 else 0)
+    events = []
+    for i in range(max(L + 1, p["min_idx"]), len(bars)):
+        if state[i] != 0 and state[i] != state[i - 1]:
+            events.append(_ev(i, bars, state[i], atr, [], {"ret": closes[i] / closes[i - L] - 1.0}))
+    return events, (lambda m, d: state[m] == -d)
+
+
+# ----------------------------------------------------------------------------------------- breakout / vol
+
+def squeeze(bars, p, ctx):
+    """Compresie → expansiune: lățimea BB(20,2) = 4σ/SMA20 în percentila <= `rank_thr` (fereastră `rank_win`)
+    la bara i-1, apoi close_i dincolo de canalul de `ch` bare (i-ch..i-1). Ieșire: close înapoi dincolo de SMA20."""
+    closes = [b["c"] for b in bars]
+    atr = features.atr(bars, 14)
+    ma = ind.sma(closes, 20)
+    sd = ind.rolling_std(closes, 20)
+    width = [None if ma[i] is None else 4.0 * sd[i] / ma[i] for i in range(len(bars))]
+    rank = ind.trailing_rank(width, p["rank_win"])
+    hi = ind.rolling_max_prev([b["h"] for b in bars], p["ch"])
+    lo = ind.rolling_min_prev([b["l"] for b in bars], p["ch"])
+    events = []
+    for i in range(max(p["ch"] + 1, p["min_idx"]), len(bars)):
+        if rank[i - 1] is None or rank[i - 1] > p["rank_thr"]:
+            continue
+        c = closes[i]
+        d = 1 if c > hi[i] else (-1 if c < lo[i] else 0)
+        if d:
+            events.append(_ev(i, bars, d, atr, [], {"width_rank_prev": rank[i - 1], "sma20": ma[i]}))
+
+    def exit_fn(m, d):
+        return ma[m] is not None and ((closes[m] < ma[m]) if d == 1 else (closes[m] > ma[m]))
+    return events, exit_fn
+
+
+def atr_expansion(bars, p, ctx):
+    """Expansiune de volatilitate: ATR_i / medie(ATR[i-W..i-1]) >= thr, corp |c-o| >= body×ATR_{i-1} și close dincolo
+    de canalul de `ch` bare — continuare în direcția barei."""
+    closes = [b["c"] for b in bars]
+    atr = features.atr(bars, 14)
+    W = p["ratio_win"]
+    hi = ind.rolling_max_prev([b["h"] for b in bars], p["ch"])
+    lo = ind.rolling_min_prev([b["l"] for b in bars], p["ch"])
+    events = []
+    for i in range(max(W + 1, p["min_idx"]), len(bars)):
+        base = sum(atr[i - W:i]) / W
+        if base <= 0 or atr[i] / base < p["ratio_thr"]:
+            continue
+        b = bars[i]
+        if abs(b["c"] - b["o"]) < p["body_mult"] * atr[i - 1]:
+            continue
+        d = 1 if b["c"] > hi[i] else (-1 if b["c"] < lo[i] else 0)
+        if d:
+            events.append(_ev(i, bars, d, atr, [], {"atr_ratio": atr[i] / base}))
+    return events, None
+
+
+# ----------------------------------------------------------------------------------------- mean reversion
+
+def rsi_reversal(bars, p, ctx):
+    """RSI extrem la bara i-1 (< lo / > hi) + confirmare: close_i peste high_{i-1} (long) / sub low_{i-1} (short).
+    Ieșire: RSI revine peste/sub 50."""
+    closes = [b["c"] for b in bars]
+    atr = features.atr(bars, 14)
+    rsi = ind.rsi_wilder(closes, p["rsi_n"])
+    events = []
+    for i in range(max(2, p["min_idx"]), len(bars)):
+        r1 = rsi[i - 1]
+        if r1 is None:
+            continue
+        if r1 < p["lo"] and closes[i] > bars[i - 1]["h"]:
+            events.append(_ev(i, bars, 1, atr, [], {"rsi_prev": r1}))
+        elif r1 > p["hi"] and closes[i] < bars[i - 1]["l"]:
+            events.append(_ev(i, bars, -1, atr, [], {"rsi_prev": r1}))
+
+    def exit_fn(m, d):
+        return rsi[m] is not None and ((rsi[m] >= 50.0) if d == 1 else (rsi[m] <= 50.0))
+    return events, exit_fn
+
+
+def bb_reversion(bars, p, ctx):
+    """Revenire în range: close în afara BB(20,k) → contra, țintă SMA20; filtru: ADX(14) < adx_max (regim de range)."""
+    closes = [b["c"] for b in bars]
+    atr = features.atr(bars, 14)
+    adx = features.adx(bars, 14)
+    ma = ind.sma(closes, p["n"])
+    sd = ind.rolling_std(closes, p["n"])
+    events = []
+    for i in range(p["min_idx"], len(bars)):
+        if ma[i] is None:
+            continue
+        up, dn = ma[i] + p["k"] * sd[i], ma[i] - p["k"] * sd[i]
+        d = 1 if closes[i] < dn else (-1 if closes[i] > up else 0)
+        if not d:
+            continue
+        fails = [] if adx[i] < p["adx_max"] else ["adx_filter"]
+        events.append(_ev(i, bars, d, atr, fails, {"adx": adx[i], "sma": ma[i]}, tp_px=ma[i]))
+    return events, None
+
+
+def vwap_reversion(bars, p, ctx):
+    """Deviație de la VWAP ancorat zilnic (UTC): dev = (close-VWAP)/ATR. Eveniment la INTRAREA în zona extremă
+    (|dev| >= thr, bara anterioară nu era extremă), după >= min_into_day bare din zi. Țintă: VWAP la momentul semnalului.
+    Variantă maker: ordin limit la close-ul barei de semnal (limit_px)."""
+    atr = features.atr(bars, 14)
+    vw, nin = ind.vwap_daily(bars)
+    dev = [(bars[i]["c"] - vw[i]) / atr[i] if atr[i] > 0 else 0.0 for i in range(len(bars))]
+    thr = p["dev_thr"]
+
+    def extreme(i):
+        if nin[i] < p["min_into_day"]:
+            return 0
+        return 1 if dev[i] <= -thr else (-1 if dev[i] >= thr else 0)
+
+    events = []
+    for i in range(max(1, p["min_idx"]), len(bars)):
+        d = extreme(i)
+        if not d or extreme(i - 1) == d:
+            continue
+        kw = {"tp_px": vw[i]}
+        if p.get("maker"):
+            kw["limit_px"] = bars[i]["c"]
+        events.append(_ev(i, bars, d, atr, [], {"dev": dev[i], "vwap": vw[i]}, **kw))
+    return events, None
+
+
+# ------------------------------------------------------------------------------------------- funding
+
+def _funding_state(bars, ctx, hist=90, min_hist=60):
+    """Pentru fiecare bară: (k, rate, pct_hi, pct_lo, nou) cu k = indicele ultimului settle cu settleTime <= închiderea
+    barei. pct_hi = % din ultimele `hist` settle-uri ANTERIOARE strict sub rata curentă; pct_lo = % strict peste.
+    Necesită >= min_hist settle-uri anterioare. `nou` = settle nou față de bara precedentă."""
+    fund = ctx["funding"]
+    times = [f["settleTime"] for f in fund]
+    rates = [f["fundingRate"] for f in fund]
+    step = ctx["step"]
+    out, prev_k = [], -1
+    for b in bars:
+        k = bisect.bisect_right(times, b["t"] + step) - 1
+        if k < min_hist:
+            out.append(None)
+            prev_k = k
+            continue
+        prior = rates[max(0, k - hist):k]
+        cur = rates[k]
+        hi = 100.0 * sum(1 for x in prior if x < cur) / len(prior)
+        lo = 100.0 * sum(1 for x in prior if x > cur) / len(prior)
+        out.append({"k": k, "rate": cur, "hi": hi, "lo": lo, "new": k != prev_k})
+        prev_k = k
+    return out
+
+
+def funding_extreme(bars, p, ctx):
+    """Funding extrem la un settle NOU: percentila >= pct (față de ultimele 90 settle-uri anterioare) și rata > 0
+    → short (mulțime long aglomerată); percentila de jos >= pct și rata < 0 → long."""
+    atr = features.atr(bars, 14)
+    st = _funding_state(bars, ctx)
+    events = []
+    for i in range(p["min_idx"], len(bars)):
+        s = st[i]
+        if s is None or not s["new"]:
+            continue
+        if s["hi"] >= p["pct"] and s["rate"] > 0:
+            events.append(_ev(i, bars, -1, atr, [], {"rate": s["rate"], "pct": s["hi"]}))
+        elif s["lo"] >= p["pct"] and s["rate"] < 0:
+            events.append(_ev(i, bars, 1, atr, [], {"rate": s["rate"], "pct": s["lo"]}))
+    return events, None
+
+
+def funding_momloss(bars, p, ctx):
+    """Aglomerare + pierdere de impuls: la încrucișarea close/EMA20 CONTRA mulțimii. Short: close trece sub EMA20 cât
+    timp ultimul settle e extrem de pozitiv (percentila >= pct, rată > 0); long: simetric. Filtrul de funding eșuat
+    se loghează (`funding_not_extreme`)."""
+    closes = [b["c"] for b in bars]
+    atr = features.atr(bars, 14)
+    ema = features.ema(closes, p["ema_span"])
+    st = _funding_state(bars, ctx)
+    events = []
+    for i in range(max(1, p["min_idx"]), len(bars)):
+        d = -1 if (closes[i - 1] >= ema[i - 1] and closes[i] < ema[i]) else (
+            1 if (closes[i - 1] <= ema[i - 1] and closes[i] > ema[i]) else 0)
+        if not d or st[i] is None:
+            continue
+        s = st[i]
+        ok = (s["hi"] >= p["pct"] and s["rate"] > 0) if d == -1 else (s["lo"] >= p["pct"] and s["rate"] < 0)
+        events.append(_ev(i, bars, d, atr, [] if ok else ["funding_not_extreme"],
+                          {"rate": s["rate"], "pct_hi": s["hi"], "pct_lo": s["lo"]}))
+    return events, None
+
+
+# --------------------------------------------------------------------------------------------- sesiuni
+
+def london_breakout(bars, p, ctx):
+    """Londra: range Asia = [min low, max high] pe barele cu ora UTC în [00:00, 07:00) din aceeași zi (necesită toate
+    barele). Prima bară cu open în [07:00, 11:00) a cărei închidere iese din range → semnal în acea direcție
+    (max. un semnal/zi/simbol). Ieșire: la 16:00 UTC (open-ul barei de 16:00)."""
+    step = ctx["step"]
+    atr = features.atr(bars, 14)
+    n_asia = 7 * HOUR_MS // step
+    events, done_day = [], None
+    for i in range(p["min_idx"], len(bars)):
+        b = bars[i]
+        day, tod = b["t"] // DAY_MS, b["t"] % DAY_MS
+        if tod < 7 * HOUR_MS or tod >= 11 * HOUR_MS or done_day == day:
+            continue
+        j0 = i - (tod // step)  # indicele barei de 00:00 a zilei
+        if j0 < 0 or bars[j0]["t"] != day * DAY_MS or j0 + n_asia > i:
+            continue
+        asia = bars[j0:j0 + n_asia]
+        if len(asia) < n_asia or asia[-1]["t"] != day * DAY_MS + 7 * HOUR_MS - step:
+            continue
+        hi, lo = max(x["h"] for x in asia), min(x["l"] for x in asia)
+        d = 1 if b["c"] > hi else (-1 if b["c"] < lo else 0)
+        if d:
+            done_day = day
+            events.append(_ev(i, bars, d, atr, [], {"asia_hi": hi, "asia_lo": lo}))
+    end_tod = 16 * HOUR_MS
+    return events, (lambda m, d: (bars[m]["t"] + step) % DAY_MS == end_tod)
+
+
+def ny_momentum(bars, p, ctx):
+    """New York (ora fixă 13:30 UTC): mișcarea primelor 30 min (open-ul barei 13:30 → close-ul barei 13:45), dacă
+    |mișcare| >= mult × ATR → continuare în direcția ei, intrare la open-ul barei 14:00. Ieșire: 17:00 UTC.
+    Ora e fixă UTC (nu urmărește DST-ul SUA) — limitare declarată."""
+    step = ctx["step"]
+    atr = features.atr(bars, 14)
+    events = []
+    for i in range(max(1, p["min_idx"]), len(bars)):
+        b, a = bars[i], bars[i - 1]
+        if b["t"] % DAY_MS != 13 * HOUR_MS + 45 * 60_000 or a["t"] != b["t"] - step:
+            continue
+        mv = b["c"] - a["o"]
+        if abs(mv) >= p["mult"] * atr[i]:
+            events.append(_ev(i, bars, 1 if mv > 0 else -1, atr, [], {"move_atr": mv / atr[i]}))
+    end_tod = 17 * HOUR_MS
+    return events, (lambda m, d: (bars[m]["t"] + step) % DAY_MS == end_tod)
+
+
+BUILDERS = {
+    "donchian": donchian, "ma_cross": ma_cross, "tsmom": tsmom, "squeeze": squeeze,
+    "atr_expansion": atr_expansion, "rsi_reversal": rsi_reversal, "bb_reversion": bb_reversion,
+    "vwap_reversion": vwap_reversion, "funding_extreme": funding_extreme,
+    "funding_momloss": funding_momloss, "london_breakout": london_breakout, "ny_momentum": ny_momentum,
+}

@@ -1,0 +1,168 @@
+"""Motor generic SEARCH: porți, intrare executabilă (open-ul barei următoare / limit cu simulare de fill),
+stop, ieșire, o poziție per simbol, jurnal orb complet.
+
+Convenții (identice cu PB2–PB6 unde există; restul scrise în registru înainte de OOS):
+
+- Decizia se ia la închiderea barei i; intrare taker la open-ul barei i+1 (+ slippage). R = distanța la stop
+  = stop_mult × ATR(14) de la bara de semnal; stop = entry ∓ R.
+- Pe fiecare bară m >= e (inclusiv bara de intrare), în ordine, cu SL-first (worst case):
+  1) stop intrabar (low <= stop long / high >= stop short) → ieșire la stop;
+  2) țintă TP (dacă evenimentul are `tp_px`): atinsă (taker: high >= tp) sau trecută STRICT (maker: high > tp)
+     → ieșire la tp (fără îmbunătățire de preț);
+  3) `exit_fn(m, d)` (semnal de ieșire pe bara închisă m) sau time-stop (`max_bars` bare deținute, bara de intrare
+     inclusă) → ieșire la open-ul barei m+1 (taker). Fără bara m+1 → PERIOD_END la close-ul barei m.
+- Model maker (doar când ipoteza îl declară): intrare cu ordin limit la `limit_px`, valabil DOAR pe bara i+1.
+  Dacă open-ul barei e deja de partea marketabilă a limitei → fill la open ca TAKER (selecție adversă declarată);
+  altfel fill la limită DOAR dacă prețul o trece strict (low < limit pentru long); altfel `no_fill` (loghat).
+  Pe bara de fill se evaluează doar stopul (worst case), nu și ținta. TP maker: fee maker, fără slippage;
+  stop/semnal/time: taker + slippage.
+- Costuri: taker FEE=0,05%/leg + SLIP=0,02%/leg; maker MAKER_FEE=0,02%/leg (ipoteză neverificată pe contul real).
+  R net = brut − fee_r − slip_r + funding_r (funding real MEXC unde există, altfel estimare marcată).
+- Porți (toate se acumulează în jurnal): filtrele evenimentului (`filter:<nume>`), `no_entry_bar`,
+  `stop_too_tight` (< 0,15%), `cost` (cost_R de poartă > 0,25), `bad_geometry` (țintă de partea greșită),
+  `position_open`, `no_fill`.
+- `reenter_at_exit_open`: dacă True, un semnal poate intra la același open la care iese poziția anterioară
+  (stop-and-reverse); dacă False (ca PB6), semnalul de pe o bară < exit_idx e `position_open`.
+"""
+
+import features
+from backtests.pb3 import sim as s3
+
+from . import signals
+
+FEE, SLIP = s3.FEE, s3.SLIP
+MAKER_FEE = 0.0002
+COST_GATE_R = s3.COST_GATE_R
+MIN_STOP_PCT = s3.MIN_STOP_PCT
+
+REASONS = ("filter", "no_entry_bar", "stop_too_tight", "cost", "bad_geometry", "position_open", "no_fill")
+
+
+def gate_cost_r(model, sl_pct):
+    """cost_R de poartă (convenția PB3–PB6 pentru taker; analog pentru maker)."""
+    if model == "maker":
+        return (MAKER_FEE + FEE + SLIP) / sl_pct
+    return features.cost_r(2 * SLIP, FEE, sl_pct)
+
+
+def true_cost_r(model, sl_pct):
+    """Cost rotund complet în R, scenariul pesimist de ieșire (taker + slippage pe leg-ul de ieșire)."""
+    leg_in = MAKER_FEE if model == "maker" else (FEE + SLIP)
+    return (leg_in + FEE + SLIP) / sl_pct
+
+
+def entry_fill(d, b, limit_px):
+    """Simulare fill pentru ordin limit pe bara b: (preț, tip) sau None. Tip: 'maker' | 'marketable'."""
+    if d == 1:
+        if b["o"] <= limit_px:
+            return b["o"], "marketable"
+        return (limit_px, "maker") if b["l"] < limit_px else None
+    if b["o"] >= limit_px:
+        return b["o"], "marketable"
+    return (limit_px, "maker") if b["h"] > limit_px else None
+
+
+def resolve(d, bars, e, risk_px, entry_px, entry_kind, hyp, tp_px, exit_fn, funding):
+    step = hyp["step"]
+    maker_model = hyp["cost_model"] == "maker"
+    max_bars = hyp.get("max_bars")
+    stop = entry_px - d * risk_px
+    sl_pct = risk_px / entry_px
+    reason = px = exit_idx = exit_ts = None
+    exit_kind, period_end = "taker", False
+    limit_filled = entry_kind == "maker"
+    for m in range(e, len(bars)):
+        b = bars[m]
+        if (b["l"] <= stop) if d == 1 else (b["h"] >= stop):
+            reason, px, exit_idx, exit_ts = "STOP", stop, m, b["t"] + step
+            break
+        if tp_px is not None and not (limit_filled and m == e):
+            if d == 1:
+                hit = (b["h"] > tp_px) if maker_model else (b["h"] >= tp_px)
+            else:
+                hit = (b["l"] < tp_px) if maker_model else (b["l"] <= tp_px)
+            if hit:
+                reason, px, exit_idx, exit_ts = "TP", tp_px, m, b["t"] + step
+                exit_kind = "maker" if maker_model else "taker"
+                break
+        sig = exit_fn is not None and exit_fn(m, d)
+        timed = bool(max_bars) and (m - e + 1) >= max_bars
+        if sig or timed:
+            if m + 1 < len(bars):
+                reason = "SIGNAL" if sig else "TIME"
+                px, exit_idx, exit_ts = bars[m + 1]["o"], m + 1, bars[m + 1]["t"]
+            else:
+                reason, px, exit_idx, exit_ts, period_end = "PERIOD_END", b["c"], m, b["t"] + step, True
+            break
+    if reason is None:
+        m = len(bars) - 1
+        reason, px, exit_idx, exit_ts, period_end = "PERIOD_END", bars[m]["c"], m, bars[m]["t"] + step, True
+    fee_in, slip_in = (MAKER_FEE, 0.0) if entry_kind == "maker" else (FEE, SLIP)
+    fee_out, slip_out = (MAKER_FEE, 0.0) if exit_kind == "maker" else (FEE, SLIP)
+    r_gross = d * (px - entry_px) / risk_px
+    fee_r, slip_r = (fee_in + fee_out) / sl_pct, (slip_in + slip_out) / sl_pct
+    entry_ts = bars[e]["t"]
+    f_r, f_est = s3.funding_r(d, entry_ts, exit_ts, funding, sl_pct)
+    return {"entry": entry_px, "stop": stop, "entry_ts": entry_ts, "exit_idx": exit_idx, "exit_ts": exit_ts,
+            "exit_reason": reason, "exit_px": px, "period_end": period_end, "sl_pct": sl_pct,
+            "entry_kind": entry_kind, "r_gross": r_gross, "fee_r": fee_r, "slip_r": slip_r,
+            "funding_r": f_r, "funding_est": f_est, "r_net": r_gross - fee_r - slip_r + f_r,
+            "hold_ms": exit_ts - entry_ts}
+
+
+def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None):
+    """(jurnal complet de semnale, trade-uri) pentru un simbol și o ipoteză.
+
+    Semnalele cu t < eval_start sunt încălzire; cele cu t >= eval_end nu se evaluează. Starea de poziție pornește
+    goală la începutul ferestrei evaluate."""
+    step = hyp["step"]
+    ctx = {"step": step, "funding": funding}
+    events, exit_fn = signals.BUILDERS[hyp["signal"]](bars, hyp["params"], ctx)
+    model = hyp["cost_model"]
+    limit_entry = model == "maker"
+    log, trades, open_until = [], [], -1
+    for ev in events:
+        if ev["t"] < eval_start_ms or (eval_end_ms is not None and ev["t"] >= eval_end_ms):
+            continue
+        d, i = ev["dir"], ev["i"]
+        reasons = [f"filter:{f}" for f in ev["fails"]]
+        row = {"sym": symbol, "t": ev["t"], "dir": d, "close": ev["close"], "atr": ev["atr"], "info": ev["info"],
+               "entry": None, "stop": None, "sl_pct": None, "cost_r": None, "cost_r_true": None,
+               "reasons": reasons, "traded": False, "exit_reason": None, "r_net": None}
+        log.append(row)
+        e = i + 1
+        risk_px = hyp["stop_mult"] * ev["atr"]
+        fill = None
+        if e >= len(bars):
+            reasons.append("no_entry_bar")
+        else:
+            entry_est = ev["limit_px"] if limit_entry else bars[e]["o"]
+            row["entry"], row["stop"] = entry_est, entry_est - d * risk_px
+            row["sl_pct"] = risk_px / entry_est
+            row["cost_r"] = gate_cost_r(model, row["sl_pct"])
+            row["cost_r_true"] = true_cost_r(model, row["sl_pct"])
+            if row["sl_pct"] < MIN_STOP_PCT:
+                reasons.append("stop_too_tight")
+            if row["cost_r"] > COST_GATE_R:
+                reasons.append("cost")
+            tp = ev.get("tp_px")
+            if tp is not None and not ((tp > entry_est) if d == 1 else (tp < entry_est)):
+                reasons.append("bad_geometry")
+        reentry = hyp.get("reenter_at_exit_open", False)
+        if (i + 1 < open_until) if reentry else (i < open_until):
+            reasons.append("position_open")
+        if not reasons and limit_entry:
+            fill = entry_fill(d, bars[e], ev["limit_px"])
+            if fill is None:
+                reasons.append("no_fill")
+        if reasons:
+            continue
+        if limit_entry:
+            entry_px, kind = fill
+        else:
+            entry_px, kind = bars[e]["o"], "taker"
+        res = resolve(d, bars, e, risk_px, entry_px, kind, hyp, ev.get("tp_px"), exit_fn, funding)
+        open_until = res["exit_idx"]
+        row["traded"], row["exit_reason"], row["r_net"] = True, res["exit_reason"], res["r_net"]
+        trades.append(dict(res, sym=symbol, dir=d, sig_ts=ev["t"], sig_idx=i))
+    return log, trades
