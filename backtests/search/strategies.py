@@ -20,8 +20,8 @@ from . import indicators as ind
 
 DAY_MS = ind.DAY_MS
 H = ind.HOUR_MS
-TF_MS = {"1h": H, "4h": 4 * H, "1d": DAY_MS}
-WARMUP_DAYS = {"1h": 30, "4h": 100, "1d": 320}
+TF_MS = {"5m": 300_000, "1h": H, "4h": 4 * H, "1d": DAY_MS}
+WARMUP_DAYS = {"5m": 10, "1h": 30, "4h": 100, "1d": 320}
 
 
 def _hour(b):
@@ -419,7 +419,7 @@ SPECS = [
      "rules": "Long: EMA20 crossed_above EMA50 ȘI HA_close>EMA20 ȘI HA verde (ha_close>ha_open); short: oglindit.",
      "exit": "Încrucișarea opusă EMA20/50 (abatere declarată: repo ieșea pe EMA50×EMA100 + HA roșu — regulă tunată); stop 2×ATR(14).",
      "params": {"fast": 20, "slow": 50}, "stop_k": 2.0, "flip_ok": True, "min_i": 100,
-     "dedup": "Nou. Strategy001 rulează pe 5m în repo; 1h aici (5m: structural dezavantajat, vezi mining-lot-1.md §5m)."},
+     "dedup": "Nou. Strategy001 rulează pe 5m în repo; 1h aici (aceeași regulă pe timeframe-ul sursei: M17)."},
     {"id": "M07", "name": "ema921_adx_4h", "kind": "ema_adx", "tf": "4h", "family": "trend/MA-cross",
      "sources": [_SW],
      "mechanism": "MA cross filtrat de trend de fond (SMA50 în direcție), forță de trend (ADX>20) și participare (volum>media 20).",
@@ -494,6 +494,14 @@ SPECS = [
      "exit": "Close revine de partea opusă a VWAP SAU close-ul barei 23:00; stop 2×ATR(14,1h).",
      "params": {"vol_n": 20, "vol_mult": 1.5, "first_hour": 3, "last_hour": 20}, "stop_k": 2.0, "flip_ok": False, "min_i": 100, "exit_hour": 23, "max_per_day": 1,
      "dedup": "Nou."},
+    {"id": "M17", "name": "ema2050_ha_5m", "kind": "ema_ha", "tf": "5m", "family": "trend/MA-cross",
+     "sources": [_FT],
+     "mechanism": "Idem M06, la timeframe-ul original al sursei (freqtrade Strategy001 rulează pe 5m): sonda de cost arată cost_R median 0,18 la 5m "
+                  "(sub pragul structural 0,35), deci regula poate fi testată fidel la taker, cu poarta de cost 0,25R activă.",
+     "rules": "Idem M06 (EMA20 crossed_above EMA50 ȘI HA_close>EMA20 ȘI HA verde; short oglindit).",
+     "exit": "Idem M06 (încrucișarea opusă EMA20/50; stop 2×ATR(14)).",
+     "params": {"fast": 20, "slow": 50}, "stop_k": 2.0, "flip_ok": True, "min_i": 300,
+     "dedup": "Nou (alt timeframe decât M06; M06 și M17 răspund la întrebarea dacă timeframe-ul sursei contează)."},
 ]
 
 BY_ID = {s["id"]: s for s in SPECS}

@@ -95,7 +95,7 @@ def simulate(dataset, start_ms, eval_end_ms, truncate_ms=None):
     for spec in S.SPECS:
         step = S.TF_MS[spec["tf"]]
         for sym, d in dataset.items():
-            bars = d["bars"][spec["tf"]]
+            bars = data.get_bars(d, spec["tf"])
             if truncate_ms is not None:
                 bars = [b for b in bars if b["t"] + step <= truncate_ms]
             if len(bars) < spec["min_i"] + 5:
@@ -165,7 +165,7 @@ def main(argv=None):
 
     if a.synthetic:
         out_dir = a.out or os.path.join(ROOT, "backtests", "search", "out_dry")
-        dataset = {sym: {"bars": data.synthetic(seed=n + 5, price=100.0 * (n + 1)), "funding": []} for n, sym in enumerate(SYMBOLS[:3])}
+        dataset = {sym: {"bars": data.synthetic(seed=n + 5, price=100.0 * (n + 1), days_5m=60), "funding": []} for n, sym in enumerate(SYMBOLS[:3])}
         end_ms = dataset[SYMBOLS[0]]["bars"]["1d"][-1]["t"] + DAY_MS
         start_ms = dataset[SYMBOLS[0]]["bars"]["1d"][0]["t"] + 330 * DAY_MS
         stage = "all"
@@ -188,8 +188,7 @@ def main(argv=None):
         dataset = data.load_real(SYMBOLS, sorted({s["tf"] for s in S.SPECS}), start_ms, end_ms, a.cache)
         stage = a.stage
     os.makedirs(out_dir, exist_ok=True)
-    fingerprint = {s: {tf: {"hash": data.bars_hash(b), "n": len(b)} for tf, b in d["bars"].items()} | {"funding_n": len(d["funding"])}
-                   for s, d in dataset.items()}
+    fingerprint = {s: data.fingerprint(d) for s, d in dataset.items()}
     bounds = stats.fold_bounds(start_ms, end_ms)
     mde_path = os.path.join(out_dir, "SEARCH-mde.json")
 

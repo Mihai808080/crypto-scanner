@@ -23,7 +23,7 @@ class TestLookAhead(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.series = {sd: data.synthetic(seed=sd, days=260) for sd in (3, 4)}
+        cls.series = {sd: data.synthetic(seed=sd, days=260, days_5m=25) for sd in (3, 4)}
 
     def test_all_specs_truncation(self):
         for spec in S.SPECS:
@@ -294,7 +294,7 @@ class TestRegistryAndStats(unittest.TestCase):
     def test_registry_consistency(self):
         ids = [s["id"] for s in S.SPECS]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 16)
+        self.assertEqual(len(ids), 17)
         for s in S.SPECS:
             self.assertIn(s["kind"], S.PREP)
             self.assertIn(s["tf"], S.TF_MS)
@@ -328,7 +328,7 @@ class TestDryRun(unittest.TestCase):
             self.assertIn("RULARE USCATĂ", md)
             with open(os.path.join(d, "SEARCH-mde.json")) as f:
                 mde = json.load(f)
-            self.assertEqual(len(mde["hypotheses"]), 16)
+            self.assertEqual(len(mde["hypotheses"]), 17)
 
 
 if __name__ == "__main__":

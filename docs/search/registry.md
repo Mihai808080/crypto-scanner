@@ -1,6 +1,6 @@
 # Registru de ipoteze SEARCH — lot 1 (minare GitHub)
 
-Pre-înregistrat la 2026-12-14, ÎNAINTE de orice rulare pe datele noastre (OOS sau MDE). Contor cumulativ de variante: **21 → 37** (N_lot = 16). Amprenta specificațiilor: `88bbe8bc00bb899f` (etapele `mde`/`oos` refuză dacă codul diverge).
+Pre-înregistrat la 2026-12-14, ÎNAINTE de orice rulare pe datele noastre (OOS sau MDE). Contor cumulativ de variante: **21 → 38** (N_lot = 17). Amprenta specificațiilor: `5d5a2f1de98ce69f` (etapele `mde`/`oos` refuză dacă codul diverge).
 
 Univers: BTCUSDT, ETHUSDT, SOLUSDT, DOGEUSDT, XRPUSDT, ADAUSDT, LINKUSDT, AVAXUSDT, DOTUSDT, NEARUSDT, ARBUSDT, LTCUSDT; 36 de luni; model de costuri standard (fee 0,05%/leg + slippage 0,02%/leg + funding).
 
@@ -76,7 +76,7 @@ Univers: BTCUSDT, ETHUSDT, SOLUSDT, DOGEUSDT, XRPUSDT, ADAUSDT, LINKUSDT, AVAXUS
 - **Ieșire/stop:** Încrucișarea opusă EMA20/50 (abatere declarată: repo ieșea pe EMA50×EMA100 + HA roșu — regulă tunată); stop 2×ATR(14).
 - **Parametri structurali:** `{'fast': 20, 'slow': 50}`; stop_k=2.0; max_hold=None; ora-limită=None; max/zi=None
 - **Entry:** open-ul barei următoare; o poziție per simbol; costuri standard.
-- **Deduplicare:** Nou. Strategy001 rulează pe 5m în repo; 1h aici (5m: structural dezavantajat, vezi mining-lot-1.md §5m).
+- **Deduplicare:** Nou. Strategy001 rulează pe 5m în repo; 1h aici (aceeași regulă pe timeframe-ul sursei: M17).
 
 ### M07 — ema921_adx_4h (4h, trend/MA-cross)
 
@@ -178,6 +178,16 @@ Univers: BTCUSDT, ETHUSDT, SOLUSDT, DOGEUSDT, XRPUSDT, ADAUSDT, LINKUSDT, AVAXUS
 - **Entry:** open-ul barei următoare; o poziție per simbol; costuri standard.
 - **Deduplicare:** Nou.
 
+### M17 — ema2050_ha_5m (5m, trend/MA-cross)
+
+- **Surse:** freqtrade/freqtrade-strategies (5721★, GPL-3.0)
+- **Mecanism economic:** Idem M06, la timeframe-ul original al sursei (freqtrade Strategy001 rulează pe 5m): sonda de cost arată cost_R median 0,18 la 5m (sub pragul structural 0,35), deci regula poate fi testată fidel la taker, cu poarta de cost 0,25R activă.
+- **Reguli înghețate:** Idem M06 (EMA20 crossed_above EMA50 ȘI HA_close>EMA20 ȘI HA verde; short oglindit).
+- **Ieșire/stop:** Idem M06 (încrucișarea opusă EMA20/50; stop 2×ATR(14)).
+- **Parametri structurali:** `{'fast': 20, 'slow': 50}`; stop_k=2.0; max_hold=None; ora-limită=None; max/zi=None
+- **Entry:** open-ul barei următoare; o poziție per simbol; costuri standard.
+- **Deduplicare:** Nou (alt timeframe decât M06; M06 și M17 răspund la întrebarea dacă timeframe-ul sursei contează).
+
 ## Respinse / blocate la minare (nu intră în contor, motiv scris)
 
 | repo | ★ | motiv | stare |
@@ -196,8 +206,8 @@ Univers: BTCUSDT, ETHUSDT, SOLUSDT, DOGEUSDT, XRPUSDT, ADAUSDT, LINKUSDT, AVAXUS
 | jefrnc/strategy-orb15-momentum | 18 | ORB pe acțiuni US (long-only, ancorat la programul bursei și date Polygon). Analogul crypto (sesiuni) e acoperit de M11/M12. | respins la minare |
 | jnidzwetzki/crypto-bot | 104 | Bot arhivat (Donchian/EMA/ATR pe Bitfinex): regula Donchian e deja acoperită de PB6 (4h) și M01/M02 (1d). | duplicat (PB6/M01) |
 | kuncle/supertrend-trading | 75 | Nucleul Supertrend(10,3) -> M03/M04. Scorul pe open interest nu se poate testa: istoric OI indisponibil (se declară blocat, nu se aproximează). | parțial: nucleu inclus, partea OI blocată pe date |
-| freqtrade/freqtrade-strategies: Strategy002/003/004/005 (5m) | 5721 | Confluențe multi-indicator cu praguri tunate (RSI<28, MFI<16, fisher<-0.94, volum×4 etc.) pe 5m, cu tabel ROI. Parametrii tunați nu se preiau; structura 'supravândut + sub banda Bollinger' e reprezentată de M14/M15 pe 4h. 5m e structural dezavantajat la costuri taker (vezi sonda cost_R). | respins la minare (structură în M14/M15) |
-| freqtrade/freqtrade-strategies: BinHV45 (1m) | 5721 | Bollinger inferior + 4 filtre tunate pe 1m. 1m: cost_R structural prohibitiv la costuri taker (sonda cost_R); varianta maker nu se rulează în lotul 1 (fără simulare de fill). | respins la minare (structură în M15) |
+| freqtrade/freqtrade-strategies: Strategy002/003/004/005 (5m) | 5721 | Confluențe multi-indicator cu praguri rezultate din hyperopt (RSI<28, MFI<16, fisher<-0.94, volum×4 etc.) și tabel ROI: parametrii tunați nu se preiau și nu au mecanism propriu; structura 'supravândut + sub banda Bollinger' e reprezentată de M14/M15 (4h). Timeframe-ul 5m în sine NU e exclus de cost (sonda: cost_R median 0,18) — vezi M17. | respins la minare (structură în M14/M15) |
+| freqtrade/freqtrade-strategies: BinHV45 (1m) | 5721 | Bollinger inferior + 4 filtre tunate pe 1m. Pe 1m cost_R taker median = 0,67 (sonda cost_R, 98% din bare peste poarta 0,25) => structural dezavantajat; varianta maker nu se rulează în lotul 1 (fără simulare de fill). | respins la minare (cost structural 1m) |
 | freqtrade/freqtrade-strategies: Bandtastic/UniversalMACD/TrendRider/multi-MA | 5721 | Spații de parametri hyperopt-ate (praguri RSI/MFI/EMA alese de optimizator): parametrii sunt rezultatul căutării, nu regula; mecanismul de bază = MA-cross/Bollinger (M06/M07/M15). | respins la minare (structură acoperită) |
 | je-suis-tm/quant-trading: Bollinger W-bottom | 11465 | Pattern cu 5 noduri și 4 condiții cu ferestre alese arbitrar; nu are definiție canonică fără parametri liberi. Bollinger simplu -> M15. | respins la minare |
 | je-suis-tm/quant-trading: MACD / Awesome Oscillator | 11465 | Cross de medii mobile (MACD = EMA12−EMA26; AO = SMA5−SMA34 pe hl2): reparametrizări ale aceluiași mecanism ca M06/M07/M08. Nu se testează variante ale aceleiași familii (ar umfla N fără informație nouă). | duplicat intern (familia MA-cross) |
@@ -212,6 +222,7 @@ Univers: BTCUSDT, ETHUSDT, SOLUSDT, DOGEUSDT, XRPUSDT, ADAUSDT, LINKUSDT, AVAXUS
 ## Note
 
 - Contorul N include doar ipotezele efectiv declarate (M01–M16); cele respinse/blocate/duplicate nu intră în contor (motiv scris mai sus).
-- Strategiile freqtrade pe 5m/1m și varianta maker nu se rulează în lotul 1: costul taker în R la aceste timeframe-uri e structural prohibitiv (sonda cost_R, docs/search/cost-probe.json); varianta maker necesită simulare de fill de limit, neimplementată — se declară, nu se aproximează.
+- Timeframe 1m: cost_R taker median 0,67 (docs/search/cost-probe.json) => structural dezavantajat, netestat; varianta maker cere simulare de fill de limit, neimplementată — se declară, nu se aproximează. 5m: cost_R median 0,18 (sub pragul 0,35) => Strategy001 testată fidel la 5m (M17); Strategy002–005 respinse pentru praguri tunate, nu pentru cost.
 - Regulile s-au extras din cod/README citit local (clonă publică read-only); nu s-a copiat cod. Parametrii tunați (ex. k=0,6 la Williams în SC4RECOIN, N=5 la Dual Thrust în je-suis-tm) s-au înlocuit cu valori canonice declarate.
 - Stelele/fork-urile/licențele sunt cele raportate de GitHub Search API la 2026-12-14. Repo-uri cu citirea codului: freqtrade-strategies, quant-trading, supertrend-crypto-bot, crypto-trend-following, simple-crypto-breakout-strategy, supertrend-trading, swing-trading-strategies, turtle-trading-python, plus README-urile celorlalte clonate. Triaj doar pe descriere: NostalgiaForInfinity, OctoBot, binance-trading-bot, opentrader, martin-binance.
+- Corecție de registru: versiunea 1 (commit anterior) afirma că 5m e structural dezavantajat; sonda de cost, rulată după acel commit și înainte de orice rulare pe semnale, a infirmat afirmația (5m = 0,18). M17 (Strategy001 la 5m) s-a adăugat în registru ÎNAINTE de orice rulare a vreunei strategii pe date reale; contorul devine 21 → 38.

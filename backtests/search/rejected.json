@@ -87,14 +87,14 @@
   {
    "repo": "freqtrade/freqtrade-strategies: Strategy002/003/004/005 (5m)",
    "stars": 5721,
-   "reason": "Confluențe multi-indicator cu praguri tunate (RSI<28, MFI<16, fisher<-0.94, volum×4 etc.) pe 5m, cu tabel ROI. Parametrii tunați nu se preiau; structura 'supravândut + sub banda Bollinger' e reprezentată de M14/M15 pe 4h. 5m e structural dezavantajat la costuri taker (vezi sonda cost_R).",
+   "reason": "Confluențe multi-indicator cu praguri rezultate din hyperopt (RSI<28, MFI<16, fisher<-0.94, volum×4 etc.) și tabel ROI: parametrii tunați nu se preiau și nu au mecanism propriu; structura 'supravândut + sub banda Bollinger' e reprezentată de M14/M15 (4h). Timeframe-ul 5m în sine NU e exclus de cost (sonda: cost_R median 0,18) — vezi M17.",
    "status": "respins la minare (structură în M14/M15)"
   },
   {
    "repo": "freqtrade/freqtrade-strategies: BinHV45 (1m)",
    "stars": 5721,
-   "reason": "Bollinger inferior + 4 filtre tunate pe 1m. 1m: cost_R structural prohibitiv la costuri taker (sonda cost_R); varianta maker nu se rulează în lotul 1 (fără simulare de fill).",
-   "status": "respins la minare (structură în M15)"
+   "reason": "Bollinger inferior + 4 filtre tunate pe 1m. Pe 1m cost_R taker median = 0,67 (sonda cost_R, 98% din bare peste poarta 0,25) => structural dezavantajat; varianta maker nu se rulează în lotul 1 (fără simulare de fill).",
+   "status": "respins la minare (cost structural 1m)"
   },
   {
    "repo": "freqtrade/freqtrade-strategies: Bandtastic/UniversalMACD/TrendRider/multi-MA",
@@ -159,8 +159,9 @@
  ],
  "notes": [
   "Contorul N include doar ipotezele efectiv declarate (M01–M16); cele respinse/blocate/duplicate nu intră în contor (motiv scris mai sus).",
-  "Strategiile freqtrade pe 5m/1m și varianta maker nu se rulează în lotul 1: costul taker în R la aceste timeframe-uri e structural prohibitiv (sonda cost_R, docs/search/cost-probe.json); varianta maker necesită simulare de fill de limit, neimplementată — se declară, nu se aproximează.",
+  "Timeframe 1m: cost_R taker median 0,67 (docs/search/cost-probe.json) => structural dezavantajat, netestat; varianta maker cere simulare de fill de limit, neimplementată — se declară, nu se aproximează. 5m: cost_R median 0,18 (sub pragul 0,35) => Strategy001 testată fidel la 5m (M17); Strategy002–005 respinse pentru praguri tunate, nu pentru cost.",
   "Regulile s-au extras din cod/README citit local (clonă publică read-only); nu s-a copiat cod. Parametrii tunați (ex. k=0,6 la Williams în SC4RECOIN, N=5 la Dual Thrust în je-suis-tm) s-au înlocuit cu valori canonice declarate.",
-  "Stelele/fork-urile/licențele sunt cele raportate de GitHub Search API la 2026-12-14. Repo-uri cu citirea codului: freqtrade-strategies, quant-trading, supertrend-crypto-bot, crypto-trend-following, simple-crypto-breakout-strategy, supertrend-trading, swing-trading-strategies, turtle-trading-python, plus README-urile celorlalte clonate. Triaj doar pe descriere: NostalgiaForInfinity, OctoBot, binance-trading-bot, opentrader, martin-binance."
+  "Stelele/fork-urile/licențele sunt cele raportate de GitHub Search API la 2026-12-14. Repo-uri cu citirea codului: freqtrade-strategies, quant-trading, supertrend-crypto-bot, crypto-trend-following, simple-crypto-breakout-strategy, supertrend-trading, swing-trading-strategies, turtle-trading-python, plus README-urile celorlalte clonate. Triaj doar pe descriere: NostalgiaForInfinity, OctoBot, binance-trading-bot, opentrader, martin-binance.",
+  "Corecție de registru: versiunea 1 (commit anterior) afirma că 5m e structural dezavantajat; sonda de cost, rulată după acel commit și înainte de orice rulare pe semnale, a infirmat afirmația (5m = 0,18). M17 (Strategy001 la 5m) s-a adăugat în registru ÎNAINTE de orice rulare a vreunei strategii pe date reale; contorul devine 21 → 38."
  ]
 }

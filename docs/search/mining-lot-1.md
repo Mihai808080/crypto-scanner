@@ -36,7 +36,7 @@ s-au refăcut cu topicuri scurte. Squeeze: niciun repo peste prag.
 | repo | ★ | fork-uri | ultima actualizare | limbaj | licență | rezultat |
 |---|---|---|---|---|---|---|
 | je-suis-tm/quant-trading | 11.465 | 1.995 | 2026-06-20 | Python | Apache-2.0 | M09 (SAR), M11 (Dual Thrust), M12 (London breakout), M14, M15; rest respins/duplicat |
-| freqtrade/freqtrade-strategies | 5.721 | 1.469 | 2026-12-05 | Python | GPL-3.0 | M03/M04 (Supertrend), M05 (HLHB), M06 (Strategy001), M14/M15; Strategy002–005/BinHV45 respinse (5m/1m, praguri tunate) |
+| freqtrade/freqtrade-strategies | 5.721 | 1.469 | 2026-12-05 | Python | GPL-3.0 | M03/M04 (Supertrend), M05 (HLHB), M06/M17 (Strategy001), M14/M15; Strategy002–005/BinHV45 respinse (5m/1m, praguri tunate) |
 | hackingthemarkets/supertrend-crypto-bot | 413 | 170 | 2023-01-17 | Python | fără | M03/M04 (Supertrend 7×3 pe 1m în repo → canonic 10×3 pe 4h/1h) |
 | nateemma/strategies | 445 | 112 | 2026-10-27 | Python | GPL-3.0 | respins (rețele neuronale; autorul: neprofitabil) |
 | aoki-h-jp/funding-rate-arbitrage | 315 | 69 | 2023-11-05 | Python | MIT | blocat pe date |
@@ -61,9 +61,9 @@ s-au refăcut cu topicuri scurte. Squeeze: niciun repo peste prag.
 Licențe: toate regulile sunt reimplementate de la zero; GPL-3.0 (freqtrade, NFI) nu impune nimic ideilor, iar codul nu a fost copiat.
 Respingerile cu motiv complet sunt în `registry.md` §„Respinse / blocate".
 
-## 4. Reguli extrase → ipoteze în registru (N_lot = 16)
+## 4. Reguli extrase → ipoteze în registru (N_lot = 17)
 
-Contor cumulativ de variante: **21 → 37**. Parametrii tunați din repo-uri NU s-au preluat (ex. k=0,6 la Williams, N=5 la Dual Thrust,
+Contor cumulativ de variante: **21 → 38**. Parametrii tunați din repo-uri NU s-au preluat (ex. k=0,6 la Williams, N=5 la Dual Thrust,
 RSI<28/MFI<16 la freqtrade); s-au folosit valori canonice declarate în registru.
 
 | id | ipoteză | tf | familie | surse |
@@ -84,6 +84,7 @@ RSI<28/MFI<16 la freqtrade); s-au folosit valori canonice declarate în registru
 | M14 | rsi14_reentry_4h | 4h | mean-reversion/RSI | quant-trading, freqtrade-strategies |
 | M15 | bb_reentry_4h | 4h | mean-reversion/Bollinger | freqtrade-strategies, quant-trading |
 | M16 | vwap_reclaim_1h | 1h | mean-reversion/VWAP | swing-trading-strategies |
+| M17 | ema2050_ha_5m | 5m | trend/MA-cross | freqtrade-strategies |
 
 Deduplicare față de PB1–PB6, PB2b, PB1X: PB1/PB1X = SFP (sweep+reclaim); PB2/PB2b = pullback SMC în trend; PB3 = range cu sweep; PB4 = compresie→expansiune;
 PB5 = funding extrem; PB6 = Donchian 20/10 pe 4h (+EMA200, +55/20). Consecințe: pullback-in-trend (sofus 04/23) = PB2 → duplicat; squeeze/TTM = PB4 → duplicat;
@@ -91,14 +92,18 @@ funding direcțional = PB5 → duplicat; Donchian pe 4h = PB6 (M01/M02 sunt pe 1
 
 ## 5. Ce NU s-a rulat și de ce (fapte)
 
-- **5m/1m (freqtrade Strategy001–005, BinHV45):** costul taker în R e structural prohibitiv la aceste timeframe-uri; sonda `docs/search/cost-probe.json`
-  (cost_R median la stop 2×ATR14 pe 12 simboluri) o arată cu cifre. Varianta maker cere simulare de fill de limit, neimplementată: se declară, nu se aproximează.
+- **1m (freqtrade BinHV45, supertrend-crypto-bot în forma sa originală):** cost_R taker median = 0,67 la 1m (98% din bare peste poarta de 0,25R) —
+  structural dezavantajat (prag 0,35), netestat. Sonda: `docs/search/cost-probe.json` (cost_R median la stop 2×ATR14: 1m 0,67; 5m 0,18; 15m 0,11; 1h 0,05; 4h 0,03; 1d 0,01).
+  Varianta maker cere simulare de fill de limit, neimplementată: se declară, nu se aproximează.
+- **5m:** NU e exclus de cost (0,18). Strategy001 se testează fidel la 5m (M17). Strategy002–005 sunt respinse pentru parametri tunați (hyperopt), nu pentru cost.
+- **Corecție de registru (transparență):** prima versiune a registrului (commit anterior) afirma greșit că 5m e structural dezavantajat; sonda a infirmat afirmația și M17 s-a adăugat
+  înainte de orice rulare a vreunei strategii pe date reale (contor 21 → 38).
 - **Grid/DCA/martingale:** respinse din oficiu (fără stop per poziție).
 - **Funding arbitrage, lichidări, open interest:** blocate pe date (funding MEXC doar din 2025-06; fapi 451; fără istoric de lichidări/OI).
 - **Pairs/stat-arb:** necesită harness cu două picioare (lot 2).
 
 ## 6. Procedură (ordinea în timp, verificabilă în istoricul git)
 
-1. Minare + registru + cod + teste (anti-look-ahead pe fiecare timeframe, paritate cu PB6, reguli pe serii construite) — comit înainte de orice dată reală.
+1. Minare + registru (v1: 16 ipoteze; v2: +M17 după sonda de cost) + cod + teste (anti-look-ahead pe fiecare timeframe, paritate cu PB6, reguli pe serii construite) — comit înainte de orice dată reală.
 2. Descărcare date, `--stage mde` → `SEARCH-mde.json` (σ, n necesar, cost_R, proiecție; doar bloc de antrenare) — comit înainte de cifrele OOS.
 3. `--stage oos` → `docs/search/results/lot-1.md` + jurnal de semnale (rezultatele OOS ale ipotezelor nedeschise sunt reținute).
