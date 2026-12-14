@@ -1,0 +1,54 @@
+{
+ "end_ms": 1797206400000,
+ "cost_model": "taker standard: fee 0,05%/leg + slippage 0,02%/leg, stop 2\u00d7ATR(14)",
+ "per_timeframe": {
+  "1m": {
+   "n_bars": 51612,
+   "cost_r_p25": 0.502409104842987,
+   "cost_r_median": 0.6734192085391835,
+   "cost_r_p75": 0.8900761070312987,
+   "share_above_0.25": 0.981729055258467,
+   "structural_disadvantage_median_gt_0.35": true
+  },
+  "5m": {
+   "n_bars": 48156,
+   "cost_r_p25": 0.12511744584802342,
+   "cost_r_median": 0.176466979504351,
+   "cost_r_p75": 0.24536021567488123,
+   "share_above_0.25": 0.2358584600049838,
+   "structural_disadvantage_median_gt_0.35": false
+  },
+  "15m": {
+   "n_bars": 32028,
+   "cost_r_p25": 0.07951752302374591,
+   "cost_r_median": 0.10646954309677809,
+   "cost_r_p75": 0.136864103513182,
+   "share_above_0.25": 0.005932309229424254,
+   "structural_disadvantage_median_gt_0.35": false
+  },
+  "1h": {
+   "n_bars": 17052,
+   "cost_r_p25": 0.042210190703937944,
+   "cost_r_median": 0.05426946592316924,
+   "cost_r_p75": 0.06953956469730004,
+   "share_above_0.25": 0.001055594651653765,
+   "structural_disadvantage_median_gt_0.35": false
+  },
+  "4h": {
+   "n_bars": 14172,
+   "cost_r_p25": 0.021342435236170593,
+   "cost_r_median": 0.02867465754608537,
+   "cost_r_p75": 0.03766345773073825,
+   "share_above_0.25": 0.0,
+   "structural_disadvantage_median_gt_0.35": false
+  },
+  "1d": {
+   "n_bars": 8160,
+   "cost_r_p25": 0.007678552976008649,
+   "cost_r_median": 0.00971493738663669,
+   "cost_r_p75": 0.012304922371508882,
+   "share_above_0.25": 0.0,
+   "structural_disadvantage_median_gt_0.35": false
+  }
+ }
+}
