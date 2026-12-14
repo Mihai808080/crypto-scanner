@@ -345,6 +345,8 @@ def _resolve_cycle(state):
         post = posteriors.get(lane) or measure.PlaybookPosterior()
         _pb6_send_exit_alerts(state, resolved, post, measure.promotion_status(post),
                               lane=lane, prefix=prefix)
+    dca_post = posteriors.get("DCA1H") or measure.PlaybookPosterior()
+    _dca_send_exit_alerts(state, resolved, dca_post, measure.promotion_status(dca_post))
     return posteriors
 
 
@@ -807,6 +809,294 @@ def _scan_pb6x(state, now_ms, posteriors):
     return n
 
 
+
+
+# -------------------------------------------------------------------------------------------------- DCA1H
+# Scara DCA Fibonacci pe 1h — câștigătorul SEARCH lotului 6. Lane exploratoriu: jurnal orb, sizing 0,
+# alerte informative (armat/umplere/ieșire/status) cu grafice. Reguli înghețate: docs/briefs/DCA-live-integration.md.
+DCA_CATCHUP_MAX = 48           # bare 1h recuperate după o pauză a buclei (2 zile)
+DCA_RETRY_MS = 5 * 60 * 1000
+DCA_ALERT_MAX_AGE_MS = 8 * 60 * 60 * 1000  # alerte de armare doar proaspete
+
+
+def _dca_enabled():
+    return os.environ.get("V2_DCA", "1") == "1"
+
+
+def _dca_symbols():
+    raw = os.environ.get("V2_DCA_SYMBOLS")
+    if not raw:
+        return list(playbooks.DCA_SYMBOLS)
+    return [s.strip() for s in raw.split(",") if s.strip()]
+
+
+def _dca_alerts_enabled():
+    return _alerts_enabled() and os.environ.get("V2_DCA_ALERTS", "1") == "1"
+
+
+def _dca_charts_enabled():
+    return os.environ.get("V2_DCA_CHARTS", "1") == "1"
+
+
+def _dca_stats_line(posterior, status):
+    return (f"Forward DCA1H: n={posterior.n}, expectancy {posterior.mean_r:+.3f}R, "
+            f"P(edge&gt;0)={posterior.p_edge:.2f} · status: {status}")
+
+
+def build_dca_armed_message(row, posterior, status):
+    """Alertă DCA la armare (MSS 1h): nivelurile scării cu prețuri concrete."""
+    from fmt import fmt_price
+
+    arrow = "🟢 LONG" if row["dir"] == 1 else "🔴 SHORT"
+    ctx = row.get("context") or {}
+    ladder = ctx.get("ladder") or []
+    names = ["E1 · 0,5 (1u)", "E2 · 0,618 (2u)", "E3 · 0,786 (3u)"]
+    lines = [
+        f"📋 <b>DCA1H EXPLORATORIU — scară Fibonacci 1h</b> · {row['sym']} {arrow}",
+        "⚠️ Câștigător în backtest (+0,120R), NEconfirmat forward — pe hârtie (sizing 0), fără sugestie de risc.",
+        "MSS 1h confirmat — scara e armată, intrările se umplu la întoarcerea prețului:",
+    ]
+    for n, (px, w) in enumerate(ladder):
+        lines.append(f"• {names[n]}: <b>{fmt_price(px)}</b>")
+    lines += [
+        f"SL: <b>{fmt_price(row['invalidare'])}</b> (dincolo de originea piciorului) · TP: <b>{fmt_price(row['tp1'])}</b> (extremul piciorului 4h)",
+        _dca_stats_line(posterior, status),
+        "Dacă tranzacționezi discreționar, verifică graficul — dovada forward e cea de mai sus.",
+    ]
+    return "\n".join(lines)
+
+
+def build_dca_fill_message(row, fill, fills_so_far, posterior, status):
+    """Alertă DCA la umplerea unui nivel al scării."""
+    from fmt import fmt_price
+
+    arrow = "🟢 LONG" if row["dir"] == 1 else "🔴 SHORT"
+    _ts, px, _kind, w, lvl = fill
+    units = sum(x[3] for x in fills_so_far)
+    avg = sum(x[3] * x[1] for x in fills_so_far) / units
+    return "\n".join([
+        f"📋 <b>DCA1H EXPLORATORIU — umplere E{lvl + 1}</b> · {row['sym']} {arrow}",
+        f"E{lvl + 1} umplut la <b>{fmt_price(px)}</b> ({w}u) · total {units}u · preț mediu <b>{fmt_price(avg)}</b>",
+        f"SL: <b>{fmt_price(row['invalidare'])}</b> · TP: <b>{fmt_price(row['tp1'])}</b>",
+        _dca_stats_line(posterior, status),
+    ])
+
+
+def build_dca_exit_message(row, posterior, status):
+    """Alertă DCA la ieșire: rezultat pe hârtie + statistica actualizată."""
+    from fmt import fmt_price
+
+    arrow = "🟢 LONG" if row["dir"] == 1 else "🔴 SHORT"
+    r = row.get("rMultiple") or 0.0
+    icon = "✅" if r > 0 else "❌"
+    fills = (row.get("context") or {}).get("fills") or []
+    units = sum(x[3] for x in fills)
+    return "\n".join([
+        f"📋 <b>DCA1H EXPLORATORIU — ieșire</b> · {row['sym']} {arrow} {icon}",
+        f"Rezultat pe hârtie: <b>{r:+.3f}R</b> · motiv: {row.get('exitReason')} · {units}u umplute din 6u",
+        f"Preț mediu {fmt_price(row.get('entryExec') or row['entryRef'])} → ieșire {fmt_price(row.get('exitPx'))}",
+        _dca_stats_line(posterior, status),
+    ])
+
+
+def build_dca_status_message(status, posterior):
+    if status == "pause":
+        head = "⏸️ <b>DCA1H — PAUZĂ</b>: dovada forward e slabă"
+    else:
+        head = "🎓 <b>DCA1H — CANDIDAT la promovare</b>: dovada forward e tare"
+    return "\n".join([
+        head,
+        _dca_stats_line(posterior, status),
+        "Sizing rămâne 0 — promovarea la bani reali cere decizia lui Mihai.",
+    ])
+
+
+def _dca_send_with_chart(row, text, kind, bars=None, fills=None):
+    """Trimite alerta DCA cu grafic PNG; fără PNG pleacă doar text. True doar la livrare confirmată."""
+    if _dca_charts_enabled():
+        if bars is None:
+            try:
+                bars, _src = data2.get_bars(row["sym"], "1h", 400)
+            except Exception as e:
+                log.warning(f"{row['sym']}: bare 1h pentru grafic DCA indisponibile ({e})")
+                bars = None
+        if bars:
+            import chart as chart_mod
+            png = chart_mod.render_dca_chart(bars, row, kind, fills=fills)
+            if png:
+                return scanner.send_telegram_photo(png, text)
+    return scanner.send_telegram(text)
+
+
+def _dca_send_armed_alert(state, row, posterior, status, now_ms, bars=None):
+    """Alerta de armare DCA, o singură dată; amânată în blackout; sărită dacă e veche."""
+    if not _dca_alerts_enabled() or not (row.get("gates") or {}).get("allowed"):
+        return False
+    alerted = state.setdefault("dca_alerted", {})
+    key = f"{row['id']}:armed"
+    if key in alerted:
+        return False
+    if now_ms - int(row["barTs"]) > DCA_ALERT_MAX_AGE_MS:
+        alerted[key] = "skipped_stale"
+        return False
+    reasons = (row.get("context") or {}).get("alert_gates") or []
+    if "blackout_stiri" in reasons and risk.news_blackout_active(
+            now_ms, state.setdefault("news_cache", {})):
+        log.info(f"{row['sym']}: alertă DCA amânată (blackout știri)")
+        return False
+    if _dca_send_with_chart(row, build_dca_armed_message(row, posterior, status), "armed", bars):
+        alerted[key] = row["barTs"]
+        return True
+    return False
+
+
+def _dca_send_fill_alerts(state, row, fills, posterior, status, bars=None):
+    """Alerte pentru umplerile noi ale unei scări deschise (o singură dată per nivel)."""
+    if not _dca_alerts_enabled() or not (row.get("gates") or {}).get("allowed"):
+        return 0
+    alerted = state.setdefault("dca_alerted", {})
+    n = 0
+    for k, fill in enumerate(fills):
+        key = f"{row['id']}:fill{fill[4]}"
+        if key in alerted:
+            continue
+        if _dca_send_with_chart(row, build_dca_fill_message(row, fill, fills[:k + 1], posterior, status),
+                                "fill", bars, fills=fills[:k + 1]):
+            alerted[key] = fill[0]
+            n += 1
+    return n
+
+
+def _dca_send_exit_alerts(state, resolved_rows, posterior, status):
+    if not _dca_alerts_enabled() or not journal2.journal_configured():
+        return 0
+    alerted = state.setdefault("dca_alerted", {})
+    n = 0
+    for row in resolved_rows or []:
+        if row.get("playbook") != "DCA1H" or not (row.get("gates") or {}).get("allowed"):
+            continue
+        if not row.get("filled"):
+            continue
+        key = f"{row['id']}:exit"
+        if key in alerted:
+            continue
+        fills = (row.get("context") or {}).get("fills") or []
+        fills = [(x[0], x[1], x[2], x[3], x[4]) for x in fills]
+        if _dca_send_with_chart(row, build_dca_exit_message(row, posterior, status), "exit", fills=fills):
+            alerted[key] = row.get("exitTs")
+            n += 1
+    return n
+
+
+def _dca_status_alert(state, posterior):
+    """Alertă la tranziția de status DCA1H (pauză/candidat), o dată per tranziție."""
+    if not _dca_alerts_enabled():
+        return
+    status = measure.promotion_status(posterior)
+    prev = state.get("dca_status", {}).get("status")
+    if status != prev:
+        state.setdefault("dca_status", {})["status"] = status
+        if status in ("pause", "candidate") and prev is not None:
+            scanner.send_telegram(build_dca_status_message(status, posterior))
+
+
+def _dca_open_until_ts(rows_sym, bars1h, bars4h):
+    """Cel mai târziu `open_until` (ts al barei de ieșire) dintre scările DCA cu umpleri.
+
+    Convenția backtestului: semnal nou suprimat dacă bara lui < bara de
+    ieșire a poziției deschise (`i < open_until`); înlocuirea (SUPERSEDED
+    la bara noului eveniment) nu suprimă. Scările fără umpleri nu blochează.
+    """
+    until = None
+    for r in rows_sym:
+        if not (r.get("gates") or {}).get("allowed"):
+            continue
+        if journal2.is_resolved(r):
+            if r.get("filled"):
+                ts = journal2.dca_exit_bar_ts(r)
+                if ts is not None:
+                    until = ts if until is None else max(until, ts)
+            continue
+        rep = journal2.dca_replay(r, bars1h, bars4h)
+        if rep and rep["fills"]:
+            if rep["exit"] is not None:
+                ts = rep["exit"]["ts"] if rep["exit"]["reason"] == "INVALID" else rep["exit"]["ts"] - journal2.DCA_H1_MS
+                until = ts if until is None else max(until, ts)
+            else:
+                return float("inf")  # poziție deschisă, fără ieșire încă
+    return until
+
+
+def _scan_dca(state, now_ms, posteriors):
+    """Scanează barele 1h noi pentru DCA1H: jurnalizează scările, trimite alerte."""
+    post = posteriors.get("DCA1H") or measure.PlaybookPosterior()
+    status = measure.promotion_status(post)
+    _dca_status_alert(state, post)
+    seen = state.setdefault("dca_seen", {})
+    retry = state.setdefault("dca_retry", {})
+    rows_all = _journal_rows(state)
+    n_new = 0
+    for sym in _dca_symbols():
+        last_seen = seen.get(sym)
+        if last_seen is not None and now_ms - retry.get(sym, 0) < DCA_RETRY_MS and retry.get(sym):
+            continue
+        try:
+            bars1h, src = data2.get_bars(sym, "1h", 1000)
+            bars4h, _src4 = data2.get_bars(sym, "4h", 400)
+        except Exception as e:
+            log.warning(f"{sym}: bare DCA indisponibile ({e})")
+            retry[sym] = now_ms
+            continue
+        if not bars1h or not bars4h:
+            retry[sym] = now_ms
+            continue
+        last_ts = bars1h[-1]["t"]
+        if last_seen is None:
+            seen[sym] = last_ts  # era începe la deploy: fără backfill
+            continue
+        if last_ts <= last_seen:
+            retry[sym] = now_ms
+            continue
+        retry.pop(sym, None)
+        rows_sym = [r for r in rows_all if r.get("playbook") == "DCA1H" and r.get("sym") == sym]
+        # alerte de umplere pentru scările deschise (replay pe barele curente)
+        for r in rows_sym:
+            if journal2.is_resolved(r) or not (r.get("gates") or {}).get("allowed"):
+                continue
+            rep = journal2.dca_replay(r, bars1h, bars4h)
+            if rep and rep["fills"]:
+                _dca_send_fill_alerts(state, r, rep["fills"], post, status, bars=bars1h)
+        events = playbooks.dca_events(bars1h, bars4h)
+        idx_by_ts = {b["t"]: i for i, b in enumerate(bars1h)}
+        new_idxs = [i for i, b in enumerate(bars1h) if b["t"] > last_seen][-DCA_CATCHUP_MAX:]
+        for i in new_idxs:
+            ev = next((e for e in events if e["i"] == i and e.get("ladder") and not e.get("fails")), None)
+            if ev is None:
+                continue
+            sig = playbooks.dca_signal_from_event(sym, ev)
+            if sig is None:
+                continue
+            suppress = list(sig["context"]["suppress"])
+            until = _dca_open_until_ts(rows_sym, bars1h, bars4h)
+            if until is not None and sig["bar_ts"] < until:
+                suppress.append("position_open")
+            reg = regime.classify_regime(bars4h)
+            sig["context"].update({"regime": reg["regime"], "adx": reg["adx"],
+                                   "vol_pctile": reg["vol_pctile"], "src": src})
+            alert_gates = _pb6_alert_gates(sig, now_ms, state.setdefault("news_cache", {}), [])
+            row = journal2.make_dca_row(sig, suppress, alert_gates, bars1h[i]["c"])
+            if journal2.push_rows([row], state):
+                rows_sym.append(row)
+                rows_all.append(row)
+                n_new += 1
+                log.info(f"{sym}: DCA1H {'suprimat ' + ','.join(suppress) if suppress else 'scară armată'} "
+                         f"la {sig['bar_ts']} (dir={sig['dir']})")
+                if not suppress:
+                    _dca_send_armed_alert(state, row, post, status, now_ms, bars=bars1h)
+        seen[sym] = last_ts
+    return n_new
+
+
 def loop_iteration(state, now_ms, windows_mode="utc"):
     """O iterație de buclă: context 4h → rezolvare → scanare PB1 → salvare stare."""
     _prune(state, now_ms)
@@ -817,6 +1107,8 @@ def loop_iteration(state, now_ms, windows_mode="utc"):
         n_new += _scan_pb6(state, now_ms, posteriors)
     if _pb6x_enabled():
         n_new += _scan_pb6x(state, now_ms, posteriors)
+    if _dca_enabled():
+        n_new += _scan_dca(state, now_ms, posteriors)
     # Golire coadă chiar și fără semnale noi (livrări rămase din iterații trecute).
     if state.get("pending_rows"):
         journal2.push_rows([], state)
@@ -839,7 +1131,7 @@ def run_loop(now_fn=None, sleep_fn=None, max_iters=None):
         max_iters = _env_int("V2_LOOP_MAX_ITERS", 0)
     windows_mode = os.environ.get("V2_WINDOWS", "utc")
     state = journal2.load_state(_state_path())
-    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
+    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
              f"PB6X={len(_pb6x_symbols()) if _pb6x_enabled() else 'oprit'} context={_symbols()} "
              f"interval={interval}s ferestre={windows_mode} "
              f"jurnal={'cloud' if journal2.journal_configured() else 'uscat (local)'} "

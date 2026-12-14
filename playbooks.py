@@ -206,3 +206,73 @@ def pb6_donchian(symbol, bars4h, now_ms=None):
             "suppress": suppress,
         },
     }
+
+
+# -------------------------------------------------------------------------------------------------- DCA1H
+# Scara DCA Fibonacci pe 1h — câștigătorul SEARCH lotului 6 (+0,120R OOS). Detectorul e ACELAȘI builder ca în
+# backtest (backtests.search.signals.mss_retrace, parametrii DCA-1H din registru) — paritate prin construcție.
+from backtests.search import signals as _search_signals
+
+DCA_SYMBOLS = list(PB6_SYMBOLS)
+DCA_PARAMS = {"retrace": 0.786, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
+              "stop_buf_atr": 0.1, "expiry_bars": 1000000, "min_idx": 300,
+              "entry_mode": "ladder786", "limit_bars": 1000000}
+DCA_H1_MS = 3600 * 1000
+DCA_MIN_STOP_PCT = 0.0015
+DCA_COST_GATE_R = 0.25
+DCA_MAKER_FEE = 0.0002
+DCA_FEE = 0.0005
+DCA_SLIP = 0.0002
+
+
+def dca_events(bars1h, bars4h):
+    """Evenimentele builderului DCA pe seriile date (cauzal; doar bare închise)."""
+    events, _ = _search_signals.mss_retrace(
+        bars1h, DCA_PARAMS, {"step": DCA_H1_MS, "funding": [], "ctx_bars": bars4h})
+    return events
+
+
+def dca_signal_from_event(symbol, ev):
+    """Semnal DCA dintr-un eveniment ladder al builderului (None dacă nu e ladder activ).
+
+    Motivele de suprimare ale detectorului stau în context["suppress"]
+    (stop_too_tight, cost_gate pe geometria medie ponderată — identic cu
+    motorul de backtest); `position_open` îl adaugă apelantul.
+    """
+    if ev.get("fails") or not ev.get("ladder"):
+        return None
+    d = ev["dir"]
+    ladder = [(float(px), int(w)) for px, w in ev["ladder"]]
+    avg = sum(w * px for px, w in ladder) / sum(w for _, w in ladder)
+    stop = float(ev["stop_px"])
+    sl_pct = abs(avg - stop) / avg
+    cost_r = (DCA_MAKER_FEE + DCA_FEE + DCA_SLIP) / sl_pct if sl_pct > 0 else None
+    suppress = []
+    if sl_pct < DCA_MIN_STOP_PCT:
+        suppress.append("stop_too_tight")
+    if cost_r is not None and cost_r > DCA_COST_GATE_R:
+        suppress.append("cost_gate")
+    info = ev.get("info") or {}
+    return {
+        "playbook": "DCA1H",
+        "symbol": symbol,
+        "dir": d,
+        "bar_ts": ev["t"],
+        "entry_ref": avg,
+        "entry_signal": ev["close"],
+        "invalidare": stop,
+        "tp1": float(ev["tp_px"]),
+        "tp2": None,
+        "valid_until_ms": ev["t"] + DCA_H1_MS,
+        "context": {
+            "regime": None,
+            "cost_r": cost_r,
+            "sl_pct_ref": sl_pct,
+            "ladder": [[px, w] for px, w in ladder],
+            "leg_origin": info.get("leg_origin"),
+            "leg_extreme": info.get("leg_extreme"),
+            "mss_swing": info.get("mss_swing"),
+            "retr_extreme": info.get("retr_extreme"),
+            "suppress": suppress,
+        },
+    }

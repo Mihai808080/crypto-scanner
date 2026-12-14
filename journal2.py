@@ -23,6 +23,8 @@ import requests
 
 import measure
 from backtests.pb6 import signals as pb6_signals
+from backtests.search import signals as _search_signals
+from backtests.search.engine import entry_fill as _dca_entry_fill
 
 log = logging.getLogger("journal2")
 
@@ -405,6 +407,140 @@ _PUSH_BACKOFF = (2, 4)   # pauze între cele 3 încercări (s)
 PENDING_MAX = 5000       # plafon coadă de livrare (rânduri)
 
 
+
+
+# -------------------------------------------------------------------------------------------------- DCA1H
+DCA_H1_MS = 3600 * 1000
+DCA_PARAMS = {"retrace": 0.786, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
+              "stop_buf_atr": 0.1, "expiry_bars": 1000000, "min_idx": 300,
+              "entry_mode": "ladder786", "limit_bars": 1000000}
+DCA_MAKER_FEE = 0.0002
+DCA_FEE = 0.0005
+DCA_SLIP = 0.0002
+
+
+def make_dca_row(signal, suppress, alert_gates, entry_scan):
+    """Rând de jurnal DCA1H (ca PB6): suprimatele primesc exitReason=SUPPRESSED, filled=False."""
+    ctx = {"alert_gates": list(alert_gates or [])}
+    row = make_row(signal, ctx, {"allowed": not suppress, "reasons": list(suppress)}, 0.0,
+                   entry_scan, band="exploratory")
+    row["slPct"] = (signal.get("context") or {}).get("sl_pct_ref", row["slPct"])
+    if suppress:
+        row.update({"exitReason": "SUPPRESSED", "filled": False})
+    return row
+
+
+def dca_replay(row, bars1h, bars4h):
+    """Reia determinist scara rândului pe barele date (aceleași reguli ca motorul de backtest).
+
+    Întoarce None dacă evenimentul de semnal nu e în fereastra de bare;
+    altfel {"fills": [(bar_ts, px, kind, w, nivel_idx)], "exit": None | {...}}.
+    Ieșirea SUPERSEDED cere un eveniment următor al builderului; fără el,
+    scara e încă deschisă (exit=None) — spre deosebire de backtest, unde
+    seria se termină.
+    """
+    if not bars1h or not bars4h:
+        return None
+    events, _ = _search_signals.mss_retrace(
+        bars1h, DCA_PARAMS, {"step": DCA_H1_MS, "funding": [], "ctx_bars": bars4h})
+    sig_pos = None
+    for pos, ev in enumerate(events):
+        if ev["t"] == row["barTs"] and ev.get("ladder") and not ev.get("fails"):
+            sig_pos = pos
+            break
+    if sig_pos is None:
+        return None
+    ev = events[sig_pos]
+    d = row["dir"]
+    ctx = row.get("context") or {}
+    stop, tp, origin = row["invalidare"], row["tp1"], ctx.get("leg_origin")
+    levels = [(float(px), int(w)) for px, w in ctx.get("ladder") or ev["ladder"]]
+    cap = events[sig_pos + 1]["i"] if sig_pos + 1 < len(events) else None
+    last = cap if cap is not None else len(bars1h) - 1
+    fills = []
+    remaining = list(enumerate(levels))
+    exit_info = None
+    for m in range(ev["i"] + 1, last + 1):
+        b = bars1h[m]
+        if fills and ((b["h"] > tp) if d == 1 else (b["l"] < tp)):
+            exit_info = {"reason": "TP", "px": tp, "idx": m, "ts": b["t"] + DCA_H1_MS, "kind": "maker"}
+            break
+        for item in list(remaining):
+            f = _dca_entry_fill(d, b, item[1][0])
+            if f is not None:
+                fills.append((b["t"], f[0], f[1], item[1][1], item[0]))
+                remaining.remove(item)
+        if fills and ((b["l"] <= stop) if d == 1 else (b["h"] >= stop)):
+            exit_info = {"reason": "STOP", "px": stop, "idx": m, "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
+            break
+        if origin is not None and ((b["c"] < origin) if d == 1 else (b["c"] > origin)):
+            if fills:
+                if m + 1 < len(bars1h):
+                    exit_info = {"reason": "INVALID", "px": bars1h[m + 1]["o"], "idx": m + 1,
+                                 "ts": bars1h[m + 1]["t"], "kind": "taker"}
+                # fără bara următoare încă: rămâne deschisă până la următorul ciclu
+            else:
+                exit_info = {"reason": "NO_FILL", "px": None, "idx": m, "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
+            break
+    if exit_info is None and cap is not None:
+        b = bars1h[last]
+        if fills:
+            exit_info = {"reason": "SUPERSEDED", "px": b["c"], "idx": last, "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
+        else:
+            exit_info = {"reason": "NO_FILL", "px": None, "idx": last, "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
+    return {"fills": fills, "exit": exit_info, "sig_idx": ev["i"]}
+
+
+def resolve_dca_row(row, bars1h, bars4h, funding_history):
+    """Rezolvă un rând DCA1H dacă scara s-a încheiat; altfel îl întoarce nerezolvat."""
+    rep = dca_replay(row, bars1h, bars4h)
+    if rep is None or rep["exit"] is None:
+        return row
+    ex = rep["exit"]
+    out = dict(row)
+    if ex["reason"] == "NO_FILL" or not rep["fills"]:
+        out.update({"filled": False, "exitReason": "NO_FILL", "exitTs": ex["ts"]})
+        return out
+    d = row["dir"]
+    stop = row["invalidare"]
+    fee_out, slip_out = (DCA_MAKER_FEE, 0.0) if ex["kind"] == "maker" else (DCA_FEE, DCA_SLIP)
+    num = den = gnum = fnum = 0.0
+    funding_est = False
+    for (ts, entry_px, kind, w, _lvl) in rep["fills"]:
+        risk_i = abs(entry_px - stop)
+        sl_pct = risk_i / entry_px
+        fee_in, slip_in = (DCA_MAKER_FEE, 0.0) if kind == "maker" else (DCA_FEE, DCA_SLIP)
+        gross_i = d * (ex["px"] - entry_px) / risk_i
+        fee_r = (fee_in + fee_out) / sl_pct
+        slip_r = (slip_in + slip_out) / sl_pct
+        f_r, est = _funding_r(row, ts, ex["ts"], funding_history, sl_pct)
+        funding_est = funding_est or est
+        net_i = gross_i - fee_r - slip_r + f_r
+        num += w * risk_i * net_i
+        gnum += w * risk_i * gross_i
+        fnum += w * risk_i * f_r
+        den += w * risk_i
+    avg_entry = sum(w * px for (_, px, _, w, _) in rep["fills"]) / sum(w for (_, _, _, w, _) in rep["fills"])
+    risk_px = den / sum(w for (_, _, _, w, _) in rep["fills"])
+    first_idx = next(i for i, b in enumerate(bars1h) if b["t"] == rep["fills"][0][0])
+    mfe, mae = _excursions(d, avg_entry, risk_px, bars1h[first_idx:ex["idx"] + 1])
+    out.update({
+        "filled": True, "entryExec": avg_entry, "exitReason": ex["reason"], "exitPx": ex["px"],
+        "exitTs": ex["ts"], "rPrice": gnum / den, "fundingR": fnum / den, "fundingEst": funding_est,
+        "rMultiple": num / den, "mfeR": mfe, "maeR": mae,
+    })
+    out["context"] = dict(row.get("context") or {},
+                          fills=[[ts, px, kind, w, lvl] for (ts, px, kind, w, lvl) in rep["fills"]])
+    return out
+
+
+def dca_exit_bar_ts(row):
+    """Open-ul barei de ieșire (convenția backtestului `i < open_until`)."""
+    if row.get("exitTs") is None:
+        return None
+    return row["exitTs"] if row.get("exitReason") == "INVALID" else row["exitTs"] - DCA_H1_MS
+
+
 def _signals_url():
     return os.environ.get("SIGNALS_URL", "")
 
@@ -582,9 +718,9 @@ def resolve_pending(rows, bars_fn, funding_fn, fee_per_side=0.0005, slip_fn=None
                 log.warning(f"Jurnal v2: slippage indisponibil pentru {sym} ({e})")
         bars_cache = {}
         for row in sym_rows:
-            interval = "5m" if row.get("playbook") == "PB1" else "4h"
+            interval = "5m" if row.get("playbook") == "PB1" else ("1h" if row.get("playbook") == "DCA1H" else "4h")
             if interval not in bars_cache:
-                step_ms = 300_000 if interval == "5m" else 4 * 3600 * 1000
+                step_ms = 300_000 if interval == "5m" else (3600 * 1000 if interval == "1h" else 4 * 3600 * 1000)
                 oldest = min(r["barTs"] for r in sym_rows)
                 need = int((max(r["barTs"] for r in sym_rows) - oldest) / step_ms) + 400
                 try:
@@ -601,6 +737,14 @@ def resolve_pending(rows, bars_fn, funding_fn, fee_per_side=0.0005, slip_fn=None
             elif row.get("playbook") in ("PB6", "PB6X"):
                 out = resolve_pb6_row(row, bars, funding,
                                       fee_per_side=fee_per_side, slip_pct=slip)
+            elif row.get("playbook") == "DCA1H":
+                if "4h" not in bars_cache:
+                    try:
+                        bars_cache["4h"] = bars_fn(sym, "4h", 400) or []
+                    except Exception as e:
+                        log.warning(f"Jurnal v2: bare 4h (ctx DCA) indisponibile pentru {sym} ({e})")
+                        bars_cache["4h"] = []
+                out = resolve_dca_row(row, bars, bars_cache["4h"], funding)
             else:
                 out = resolve_row(row, bars, funding,
                                   fee_per_side=fee_per_side, slip_pct=slip)
@@ -654,6 +798,10 @@ def default_state():
         "pb6x_status": {},
         "pb6x_alerted": {},        # dedupe alerte PB6X (chei id:entry / id:exit)
         "pb6x_graduated": {},      # monede PB6X raportate ca absolvente (o dată)
+        "dca_seen": {},            # sym -> open-ul ultimei bare 1h evaluate de DCA1H
+        "dca_retry": {},           # sym -> ms ultima încercare fără bară nouă
+        "dca_status": {},          # ultimul status al porților forward DCA1H
+        "dca_alerted": {},         # dedupe alerte DCA (armed/fillN/exit)
     }
 
 
