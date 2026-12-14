@@ -22,6 +22,7 @@ import time
 import requests
 
 import measure
+from backtests.pb6 import signals as pb6_signals
 
 log = logging.getLogger("journal2")
 
@@ -270,6 +271,125 @@ def resolve_sfp_row(row, bars5m_after, funding_history, fee_per_side=0.0005,
 
 
 # ─────────────────────────────────────────────
+# PB6 — Donchian 4h: rând de jurnal, resolver, stare de poziție
+# ─────────────────────────────────────────────
+PB6_H4_MS = pb6_signals.H4_MS
+PB6_STOP_ATR_MULT = 2.0
+PB6_N_EXIT = 10
+
+
+def make_pb6_row(signal, suppress, alert_gates, entry_scan):
+    """Rând de jurnal PB6: `suppress` = motive de nivel jurnal (ema_filter,
+    stop_too_tight, cost_gate, position_open); `alert_gates` = motive ale
+    porților de risc (risk.py), păstrate doar informativ în context —
+    PB6 e în lane exploratoriu, nu alertează, deci porțile de risc nu
+    decid ce se măsoară. Sizing 0, band exploratory.
+
+    Rândurile suprimate primesc exitReason="SUPPRESSED" (filled=False): sunt
+    jurnalizate cu motivul, dar nu se rezolvă și nu rămân pentru totdeauna
+    „pending”; nu intră în posterior (cere filled=True), ca în backtest.
+    """
+    ctx = {"alert_gates": list(alert_gates or [])}
+    row = make_row(signal, ctx, {"allowed": not suppress, "reasons": list(suppress)}, 0.0,
+                   entry_scan, band="exploratory")
+    row["slPct"] = (signal.get("context") or {}).get("sl_pct_ref", row["slPct"])
+    if suppress:
+        row.update({"exitReason": "SUPPRESSED", "filled": False})
+    return row
+
+
+def pb6_exit_bar_ts(row):
+    """Open-ul barei în care se încheie poziția, în convenția backtestului.
+
+    STOP: bara stopului (exitTs = închiderea ei → − 4h); CHANNEL: bara m+1
+    (exitTs = open-ul ei). Un semnal pe o bară < aceasta e `position_open`.
+    """
+    if row.get("exitTs") is None:
+        return None
+    return row["exitTs"] - PB6_H4_MS if row.get("exitReason") == "STOP" else row["exitTs"]
+
+
+def pb6_position_open(rows, sym, bar_ts):
+    """True dacă există o poziție PB6 deschisă pe `sym` la bara de semnal `bar_ts`.
+
+    Doar rândurile tranzacționate (gates.allowed) contează — cele suprimate
+    nu deschid poziție. Rând nerezolvat și mai vechi de bară → deschis.
+    Rând rezolvat: deschis dacă bara de semnal e înaintea barei de ieșire
+    (identic cu `i < open_until` din backtests/pb6/sim.py).
+    """
+    for r in rows or []:
+        if r.get("v") != 2 or r.get("playbook") != "PB6" or r.get("sym") != sym:
+            continue
+        if not (r.get("gates") or {}).get("allowed") or r.get("barTs", 0) >= bar_ts:
+            continue
+        if r.get("exitReason") in (None, "SUPPRESSED") or r.get("exitTs") is None:
+            if r.get("exitReason") == "SUPPRESSED":
+                continue
+            return True
+        if bar_ts < pb6_exit_bar_ts(r):
+            return True
+    return False
+
+
+def resolve_pb6_row(row, bars, funding_history, fee_per_side=0.0005, slip_pct=0.0002):
+    """Rezolvă un rând PB6 pe bare 4h ÎNCHISE (`bars` = istoric complet, ca să
+    existe canalul de 10 bare și înaintea intrării).
+
+    Convenții identice cu backtests/pb6/sim.py:
+    - entryExec = open-ul barei următoare celei de semnal; stop = entry ∓ 2×ATR
+      (ATR-ul barei de semnal, din context); R = 2×ATR;
+    - pe fiecare bară m ≥ bara de intrare: 1) stop intrabar (câștigă în fața
+      canalului din aceeași bară — worst-case) la prețul stopului, ieșire
+      la închiderea barei; 2) altfel close dincolo de canalul invers de 10 bare
+      → CHANNEL la open-ul barei m+1 (încă inexistentă → rămâne în desfășurare);
+    - fără TP, fără time-stop; rândurile deschise NU se închid forțat;
+    - R net = brut − 2·(fee+slip)/slPct + fundingR, fundingR din `_funding_r`.
+    Întoarce o copie; fără ieșire încă → doar entryExec completat (sau
+    nimic, dacă bara următoare nu există încă).
+    """
+    out = copy.deepcopy(row)
+    if not (row.get("gates") or {}).get("allowed"):
+        return out  # suprimat: jurnalizat cu motiv, nu se tranzacționează/rezolvă
+    idx = {b["t"]: k for k, b in enumerate(bars)}
+    i = idx.get(row["barTs"])
+    d = row["dir"]
+    atr = (row.get("context") or {}).get("atr")
+    if i is None or not atr or i + 1 >= len(bars):
+        return out
+    e = i + 1
+    entry, entry_ts = bars[e]["o"], bars[e]["t"]
+    risk_px = PB6_STOP_ATR_MULT * atr
+    stop = entry - d * risk_px
+    sl_pct = risk_px / entry
+    out.update({"entryExec": entry, "filled": True, "slPct": sl_pct, "invalidare": stop})
+    reason = px = exit_idx = exit_ts = None
+    for m in range(e, len(bars)):
+        b = bars[m]
+        if (b["l"] <= stop) if d == 1 else (b["h"] >= stop):
+            reason, px, exit_idx, exit_ts = "STOP", stop, m, b["t"] + PB6_H4_MS
+            break
+        if pb6_signals.exit_signal(bars, m, d, PB6_N_EXIT) and m + 1 < len(bars):
+            reason, px, exit_idx, exit_ts = "CHANNEL", bars[m + 1]["o"], m + 1, bars[m + 1]["t"]
+            break
+    if reason is None:
+        return out  # încă în desfășurare
+    cost_r = 2 * (fee_per_side + slip_pct) / sl_pct
+    r_price = d * (px - entry) / risk_px - cost_r
+    funding_r, funding_est = _funding_r(row, entry_ts, exit_ts, funding_history, sl_pct)
+    span = bars[e:exit_idx + 1]
+    hi, lo = max(b["h"] for b in span), min(b["l"] for b in span)
+    mfe, mae = ((hi - entry) / risk_px, (lo - entry) / risk_px) if d == 1 \
+        else ((entry - lo) / risk_px, (entry - hi) / risk_px)
+    out.update({
+        "exitReason": reason, "exitPx": px, "exitTs": exit_ts,
+        "rPrice": round(r_price, 4), "fundingR": round(funding_r, 4),
+        "fundingEst": funding_est, "rMultiple": round(r_price + funding_r, 4),
+        "mfeR": round(mfe, 4), "maeR": round(mae, 4),
+    })
+    return out
+
+
+# ─────────────────────────────────────────────
 # PERSISTENȚĂ — același endpoint Netlify ca jurnalul v1
 # ─────────────────────────────────────────────
 # Rândurile v2 (v=2) trăiesc în același jurnal cloud ca v1, prin aceleași
@@ -478,6 +598,9 @@ def resolve_pending(rows, bars_fn, funding_fn, fee_per_side=0.0005, slip_fn=None
             if row.get("playbook") == "PB1":
                 out = resolve_sfp_row(row, bars, funding,
                                       fee_per_side=fee_per_side, slip_pct=slip)
+            elif row.get("playbook") == "PB6":
+                out = resolve_pb6_row(row, bars, funding,
+                                      fee_per_side=fee_per_side, slip_pct=slip)
             else:
                 out = resolve_row(row, bars, funding,
                                   fee_per_side=fee_per_side, slip_pct=slip)
@@ -523,6 +646,9 @@ def default_state():
         "news_cache": {},          # cache blackout (risk.news_blackout_active)
         "context": {},             # sym -> snapshot de context la închiderea 4h
         "last_context_bar": None,  # ultima bară 4h cu snapshot
+        "pb6_seen": {},            # sym -> open-ul ultimei bare 4h evaluate de PB6
+        "pb6_retry": {},           # sym -> ms ultima încercare fără bară nouă
+        "pb6_status": {},          # ultimul status al porților forward PB6
     }
 
 

@@ -133,3 +133,24 @@ def report(posterior, band):
         "paused": paused(posterior),
         "band": band,
     }
+
+
+PROMOTE_MIN_N = 50       # PB6 lane exploratoriu: poarta de promovare pre-angajată
+PROMOTE_P_EDGE = 0.90
+
+
+def promotion_status(posterior):
+    """Starea porților forward pre-angajate (brief PB6-live).
+
+    - "pause": P(edge>0) < 0,6 la n >= 30 (regula de pauză, `paused`);
+    - "candidate": n >= 50 ȘI P(edge>0) >= 0,90 ȘI expectancy > 0 — doar
+      CANDIDAT: sizingul rămâne 0 până decide Mihai (confirmatoriu, <= 0,5%);
+    - "accumulating": altfel.
+    Pauza are prioritate. Expectancy = media R net observată.
+    """
+    if paused(posterior):
+        return "pause"
+    if (posterior.n >= PROMOTE_MIN_N and posterior.p_edge >= PROMOTE_P_EDGE
+            and posterior.mean_r > 0):
+        return "candidate"
+    return "accumulating"

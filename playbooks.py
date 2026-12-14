@@ -14,7 +14,9 @@ import logging
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
+import features
 import sfp
+from backtests.pb6 import signals as pb6_signals
 
 log = logging.getLogger("playbooks")
 
@@ -110,4 +112,87 @@ def pb1_sfp(symbol, bars5m, funding, windows_mode="utc", now_ms=None):
         "tp2": tp2,
         "valid_until_ms": bar["t"] + LIMIT_VALID_MS,
         "context": context,
+    }
+
+
+# ─────────────────────────────────────────────
+# PB6 — breakout Donchian 4h + filtru EMA200 (lane exploratoriu, sizing 0)
+# ─────────────────────────────────────────────
+# Regulile sunt ÎNGHEȚATE identic cu backtestul (backtests/pb6): detectorul e
+# backtests.pb6.signals.detect, refolosit ca logică, fără nicio modificare.
+# Constantele de mai jos oglindesc backtests/pb6/sim.py (un test de paritate
+# verifică egalitatea lor, ca o derivă să pice în CI, nu în producție).
+PB6_SYMBOLS = ("BTCUSDT", "ETHUSDT", "SOLUSDT", "DOGEUSDT", "XRPUSDT", "ADAUSDT",
+               "LINKUSDT", "AVAXUSDT", "DOTUSDT", "NEARUSDT", "ARBUSDT", "LTCUSDT")
+PB6_N_ENTRY = 20            # canal de intrare (bare 4h închise anterioare)
+PB6_N_EXIT = 10             # canal de ieșire (invers)
+PB6_STOP_ATR_MULT = 2.0     # stop = entry ∓ 2×ATR(14, 4h)
+PB6_MIN_STOP_PCT = 0.0015   # stop minim 0,15%
+PB6_COST_GATE_R = 0.25      # poartă de cost (cost_R > 0,25 → suprimat)
+PB6_FEE = 0.0005            # per leg, ca în backtest
+PB6_SLIP = 0.0002           # per leg, ca în backtest (poarta de cost)
+PB6_MIN_BARS = pb6_signals.MIN_BARS
+PB6_HISTORY_BARS = 600      # ≈100 zile: semința EMA200 practic uitată (ca încălzirea backtestului)
+PB6_SIZING_PCT = 0.0        # lane exploratoriu: sizing 0 hard-codat, nu derivat din posterior
+PB6_BAND = "exploratory"
+
+
+def pb6_donchian(symbol, bars4h, now_ms=None):
+    """PB6 — evaluează ULTIMA bară 4h închisă din `bars4h` (doar bare închise).
+
+    Cauzal: valoarea depinde doar de barele <= ultima; semnalul pe seria
+    trunchiată la bara i e identic cu cel de pe seria completă (testat).
+    Întoarce None fără breakout (sau fără istoric suficient); altfel un Signal
+    în care motivele de suprimare ale detectorului stau în
+    context["suppress"] (ema_filter, stop_too_tight, cost_gate) — rândul se
+    jurnalizează oricum (jurnal orb). `position_open` îl adaugă apelantul,
+    care știe starea jurnalului. entry_ref = close-ul barei de semnal (doar
+    referință; prețul executabil = open-ul barei următoare, completat de
+    resolver), `invalidare` e stopul provizoriu din referință.
+    """
+    n = len(bars4h)
+    if n < PB6_MIN_BARS + 1:
+        return None
+    ema200, atr14 = pb6_signals.indicators(bars4h)
+    ev = None
+    for e in pb6_signals.detect(bars4h, PB6_N_ENTRY, ema200, atr14):
+        if e["i"] == n - 1:
+            ev = e
+    if ev is None:
+        return None
+    d, close, atr = ev["dir"], ev["close"], ev["atr"]
+    risk_px = PB6_STOP_ATR_MULT * atr
+    stop = close - d * risk_px
+    sl_pct = risk_px / close
+    cost_r = features.cost_r(2 * PB6_SLIP, PB6_FEE, sl_pct)
+    suppress = []
+    if not ev["ema_ok"]:
+        suppress.append("ema_filter")
+    if sl_pct < PB6_MIN_STOP_PCT:
+        suppress.append("stop_too_tight")
+    if cost_r is not None and cost_r > PB6_COST_GATE_R:
+        suppress.append("cost_gate")
+    bar = bars4h[-1]
+    return {
+        "playbook": "PB6",
+        "symbol": symbol,
+        "dir": d,
+        "bar_ts": bar["t"],
+        "entry_ref": close,
+        "entry_signal": close,
+        "invalidare": stop,
+        "tp1": None,   # fără TP: ieșirea e pe canalul invers de 10 bare
+        "tp2": None,
+        "valid_until_ms": bar["t"] + pb6_signals.H4_MS + pb6_signals.H4_MS,
+        "context": {
+            "regime": None,        # completat de apelant
+            "cost_r": cost_r,
+            "ema200": ev["ema"],
+            "atr": atr,
+            "ema_ok": ev["ema_ok"],
+            "ch_hi": ev["ch_hi"],
+            "ch_lo": ev["ch_lo"],
+            "sl_pct_ref": sl_pct,
+            "suppress": suppress,
+        },
     }

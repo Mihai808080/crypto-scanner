@@ -71,6 +71,17 @@ def _pb1_symbols():
     return [s.strip().upper() for s in raw.split(",") if s.strip()]
 
 
+def _pb6_enabled():
+    return os.environ.get("V2_PB6", "1") == "1"
+
+
+def _pb6_symbols():
+    raw = os.environ.get("V2_PB6_SYMBOLS")
+    if raw is None:
+        return list(playbooks.PB6_SYMBOLS)
+    return [s.strip().upper() for s in raw.split(",") if s.strip()]
+
+
 def _state_path():
     return os.environ.get("V2_STATE_FILE", "v2_state.json")
 
@@ -149,7 +160,73 @@ def dry_pass():
             log.warning(f"{symbol}: eșec la scanare ({e}) — continui cu următorul simbol")
 
     log.info(f"v2_scan încheiat: {n_signals} semnal(e) PB1 jurnalizate (uscat, nimic trimis)")
+    if _pb6_enabled():
+        _dry_pb6()
     return 0
+
+
+def pb6_replay(sym, bars, start_ms, src="replay"):
+    """Reluare uscată a logicii LIVE PB6 bară cu bară pe `bars` (de la `start_ms`).
+
+    Aceleași funcții ca în producție (playbooks.pb6_donchian pe serie
+    trunchiată, journal2.pb6_position_open, journal2.resolve_pb6_row) —
+    nimic din backtests/sim. Fără rețea, fără alerte. Întoarce rândurile
+    de jurnal (cu rezolvările în memorie pe seria completă).
+    """
+    rows = []
+    for j in range(len(bars)):
+        if bars[j]["t"] < start_ms:
+            continue
+        row = _pb6_apply_bar(sym, bars[:j + 1], rows, src=src, gates_fn=lambda sg: [],
+                             entry_scan=bars[j]["c"])
+        if row is not None:
+            rows.append(row)
+    return [journal2.resolve_pb6_row(r, bars, []) if r["gates"]["allowed"] else r for r in rows]
+
+
+def pb6_dry_summary(per_symbol_rows, days):
+    """Agregă rândurile replay-ului: rata semnalelor, motive de suprimare, sizing."""
+    rows = [r for rs in per_symbol_rows.values() for r in rs]
+    traded = [r for r in rows if r["gates"]["allowed"]]
+    reasons = {}
+    for r in rows:
+        for why in r["gates"]["reasons"]:
+            reasons[why] = reasons.get(why, 0) + 1
+    return {"days": days, "symbols": len(per_symbol_rows), "breakouts": len(rows),
+            "traded": len(traded), "suppressed": len(rows) - len(traded),
+            "resolved": sum(1 for r in traded if journal2.is_resolved(r)),
+            "open": sum(1 for r in traded if not journal2.is_resolved(r)),
+            "reasons": reasons, "max_sizing_pct": max([r["sizingPct"] for r in rows] or [0.0]),
+            "traded_per_month": len(traded) * 30.0 / days if days else None,
+            "breakouts_per_month": len(rows) * 30.0 / days if days else None}
+
+
+def _dry_pb6():
+    """Trecere uscată PB6: ultima bară (comportamentul live) + replay pe V2_PB6_REPLAY_DAYS zile.
+
+    Replay-ul rulează funcțiile LIVE bară cu bară (rata reală de semnal pe
+    date reale). Nimic trimis, nimic persistat; PB6 nu alertează niciodată.
+    """
+    days = _env_int("V2_PB6_REPLAY_DAYS", 30)
+    now_ms = int(time.time() * 1000)
+    start_ms = (now_ms // H4_MS) * H4_MS - days * 24 * 3600 * 1000
+    limit = min(960, playbooks.PB6_HISTORY_BARS + days * 6 + 20)
+    per_symbol = {}
+    log.info(f"PB6 uscat: {len(_pb6_symbols())} simboluri, replay {days} zile, bare cerute={limit}")
+    for sym in _pb6_symbols():
+        try:
+            bars, src = data2.get_bars(sym, "4h", limit)
+            sig = playbooks.pb6_donchian(sym, bars)
+            rows = pb6_replay(sym, bars, start_ms, src=src)
+            per_symbol[sym] = rows
+            log.info(f"{sym}: PB6 src={src} bare={len(bars)} ultima bară "
+                     f"{'SEMNAL dir=' + str(sig['dir']) + ' suprimări=' + str(sig['context']['suppress']) if sig else 'fără semnal'}; "
+                     f"replay: {len(rows)} breakout-uri, {sum(1 for r in rows if r['gates']['allowed'])} tranzacționate")
+        except Exception as e:
+            log.warning(f"{sym}: PB6 uscat eșuat ({e})")
+    summ = pb6_dry_summary(per_symbol, days)
+    log.info(f"PB6_DRY_SUMMARY {json.dumps(summ, ensure_ascii=False)}")
+    log.info("PB6: sizing 0%, alerte trimise: 0 (lane exploratoriu)")
 
 
 # ─────────────────────────────────────────────
@@ -385,12 +462,129 @@ def _scan_pb1(state, now_ms, posteriors, windows_mode):
     return n_new
 
 
+
+# ─────────────────────────────────────────────
+# PB6 — Donchian 4h, lane exploratoriu: jurnal orb, sizing 0, FĂRĂ alerte
+# ─────────────────────────────────────────────
+PB6_CATCHUP_MAX = 12           # bare 4h recuperate după o pauză a buclei (2 zile)
+PB6_RETRY_MS = 5 * 60 * 1000   # fără bară nouă la sursă: reîncerc la 5 min
+
+
+def _pb6_apply_bar(sym, sub, rows_sym, *, src, gates_fn, entry_scan):
+    """Evaluează ultima bară din `sub` (seria trunchiată la ea) și întoarce rândul PB6 sau None.
+
+    `rows_sym` = rândurile PB6 ale simbolului; cele nerezolvate se rezolvă în
+    memorie pe `sub` (cauzal) ca starea de poziție să fie cea de la bara de
+    semnal. Nu trimite nimic: jurnalizarea o face apelantul.
+    """
+    sig = playbooks.pb6_donchian(sym, sub)
+    if not sig:
+        return None
+    local = [r if (journal2.is_resolved(r) or not (r.get("gates") or {}).get("allowed"))
+             else journal2.resolve_pb6_row(r, sub, []) for r in rows_sym]
+    suppress = list(sig["context"]["suppress"])
+    if journal2.pb6_position_open(local, sym, sig["bar_ts"]):
+        suppress.append("position_open")
+    reg = regime.classify_regime(sub)
+    sig["context"].update({"regime": reg["regime"], "adx": reg["adx"],
+                           "vol_pctile": reg["vol_pctile"], "src": src})
+    alert_gates = gates_fn(sig)
+    row = journal2.make_pb6_row(sig, suppress, alert_gates, entry_scan)
+    return row
+
+
+def _pb6_alert_gates(sig, now_ms, news_cache, open_positions):
+    """Porțile de risc la nivel de ALERTĂ (informativ): PB6 nu alertează oricum."""
+    ctx = {"cost_r": sig["context"].get("cost_r"), "sizing_pct": playbooks.PB6_SIZING_PCT,
+           "now_ms": now_ms, "news_cache": news_cache}
+    return risk.evaluate_gates(sig, ctx, open_positions)["reasons"]
+
+
+def _scan_pb6(state, now_ms, posteriors):
+    """O trecere PB6: la fiecare bară 4h nouă închisă, per simbol.
+
+    Jurnalizează orb (inclusiv suprimatele, cu motiv). NU trimite nicio alertă
+    și nu apelează Telegram: lane exploratoriu, sizing 0 (playbooks.PB6_SIZING_PCT).
+    Era începe la deploy: prima vedere a unui simbol doar înregistrează bara
+    curentă (fără backfill). După o pauză a buclei se recuperează bare
+    (maxim PB6_CATCHUP_MAX), în ordine, cu starea de poziție recalculată.
+    """
+    posterior = posteriors.get("PB6") or measure.PlaybookPosterior()
+    status = measure.promotion_status(posterior)
+    prev = (state.get("pb6_status") or {}).get("status")
+    state["pb6_status"] = {"status": status, "n": posterior.n, "p_edge": posterior.p_edge,
+                           "mean_r": posterior.mean_r, "sizing_pct": playbooks.PB6_SIZING_PCT}
+    if status != prev and status in ("pause", "candidate"):
+        log.warning(f"PB6 status → {status.upper()} (n={posterior.n}, P(edge>0)={posterior.p_edge:.2f}, "
+                    f"expectancy {posterior.mean_r:+.3f}R): de RAPORTAT lui Mihai; sizing rămâne 0, "
+                    f"fără alerte (decizia îi aparține)")
+    expected_last = (now_ms // H4_MS) * H4_MS - H4_MS  # open-ul ultimei bare care ar trebui să fie închisă
+    seen = state.setdefault("pb6_seen", {})
+    retry = state.setdefault("pb6_retry", {})
+    all_rows = None
+    n_new = 0
+    for sym in _pb6_symbols():
+        last_seen = seen.get(sym)
+        if last_seen is not None and last_seen >= expected_last:
+            continue
+        if now_ms - int(retry.get(sym) or 0) < PB6_RETRY_MS:
+            continue
+        try:
+            bars, src = data2.get_bars(sym, "4h", playbooks.PB6_HISTORY_BARS)
+            bars = [b for b in bars if b["t"] + H4_MS <= now_ms]  # defensiv: doar bare închise
+            if len(bars) < playbooks.PB6_MIN_BARS + 1:
+                log.warning(f"{sym}: PB6 — doar {len(bars)} bare 4h (< {playbooks.PB6_MIN_BARS + 1}), sar")
+                retry[sym] = now_ms
+                continue
+            if last_seen is None:
+                seen[sym] = bars[-1]["t"]
+                log.info(f"{sym}: PB6 — era începe la deploy (bară de pornire {bars[-1]['t']}), fără backfill")
+                continue
+            todo = [j for j in range(len(bars)) if bars[j]["t"] > last_seen][-PB6_CATCHUP_MAX:]
+            if not todo:
+                retry[sym] = now_ms  # sursa nu are încă bara nouă
+                continue
+            if bars[todo[0]]["t"] - last_seen > H4_MS:
+                log.warning(f"{sym}: PB6 — gol în date între {last_seen} și {bars[todo[0]]['t']} "
+                            f"(mai mult de {PB6_CATCHUP_MAX} bare sau lipsă la sursă)")
+            if all_rows is None:
+                all_rows = [r for r in _journal_rows(state) if r.get("playbook") == "PB6"]
+            rows_sym = [r for r in all_rows if r.get("sym") == sym]
+            open_positions = [{"sym": r["sym"], "dir": r["dir"], "sizingPct": 0.0}
+                              for r in all_rows if r.get("filled") is True and not journal2.is_resolved(r)]
+            for j in todo:
+                sub = bars[:j + 1]
+                row = _pb6_apply_bar(
+                    sym, sub, rows_sym, src=src,
+                    gates_fn=lambda sg: _pb6_alert_gates(sg, now_ms, state.setdefault("news_cache", {}),
+                                                         open_positions),
+                    entry_scan=sub[-1]["c"])
+                if row is None or row["id"] in (state.get("journaled") or {}):
+                    continue
+                row["context"]["paused"] = status == "pause"
+                journal2.push_rows([row], state)
+                state.setdefault("journaled", {})[row["id"]] = row["barTs"]
+                rows_sym.append(row)
+                all_rows.append(row)
+                n_new += 1
+                log.info(f"{sym}: SEMNAL PB6 dir={row['dir']} bar={row['barTs']} "
+                         f"{'TRANZACȚIONAT (sizing 0)' if row['gates']['allowed'] else 'SUPRIMAT'} "
+                         f"motive={row['gates']['reasons']} alert_gates={row['context']['alert_gates']}")
+            seen[sym] = bars[todo[-1]]["t"]
+            retry.pop(sym, None)
+        except Exception as e:
+            log.warning(f"{sym}: eșec PB6 ({e}) — continui")
+    return n_new
+
+
 def loop_iteration(state, now_ms, windows_mode="utc"):
     """O iterație de buclă: context 4h → rezolvare → scanare PB1 → salvare stare."""
     _prune(state, now_ms)
     _context_snapshot(state, _symbols(), now_ms)
     posteriors = _resolve_cycle(state)
     n_new = _scan_pb1(state, now_ms, posteriors, windows_mode)
+    if _pb6_enabled():
+        n_new += _scan_pb6(state, now_ms, posteriors)
     # Golire coadă chiar și fără semnale noi (livrări rămase din iterații trecute).
     if state.get("pending_rows"):
         journal2.push_rows([], state)
@@ -413,7 +607,7 @@ def run_loop(now_fn=None, sleep_fn=None, max_iters=None):
         max_iters = _env_int("V2_LOOP_MAX_ITERS", 0)
     windows_mode = os.environ.get("V2_WINDOWS", "utc")
     state = journal2.load_state(_state_path())
-    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} context={_symbols()} "
+    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} context={_symbols()} "
              f"interval={interval}s ferestre={windows_mode} "
              f"jurnal={'cloud' if journal2.journal_configured() else 'uscat (local)'} "
              f"alerte={'pornite' if _alerts_enabled() else 'oprite'}")
