@@ -1,0 +1,529 @@
+{
+ "start_ms": 1702512000000,
+ "end_ms": 1797206400000,
+ "bounds": [
+  1702512000000,
+  1721450880000,
+  1740389760000,
+  1759328640000,
+  1778267520000,
+  1797206400000
+ ],
+ "fingerprint": {
+  "BTCUSDT": {
+   "1d": {
+    "hash": "1eef2b5ed29bc0c5",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "2c642b83a22a8c53",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "47915919e5662794",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "79a68cee071b41e9",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "ETHUSDT": {
+   "1d": {
+    "hash": "607e8382a761b241",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "dc324c99a2714eb2",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "5f70d6a4abefdab1",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "a973e7e4d01dc5a2",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "SOLUSDT": {
+   "1d": {
+    "hash": "fcba9b791eaa313d",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "8d82d6789ae4e625",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "a678fc5463bc1a2c",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "f899af4cdb7bc718",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "DOGEUSDT": {
+   "1d": {
+    "hash": "a2423fa808ded129",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "28fbfbded3bec4b3",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "50b4c24dc878f85d",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "5c499a75f93068ae",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "XRPUSDT": {
+   "1d": {
+    "hash": "f59947cb515d179d",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "07e254eff189212f",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "06b946f2ef0ed0a4",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "6c15680c50227d49",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "ADAUSDT": {
+   "1d": {
+    "hash": "4c7b0620894f42bf",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "4b4645674dbe594f",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "9acd47ba5b81e77c",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "6468c20d61460564",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "LINKUSDT": {
+   "1d": {
+    "hash": "0a04e572470baa75",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "4a547ffd60662eb3",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "d2bb21c9ef7e8dd9",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "ebe461b8e012aaa2",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "AVAXUSDT": {
+   "1d": {
+    "hash": "711db236ca294655",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "b1584b918e80f72b",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "a9c0b0d05987a4fa",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "b9d1ce10ff3668a0",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "DOTUSDT": {
+   "1d": {
+    "hash": "3502636b55b8f314",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "bdfe888c7f435c04",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "d22a2413e73d06e2",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "89357b1219073491",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "NEARUSDT": {
+   "1d": {
+    "hash": "1c6db4cb316f98c9",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "75c083f28808b797",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "4c30a70bcce07d23",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "599457a7b6dbd5a4",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "ARBUSDT": {
+   "1d": {
+    "hash": "84470ddd2cdb95c9",
+    "n": 1362
+   },
+   "1h": {
+    "hash": "d488d0ae29a1f6d0",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "5aa6ed989b6fbc4d",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "dd92c5fb4bea9e25",
+    "n": 318528
+   },
+   "funding_n": 1620
+  },
+  "LTCUSDT": {
+   "1d": {
+    "hash": "4e6c75a94b364010",
+    "n": 1416
+   },
+   "1h": {
+    "hash": "ffa179ec7ae87ec3",
+    "n": 27024
+   },
+   "4h": {
+    "hash": "81d32417468a1bd3",
+    "n": 7176
+   },
+   "5m": {
+    "hash": "447c66fd971da5ae",
+    "n": 318528
+   },
+   "funding_n": 1620
+  }
+ },
+ "spec_sha256": "5d5a2f1de98ce69f",
+ "train_days": 219.2,
+ "oos_days": 876.8,
+ "hypotheses": {
+  "M01": {
+   "n_train": 69,
+   "n_signals_train": 228,
+   "sd": 1.582261335086173,
+   "sd_source": "bloc antrenare",
+   "n_req": 874,
+   "n_needed_for_verdict": 874,
+   "train_rate_per_day": 0.3147810218978102,
+   "projected_oos_n": 276.0,
+   "projection_ratio": 0.3157894736842105,
+   "projection_passes": false,
+   "open_oos": false,
+   "cost_r_median_train": 0.00959562431036143,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.26682561054425047
+  },
+  "M02": {
+   "n_train": 40,
+   "n_signals_train": 117,
+   "sd": 1.3767318798648245,
+   "sd_source": "bloc antrenare",
+   "n_req": 662,
+   "n_needed_for_verdict": 662,
+   "train_rate_per_day": 0.18248175182481752,
+   "projected_oos_n": 160.0,
+   "projection_ratio": 0.24169184290030213,
+   "projection_passes": false,
+   "open_oos": false,
+   "cost_r_median_train": 0.008938361905380441,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.30492512821666634
+  },
+  "M03": {
+   "n_train": 339,
+   "n_signals_train": 351,
+   "sd": 1.283763001753854,
+   "sd_source": "bloc antrenare",
+   "n_req": 575,
+   "n_needed_for_verdict": 575,
+   "train_rate_per_day": 1.5465328467153285,
+   "projected_oos_n": 1356.0,
+   "projection_ratio": 2.358260869565217,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.014169006189133073,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.09766947372962903
+  },
+  "M04": {
+   "n_train": 1411,
+   "n_signals_train": 1423,
+   "sd": 1.3668371879418102,
+   "sd_source": "bloc antrenare",
+   "n_req": 652,
+   "n_needed_for_verdict": 652,
+   "train_rate_per_day": 6.437043795620438,
+   "projected_oos_n": 5644.0,
+   "projection_ratio": 8.656441717791411,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.029626709313495203,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.05097146558046847
+  },
+  "M05": {
+   "n_train": 237,
+   "n_signals_train": 268,
+   "sd": 1.498640189509228,
+   "sd_source": "bloc antrenare",
+   "n_req": 784,
+   "n_needed_for_verdict": 784,
+   "train_rate_per_day": 1.0812043795620438,
+   "projected_oos_n": 948.0,
+   "projection_ratio": 1.2091836734693877,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.023537800855791362,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.13636315588620676
+  },
+  "M06": {
+   "n_train": 1055,
+   "n_signals_train": 1066,
+   "sd": 2.884106866203166,
+   "sd_source": "bloc antrenare",
+   "n_req": 2902,
+   "n_needed_for_verdict": 2902,
+   "train_rate_per_day": 4.812956204379562,
+   "projected_oos_n": 4220.0,
+   "projection_ratio": 1.454169538249483,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.05444664270304647,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.12438240798132356
+  },
+  "M07": {
+   "n_train": 63,
+   "n_signals_train": 64,
+   "sd": 1.6311485242540271,
+   "sd_source": "bloc antrenare",
+   "n_req": 929,
+   "n_needed_for_verdict": 929,
+   "train_rate_per_day": 0.2874087591240876,
+   "projected_oos_n": 251.99999999999997,
+   "projection_ratio": 0.27125941872981696,
+   "projection_passes": false,
+   "open_oos": false,
+   "cost_r_median_train": 0.03398340616916476,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.28787044187825794
+  },
+  "M08": {
+   "n_train": 28,
+   "n_signals_train": 40,
+   "sd": 1.2,
+   "sd_source": "fallback documentat \u03c3=1,2R (antrenare <30 trade-uri)",
+   "n_req": 503,
+   "n_needed_for_verdict": 503,
+   "train_rate_per_day": 0.12773722627737227,
+   "projected_oos_n": 112.0,
+   "projection_ratio": 0.22266401590457258,
+   "projection_passes": false,
+   "open_oos": false,
+   "cost_r_median_train": 0.006309826348819638,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.3176699041663526
+  },
+  "M09": {
+   "n_train": 1325,
+   "n_signals_train": 1336,
+   "sd": 1.167460301980909,
+   "sd_source": "bloc antrenare",
+   "n_req": 476,
+   "n_needed_for_verdict": 476,
+   "train_rate_per_day": 6.04470802919708,
+   "projected_oos_n": 5300.0,
+   "projection_ratio": 11.134453781512605,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.024912713778677785,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.044927062565077
+  },
+  "M10": {
+   "n_train": 249,
+   "n_signals_train": 485,
+   "sd": 1.4584339168531124,
+   "sd_source": "bloc antrenare",
+   "n_req": 742,
+   "n_needed_for_verdict": 742,
+   "train_rate_per_day": 1.135948905109489,
+   "projected_oos_n": 996.0,
+   "projection_ratio": 1.3423180592991915,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.030583968356780542,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.1294675482166669
+  },
+  "M11": {
+   "n_train": 1536,
+   "n_signals_train": 1538,
+   "sd": 1.1589598910083068,
+   "sd_source": "bloc antrenare",
+   "n_req": 469,
+   "n_needed_for_verdict": 469,
+   "train_rate_per_day": 7.007299270072993,
+   "projected_oos_n": 6144.0,
+   "projection_ratio": 13.100213219616204,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.05186285966455985,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.04142348560298321
+  },
+  "M12": {
+   "n_train": 1120,
+   "n_signals_train": 1120,
+   "sd": 1.1641024257177714,
+   "sd_source": "bloc antrenare",
+   "n_req": 473,
+   "n_needed_for_verdict": 473,
+   "train_rate_per_day": 5.109489051094891,
+   "projected_oos_n": 4480.0,
+   "projection_ratio": 9.471458773784356,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.053717441936310166,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.04872546860178472
+  },
+  "M13": {
+   "n_train": 117,
+   "n_signals_train": 217,
+   "sd": 0.4998309203580654,
+   "sd_source": "bloc antrenare",
+   "n_req": 88,
+   "n_needed_for_verdict": 100,
+   "train_rate_per_day": 0.5337591240875913,
+   "projected_oos_n": 468.0,
+   "projection_ratio": 4.68,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.00833477435114614,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.06472976488413931
+  },
+  "M14": {
+   "n_train": 363,
+   "n_signals_train": 445,
+   "sd": 0.9415310147881195,
+   "sd_source": "bloc antrenare",
+   "n_req": 310,
+   "n_needed_for_verdict": 310,
+   "train_rate_per_day": 1.656021897810219,
+   "projected_oos_n": 1452.0,
+   "projection_ratio": 4.683870967741935,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.022796119453594114,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.06922375596863356
+  },
+  "M15": {
+   "n_train": 811,
+   "n_signals_train": 944,
+   "sd": 0.8213965102939788,
+   "sd_source": "bloc antrenare",
+   "n_req": 236,
+   "n_needed_for_verdict": 236,
+   "train_rate_per_day": 3.6998175182481754,
+   "projected_oos_n": 3244.0,
+   "projection_ratio": 13.745762711864407,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.023837561379098288,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.04040324694710246
+  },
+  "M16": {
+   "n_train": 1146,
+   "n_signals_train": 1146,
+   "sd": 0.8481472864639225,
+   "sd_source": "bloc antrenare",
+   "n_req": 251,
+   "n_needed_for_verdict": 251,
+   "train_rate_per_day": 5.228102189781022,
+   "projected_oos_n": 4584.0,
+   "projection_ratio": 18.262948207171316,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.05387766076588019,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.0350956111673183
+  },
+  "M17": {
+   "n_train": 8283,
+   "n_signals_train": 13909,
+   "sd": 2.330988982340579,
+   "sd_source": "bloc antrenare",
+   "n_req": 1896,
+   "n_needed_for_verdict": 1896,
+   "train_rate_per_day": 37.78740875912409,
+   "projected_oos_n": 33132.0,
+   "projection_ratio": 17.474683544303797,
+   "projection_passes": true,
+   "open_oos": true,
+   "cost_r_median_train": 0.21910993701330592,
+   "structural_disadvantage": false,
+   "mde_r_at_projected_n": 0.03587733962172998
+  }
+ },
+ "params": {
+  "target_r": 0.15,
+  "alpha": 0.05,
+  "power": 0.8,
+  "sd_fallback": 1.2,
+  "min_train_n": 30,
+  "min_n_gate": 100,
+  "open_ratio": 0.5,
+  "struct_cost_r": 0.35
+ }
+}
