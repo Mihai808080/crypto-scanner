@@ -271,7 +271,7 @@ class TestRegistruSiEtape(unittest.TestCase):
     def test_dry_run_sintetic(self):
         with tempfile.TemporaryDirectory() as d:
             run.main(["--synthetic", "--out", d])
-            for f in ("SEARCH-mde.json", os.path.join("results", "lot-1.md"), os.path.join("results", "signals", "T6.csv")):
+            for f in ("SEARCH-mde.json", os.path.join("results", "lot-1.md"), os.path.join("results", "signals", "T6.csv.gz")):
                 self.assertTrue(os.path.exists(os.path.join(d, f)), f)
             with open(os.path.join(d, "SEARCH-mde.json")) as f:
                 mde = json.load(f)
@@ -291,10 +291,12 @@ class TestRegistruSiEtape(unittest.TestCase):
             b = stats.fold_bounds(st, en)
             _, tr_full = run.run_hyp(h, bs, fund, st, None)
             _, tr_cut = run.run_hyp(h, bs, fund, st, en, cut_ms=b[1])
-            n_full = len(stats.assign_folds(tr_full, b)[0][0])
-            n_cut = len(stats.assign_folds(tr_cut, b)[0][0])
-            self.assertEqual(n_full, n_cut, hid)
-            self.assertGreater(n_cut, 0, hid)
+            kf, kc = run.train_keys(tr_full, b), run.train_keys(tr_cut, b)
+            self.assertGreater(len(kc), 0, hid)
+            self.assertTrue(set(kc) <= set(kf), hid)
+            last_end = max(x["t"] + h["step"] for x in bars if x["t"] + h["step"] <= b[1])
+            for k in set(kf) - set(kc):  # doar ieșiri la open-ul barei nefinalizate la graniță
+                self.assertTrue(last_end <= kf[k]["exit_ts"] <= b[1], (hid, k))
 
 
 if __name__ == "__main__":

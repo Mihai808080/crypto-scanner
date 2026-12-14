@@ -16,6 +16,7 @@ pentru ea (mecanic: se simulează doar seria tăiată la granița antrenare/OOS)
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import os
@@ -157,6 +158,28 @@ def mde_entry(h, log, trades, bounds, start_ms):
     }
 
 
+def train_keys(trades, bounds):
+    return {(t["sym"], t["entry_ts"]): t for t in stats.assign_folds(trades, bounds)[0][0]}
+
+
+def check_train_parity(h, full_trades, bars, fund, window, n_mde):
+    """Antrenarea din rularea completă vs MDE (serie tăiată). Cerință: trade-urile MDE ⊆ cele din rularea completă și
+    orice trade în plus iese la open-ul barei care încă nu era închisă la graniță (artefact de tăiere: în seria tăiată el
+    ar fi `period_end` și e eliminat). Orice altă diferență = look-ahead/neconcordanță → REFUZ."""
+    st, en, b = window
+    _, cut = run_hyp(h, bars, fund, st, en, cut_ms=b[1])
+    kf, kc = train_keys(full_trades, b), train_keys(cut, b)
+    if len(kc) != n_mde:
+        sys.exit(f"REFUZ: {h['id']}: n antrenare reprodus {len(kc)} != {n_mde} din MDE.")
+    if set(kc) - set(kf):
+        sys.exit(f"REFUZ: {h['id']}: trade-uri din MDE absente în rularea completă.")
+    last_end = max(x["t"] + h["step"] for sym_bars in bars.values() for x in sym_bars if x["t"] + h["step"] <= b[1])
+    for k in set(kf) - set(kc):
+        if not (kf[k]["exit_ts"] >= last_end and kf[k]["exit_ts"] <= b[1]):
+            sys.exit(f"REFUZ: {h['id']}: diferență neexplicată la {k}.")
+    return len(kf) - len(kc)
+
+
 # ----------------------------------------------------------------------------------------------- date
 
 def load_all(end_ms, cache, synthetic):
@@ -252,9 +275,12 @@ def main(argv=None):
             st, b = hyp_window(h, end_ms)
             windows[h["id"]] = (st, end_ms, b)
 
+    bars_by_tf = {}
+
     def sim_group(tf, mode, mde=None):
         """{hid: (log, trades)}; mode 'train' (tăiat) sau 'full'/'mixed' (full doar pentru ipotezele consumate)."""
         bars = {s: data.to_bars(d["rows"]) for s, d in ds[tf].items()}
+        bars_by_tf[tf] = bars
         res = {}
         for h in [x for x in hyps if x["tf"] == tf]:
             st, en, b = windows[h["id"]]
@@ -307,8 +333,11 @@ def main(argv=None):
                 st, en, b = windows[hid]
                 cons = mde["hypotheses"][hid]["consume_oos"]
                 n_tr = len(stats.assign_folds(tr, b)[0][0])
-                if n_tr != mde["hypotheses"][hid]["n_train"]:
-                    sys.exit(f"REFUZ: {hid}: n antrenare {n_tr} != {mde['hypotheses'][hid]['n_train']} din MDE.")
+                if not cons:
+                    if n_tr != mde["hypotheses"][hid]["n_train"]:
+                        sys.exit(f"REFUZ: {hid}: n antrenare {n_tr} != {mde['hypotheses'][hid]['n_train']} din MDE.")
+                else:
+                    check_train_parity(H.BY_ID[hid], tr, bars_by_tf[tf], fund, windows[hid], mde["hypotheses"][hid]["n_train"])
                 results[hid] = {"log": lg, "trades": tr, "consumed": cons, "bounds": b, "start": st, "end": en}
         md, sig_files = report.build(results, mde, reg=read_json(reg_file), fp=fp, gaps=gaps, parity=par,
                                      access_log=data.ACCESS_LOG, iso=iso, synthetic=a.synthetic)
@@ -317,7 +346,7 @@ def main(argv=None):
         with open(os.path.join(res_dir, "lot-1.md"), "w") as f:
             f.write(md)
         for hid, rows in sig_files.items():
-            with open(os.path.join(res_dir, "signals", f"{hid}.csv"), "w", newline="") as f:
+            with gzip.open(os.path.join(res_dir, "signals", f"{hid}.csv.gz"), "wt", newline="") as f:
                 w = csv.writer(f)
                 w.writerow(report.SIGNAL_HEADER)
                 w.writerows(rows)

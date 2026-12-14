@@ -130,6 +130,9 @@ def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic):
     holm_cum = stats2.holm({hid: p["p"] for hid, p in tested.items()}, 0.05, n_cum)
     for hid, p in tested.items():
         p["holm_lot"], p["holm_cum"] = holm_lot[hid], holm_cum[hid]
+        neg = p["s"]["mean"] is not None and p["s"]["mean"] <= 0
+        p["holm_txt"] = ("respins (efect NEGATIV)" if neg else "respins") if p["holm_lot"] else "nu"
+        p["holm_txt_cum"] = ("respins (efect NEGATIV)" if neg else "respins") if p["holm_cum"] else "nu"
         std = p["dec"]["verdict"]
         if std == "ACCEPTAT":
             p["final"] = "CÂȘTIGĂTOR (lane exploratoriu)" if p["holm_lot"] else "ACCEPTAT STANDARD, PICĂ CORECȚIA DE MULTIPLICITATE"
@@ -214,13 +217,13 @@ def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic):
             s, d = p["s"], p["dec"]
             w(f"| {hid} | {p['h']['tf']} | {p['h']['label'].split(' ')[0]} | {s['n']} | {_f(s['mean'])} | [{_f(s['ci_lo'])}; {_f(s['ci_hi'])}] | "
               f"{_f(s['pf'], 2)} | {_f(s['win'], pct=True)} | {_f(s['max_dd'], 2)} | {_f(d['mde_r_at_n'])} | {p['p']:.4f} | "
-              f"{_f(p['bonf_lo'])} | {'respins' if p['holm_lot'] else 'nu'} | {'respins' if p['holm_cum'] else 'nu'} | "
+              f"{_f(p['bonf_lo'])} | {p['holm_txt']} | {p['holm_txt_cum']} | "
               f"{d['verdict']} | **{p['final']}** |")
     else:
         w("Nicio ipoteză nu a consumat OOS.")
     w("")
     w("Ipoteze maker (M6, X1) se judecă separat de cele taker; etichetate în coloana „model”. "
-      "Holm „respins” = ipoteza nulă (expectancy = 0) respinsă la FWER 0,05.")
+      "Holm „respins” = ipoteza nulă (expectancy = 0) respinsă la FWER 0,05, bilateral — inclusiv în direcția NEGATIVĂ (nu e un câștigător).")
     w("")
     w("## Ipoteze fără OOS (sub-powered anticipat)")
     w("")
@@ -277,7 +280,7 @@ def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic):
     w("")
     w("| rang | id | p | prag Holm | respins |\n|---|---|---|---|---|")
     for k, (hid, p) in enumerate(sorted(tested.items(), key=lambda kv: kv[1]["p"]), start=1):
-        w(f"| {k} | {hid} | {p['p']:.5f} | {0.05 / (n_lot - k + 1):.5f} | {'da' if p['holm_lot'] else 'nu'} |")
+        w(f"| {k} | {hid} | {p['p']:.5f} | {0.05 / (n_lot - k + 1):.5f} | {p['holm_txt'].replace('respins', 'da') if p['holm_lot'] else 'nu'} |")
     w("")
     w(f"- Fals-pozitive așteptate fără corecție: {exp_fp_lot:.2f} (testate OOS), {0.025 * n_lot:.2f} (lot), {0.025 * n_cum:.2f} (cumulativ, dacă toate cele "
       f"{n_cum} ar fi fost testate OOS). Observat: {len(std_acc)} acceptate standard.")
@@ -291,7 +294,7 @@ def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic):
         if p["consumed"]:
             d = p["dec"]
             w(f"| {hid} | {'trece' if d['gate1'] else 'eșuează'} | {'trece' if d['gate2'] else 'eșuează'} | {'trece' if d['gate3'] else 'eșuează'} | "
-              f"{'da' if p['s']['n'] >= p['m']['n_needed_for_verdict'] else 'nu'} | {'respins' if p['holm_lot'] else 'nu'} | {p['final']} |")
+              f"{'da' if p['s']['n'] >= p['m']['n_needed_for_verdict'] else 'nu'} | {p['holm_txt']} | {p['final']} |")
         else:
             w(f"| {hid} | n/a (OOS neconsumat) | n/a | n/a | nu (proiecție {p['m']['projection_ratio']:.2f}×) | n/a | {p['final']} |")
     w("")
