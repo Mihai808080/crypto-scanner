@@ -109,3 +109,87 @@ def render_pb6_chart(bars, row, kind="entry"):
     except Exception as e:
         log.warning(f"Grafic PB6 eșuat ({e}) — alerta pleacă doar text")
         return None
+
+
+def render_dca_chart(bars, row, kind="armed", fills=None):
+    """Grafic 1h pentru alerta DCA1H: lumânări, nivelurile scării, umpleri, SL/TP.
+
+    Întoarce PNG bytes sau None (eșec grațios — alerta pleacă doar text).
+    `fills`: [(bar_ts, px, kind, w, nivel_idx)] din replay (opțional).
+    """
+    try:
+        import io
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from datetime import datetime, timezone
+
+        ctx = row.get("context") or {}
+        ladder = ctx.get("ladder") or []
+        if not bars or not ladder:
+            return None
+        sig_ts = row["barTs"]
+        idx_by_ts = {b["t"]: i for i, b in enumerate(bars)}
+        sig_i = idx_by_ts.get(sig_ts, len(bars) - 1)
+        exit_i = idx_by_ts.get((row.get("exitTs") or 0) - 3600 * 1000, len(bars) - 1)
+        lo = max(0, sig_i - 170)
+        hi = min(len(bars), max(sig_i + 30, exit_i + 8))
+        seg = bars[lo:hi]
+        if len(seg) < 10:
+            return None
+        fig, ax = plt.subplots(figsize=(10, 5.2), dpi=130)
+        fig.patch.set_facecolor("#131722")
+        ax.set_facecolor("#131722")
+        for k, b in enumerate(seg):
+            col = "#26a69a" if b["c"] >= b["o"] else "#ef5350"
+            ax.plot([k, k], [b["l"], b["h"]], color=col, lw=0.7)
+            ax.plot([k, k], [b["o"], b["c"]], color=col, lw=2.6)
+
+        def hline(y, color, label, ls="--", lw=1.0):
+            ax.axhline(y, color=color, lw=lw, ls=ls, alpha=0.95)
+            ax.text(len(seg) - 1, y, " " + label, color=color, fontsize=8, va="center", fontweight="bold")
+
+        d = row["dir"]
+        hline(row["tp1"], "#ffd54f", f"TP {_fmt(row['tp1'])}", ls="-")
+        cols = ["#4fc3f7", "#29b6f6", "#0288d1"]
+        names = ["E1 · 0,5 (1u)", "E2 · 0,618 (2u)", "E3 · 0,786 (3u)"]
+        for n, (px, w) in enumerate(ladder):
+            hline(px, cols[n % 3], f"{names[n]} {_fmt(px)}")
+        if ctx.get("leg_origin") is not None:
+            hline(ctx["leg_origin"], "#b39ddb", f"Origine {_fmt(ctx['leg_origin'])}")
+        hline(row["invalidare"], "#ef5350", f"SL {_fmt(row['invalidare'])}", ls="-")
+        if fills:
+            avg = sum(w * px for (_, px, _, w, _) in fills) / sum(w for (_, _, _, w, _) in fills)
+            hline(avg, "#ffffff", f"Mediu {_fmt(avg)}", ls=":")
+            for (ts, px, _kind, _w, lvl) in fills:
+                fx = idx_by_ts.get(ts, None)
+                if fx is not None and lo <= fx < hi:
+                    ax.plot([fx - lo], [px], marker="^" if d == 1 else "v",
+                            color="#26a69a", markersize=11, markeredgecolor="white")
+                    ax.annotate(f"E{lvl + 1}", xy=(fx - lo, px), xytext=(fx - lo + 2, px),
+                                color="#26a69a", fontsize=9, fontweight="bold")
+        sx = sig_i - lo
+        ax.annotate("MSS", xy=(sx, seg[sx]["h"] if d == 1 else seg[sx]["l"]),
+                    xytext=(max(0, sx - 40), seg[sx]["h"] if d == 1 else seg[sx]["l"]),
+                    color="#ffffff", fontsize=9, fontweight="bold",
+                    arrowprops=dict(arrowstyle="->", color="#ffffff"))
+        ticks = list(range(0, len(seg), max(1, len(seg) // 6)))
+        ax.set_xticks(ticks)
+        ax.set_xticklabels([datetime.fromtimestamp(seg[k]["t"] / 1000, timezone.utc).strftime("%d %b %H:%M")
+                            for k in ticks], color="#cfd8dc", fontsize=7)
+        ax.tick_params(colors="#cfd8dc", labelsize=7)
+        for s in ax.spines.values():
+            s.set_color("#37474f")
+        ax.grid(color="#263238", lw=0.4)
+        arrow = "LONG" if d == 1 else "SHORT"
+        title = f"DCA1H EXPLORATORIU — câștigător backtest, neconfirmat forward (sizing 0)\n{row['sym']} {arrow}"
+        if kind == "exit" and row.get("rMultiple") is not None:
+            title += f" · ieșire {row.get('exitReason')} {row['rMultiple']:+.3f}R"
+        ax.set_title(title, color="#ffffff", fontsize=10, fontweight="bold", loc="left")
+        plt.tight_layout()
+        buf = io.BytesIO()
+        plt.savefig(buf, format="png", facecolor=fig.get_facecolor())
+        plt.close(fig)
+        return buf.getvalue()
+    except Exception:
+        return None
