@@ -438,7 +438,17 @@ def mss_retrace(bars, p, ctx):
             continue
         swing = cand[-1]["price"]
         if (bars[i]["c"] > swing) if d == 1 else (bars[i]["c"] < swing):
-            if p.get("entry_mode") == "limit786":
+            if p.get("entry_mode") == "ladder786":
+                # Scară DCA (designul lui Mihai): MSS declanșează; intrări la întoarcere prin 0,5 / 0,618 / 0,786,
+                # sume crescătoare 1/2/3; stop dincolo de origine; țintă extremul piciorului.
+                ladder = [(leg["extreme"] - d * r * height, w) for r, w in ((0.5, 1), (0.618, 2), (0.786, 3))]
+                stop_px = leg["origin"] - d * p["stop_buf_atr"] * atr[i]
+                events.append(_ev(i, bars, d, atr, [],
+                                  {"leg_origin": leg["origin"], "leg_extreme": leg["extreme"],
+                                   "zone": zone, "ladder": ladder, "retr_extreme": setup["retr_extreme"],
+                                   "mss_swing": swing},
+                                  stop_px=stop_px, tp_px=leg["extreme"], ladder=ladder))
+            elif p.get("entry_mode") == "limit786":
                 # MSS declanșează setup-ul; intrarea se face DOAR când prețul se întoarce la nivelul 0,786.
                 # Stop dincolo de originea piciorului (decizia lui Mihai, 14 decembrie 2026).
                 level = leg["extreme"] - d * 0.786 * height
