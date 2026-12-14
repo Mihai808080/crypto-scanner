@@ -438,11 +438,23 @@ def mss_retrace(bars, p, ctx):
             continue
         swing = cand[-1]["price"]
         if (bars[i]["c"] > swing) if d == 1 else (bars[i]["c"] < swing):
-            stop_px = setup["retr_extreme"] - d * p["stop_buf_atr"] * atr[i]
-            events.append(_ev(i, bars, d, atr, [],
-                              {"leg_origin": leg["origin"], "leg_extreme": leg["extreme"],
-                               "zone": zone, "retr_extreme": setup["retr_extreme"], "mss_swing": swing},
-                              stop_px=stop_px, tp_px=leg["extreme"]))
+            if p.get("entry_mode") == "limit786":
+                # MSS declanșează setup-ul; intrarea se face DOAR când prețul se întoarce la nivelul 0,786.
+                # Stop dincolo de originea piciorului (decizia lui Mihai, 14 decembrie 2026).
+                level = leg["extreme"] - d * 0.786 * height
+                stop_px = leg["origin"] - d * p["stop_buf_atr"] * atr[i]
+                events.append(_ev(i, bars, d, atr, [],
+                                  {"leg_origin": leg["origin"], "leg_extreme": leg["extreme"],
+                                   "zone": zone, "level786": level, "retr_extreme": setup["retr_extreme"],
+                                   "mss_swing": swing},
+                                  stop_px=stop_px, tp_px=leg["extreme"], limit_px=level,
+                                  limit_bars=p["limit_bars"]))
+            else:
+                stop_px = setup["retr_extreme"] - d * p["stop_buf_atr"] * atr[i]
+                events.append(_ev(i, bars, d, atr, [],
+                                  {"leg_origin": leg["origin"], "leg_extreme": leg["extreme"],
+                                   "zone": zone, "retr_extreme": setup["retr_extreme"], "mss_swing": swing},
+                                  stop_px=stop_px, tp_px=leg["extreme"]))
             setup = None
     return events, None
 
