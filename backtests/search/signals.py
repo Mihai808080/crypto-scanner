@@ -338,9 +338,118 @@ def ny_momentum(bars, p, ctx):
     return events, (lambda m, d: (bars[m]["t"] + step) % DAY_MS == end_tod)
 
 
+def _legs(bars_ctx, k, min_leg_atr, atr_ctx):
+    """Picioare 4h din pivoturi confirmate: (dir, origin_px, extreme_px, extreme_t, available_from_ms).
+
+    dir=+1: pivot low -> pivot high (picior în sus); dir=-1 oglindă. Un picior e cunoscut abia la
+    închiderea barei de confirmare a pivotului extrem (available_from = t_confirm + step_ctx).
+    """
+    piv = features.confirmed_pivots(bars_ctx, k)
+    step_ctx = bars_ctx[1]["t"] - bars_ctx[0]["t"] if len(bars_ctx) > 1 else 0
+    legs = []
+    for a, b in zip(piv, piv[1:]):
+        if a["kind"] == b["kind"]:
+            continue
+        d = 1 if b["kind"] == "high" else -1
+        height = abs(b["price"] - a["price"])
+        if atr_ctx[b["confirm_index"]] is None or height < min_leg_atr * atr_ctx[b["confirm_index"]]:
+            continue
+        legs.append({"dir": d, "origin": a["price"], "extreme": b["price"],
+                     "extreme_t": b["t"], "available_from": bars_ctx[b["confirm_index"]]["t"] + step_ctx})
+    return legs
+
+
+def mss_retrace(bars, p, ctx):
+    """MSS după retragere (lotul 2): picior 4h -> retragere la `retrace` -> MSS 15m -> entry la open următor.
+
+    Evenimentul MSS poartă stop_px structural (minimul retragerii ∓ 0,1×ATR15) și tp_px = extremul
+    piciorului 4h. Setup-urile moarte (invalid/expirat/înlocuit) emit evenimente cu fails, fără trade.
+    Totul cauzal: pivoturile 4h sunt folosite doar după confirmare; pivoturile 15m (k=2) doar confirmate.
+    """
+    bars_ctx = ctx["ctx_bars"]
+    atr = features.atr(bars, 14)
+    atr_ctx = features.atr(bars_ctx, 14)
+    legs = _legs(bars_ctx, p["pivot_k_ctx"], p["min_leg_atr"], atr_ctx)
+    piv15 = features.confirmed_pivots(bars, p["pivot_k_trig"])
+    step = ctx["step"]
+    events = []
+    setup = None  # {leg, touched, retr_extreme, retr_idx, deadline_idx}
+    li = 0
+
+    def close_setup(i, reason):
+        nonlocal setup
+        if setup is not None:
+            leg = setup["leg"]
+            events.append(_ev(i, bars, leg["dir"], atr, [reason],
+                              {"leg_origin": leg["origin"], "leg_extreme": leg["extreme"],
+                               "touched": setup["touched"]}))
+            setup = None
+
+    for i in range(len(bars)):
+        if i < p["min_idx"] or atr[i] is None:
+            continue
+        bar_close_t = bars[i]["t"] + step
+        # activează picioarele nou-cunoscute (cel mai recent câștigă)
+        while li < len(legs) and legs[li]["available_from"] <= bar_close_t:
+            if setup is not None and legs[li]["extreme_t"] > setup["leg"]["extreme_t"]:
+                close_setup(i, "setup_superseded")
+            if setup is None:
+                leg = legs[li]
+                setup = {"leg": leg, "touched": False, "retr_extreme": None, "retr_idx": None,
+                         "deadline_idx": i + p["expiry_bars"]}
+                # retragerea poate fi deja în curs la confirmarea piciorului: o reconstruim din barele
+                # 15m trecute (toate <= i, cauzal) de la extremul piciorului încoace
+                d0 = leg["dir"]
+                zone0 = leg["extreme"] - d0 * p["retrace"] * abs(leg["extreme"] - leg["origin"])
+                for j in range(i + 1):
+                    if bars[j]["t"] < leg["extreme_t"]:
+                        continue
+                    ext = bars[j]["l"] if d0 == 1 else bars[j]["h"]
+                    if setup["retr_extreme"] is None or (ext < setup["retr_extreme"] if d0 == 1 else ext > setup["retr_extreme"]):
+                        setup["retr_extreme"], setup["retr_idx"] = ext, j
+                    if (bars[j]["l"] <= zone0) if d0 == 1 else (bars[j]["h"] >= zone0):
+                        setup["touched"] = True
+            li += 1
+        if setup is None:
+            continue
+        leg, d = setup["leg"], setup["leg"]["dir"]
+        height = abs(leg["extreme"] - leg["origin"])
+        zone = leg["extreme"] - d * p["retrace"] * height
+        # invalidare: close dincolo de originea piciorului
+        if (bars[i]["c"] < leg["origin"]) if d == 1 else (bars[i]["c"] > leg["origin"]):
+            close_setup(i, "setup_invalid")
+            continue
+        if i > setup["deadline_idx"]:
+            close_setup(i, "setup_expired")
+            continue
+        # urmărire retragere (doar bare de la extremul piciorului încoace)
+        if bars[i]["t"] >= leg["extreme_t"]:
+            ext = bars[i]["l"] if d == 1 else bars[i]["h"]
+            if setup["retr_extreme"] is None or (ext < setup["retr_extreme"] if d == 1 else ext > setup["retr_extreme"]):
+                setup["retr_extreme"], setup["retr_idx"] = ext, i
+            if not setup["touched"] and ((bars[i]["l"] <= zone) if d == 1 else (bars[i]["h"] >= zone)):
+                setup["touched"] = True
+        if not setup["touched"] or setup["retr_idx"] is None:
+            continue
+        # MSS: close dincolo de ultimul pivot opus confirmat format după extremul retragerii
+        cand = [pv for pv in piv15 if pv["confirm_index"] <= i and pv["index"] > setup["retr_idx"]
+                and pv["kind"] == ("high" if d == 1 else "low")]
+        if not cand:
+            continue
+        swing = cand[-1]["price"]
+        if (bars[i]["c"] > swing) if d == 1 else (bars[i]["c"] < swing):
+            stop_px = setup["retr_extreme"] - d * p["stop_buf_atr"] * atr[i]
+            events.append(_ev(i, bars, d, atr, [],
+                              {"leg_origin": leg["origin"], "leg_extreme": leg["extreme"],
+                               "zone": zone, "retr_extreme": setup["retr_extreme"], "mss_swing": swing},
+                              stop_px=stop_px, tp_px=leg["extreme"]))
+            setup = None
+    return events, None
+
+
 BUILDERS = {
     "donchian": donchian, "ma_cross": ma_cross, "tsmom": tsmom, "squeeze": squeeze,
     "atr_expansion": atr_expansion, "rsi_reversal": rsi_reversal, "bb_reversion": bb_reversion,
-    "vwap_reversion": vwap_reversion, "funding_extreme": funding_extreme,
+    "vwap_reversion": vwap_reversion, "funding_extreme": funding_extreme, "mss_retrace": mss_retrace,
     "funding_momloss": funding_momloss, "london_breakout": london_breakout, "ny_momentum": ny_momentum,
 }

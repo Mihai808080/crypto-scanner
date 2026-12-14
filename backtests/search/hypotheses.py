@@ -32,12 +32,13 @@ ATR_PCT_PRIOR = {"1d": 0.035, "4h": 0.012, "1h": 0.006, "15m": 0.003, "5m": 0.00
 
 
 def _h(hid, name, family, tf, signal, params, stop_mult, mechanism, rules, *, max_bars=None, cost_model="taker",
-       reenter=False, months=None, needs_funding=False, exit_text=""):
+       reenter=False, months=None, needs_funding=False, exit_text="", ctx_tf=None, prior_sl_pct=None):
     return {
         "id": hid, "name": name, "family": family, "tf": tf, "step": STEP_MS[tf], "signal": signal,
         "params": params, "stop_mult": stop_mult, "max_bars": max_bars, "cost_model": cost_model,
         "reenter_at_exit_open": reenter, "months": months or DATASETS[tf]["months"],
         "needs_funding": needs_funding, "mechanism": mechanism, "rules": rules, "exit_text": exit_text,
+        "ctx_tf": ctx_tf, "prior_sl_pct": prior_sl_pct,
     }
 
 
@@ -180,3 +181,37 @@ assert len(BY_ID) == len(HYPOTHESES) == 24
 COUNTER_START = 21
 N_LOT = len(HYPOTHESES)
 COUNTER_END = COUNTER_START + N_LOT
+
+# ----------------------------------------------------------------------------------------------------- lotul 2
+# Sursa: video YouTube 100XClub (Fefe), "BITCOIN RALLY OR CRASH — THESE LEVELS DECIDE" (trimis de Mihai,
+# 2026-12-14) + rafinarea lui Mihai (zona Fibonacci 0,68–0,70 ca zonă de alertă, MSS pe 15m ca declanșator,
+# context/picior pe 4h). Contorul programului la startul lotului 2: 62 (21 + 24 lotul 1 + 17 minare).
+MSS_MECH = ("Reversare după retragere în discount: după un picior impulsiv, retragerea spre echilibru (50%) sau în "
+            "zona Fibonacci 0,68–0,70 epuizează vânzătorii târzii; schimbarea de structură pe timeframe mic "
+            "(spargerea ultimului swing opus) marchează preluarea controlului de către cumpărători. Plătesc cei "
+            "care vând retragerea până la capăt și cei care intră contra mișcării după confirmare.")
+MSS_RULES_COMMON = (
+    "Context 4h: picior = pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la "
+    "confirmarea maximului; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Retragerea se "
+    "urmărește pe 15m de la bara 4h a maximului. MSS (15m): primul close peste ultimul pivot high 15m confirmat "
+    "(k=2) format după minimul retragerii. Entry: open-ul barei 15m următoare (taker). Stop structural: minimul "
+    "retragerii − 0,1×ATR14(15m). TP: maximul piciorului 4h. Time-stop 288 bare 15m (3 zile). Invalidare: close "
+    "15m sub originea piciorului (pivot low). Expirare: 288 bare 15m de la închiderea barei 4h de confirmare fără "
+    "MSS. Un setup per picior; un picior nou înlocuiește setup-ul neexecutat. Oglindă pentru short. Semnalele "
+    "de setup mort (invalid/expirat/înlocuit) se loghează cu motiv, fără trade.")
+HYPOTHESES_LOT2 = [
+    _h("MSS1", "MSS după retragere 50% (video): picior 4h, MSS 15m", "structure", "15m", "mss_retrace",
+       {"retrace": 0.50, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0, "stop_buf_atr": 0.1,
+        "expiry_bars": 288, "min_idx": 300}, 0.0, MSS_MECH,
+       "Atingere zonă: low 15m ≤ maxim_picior − 0,50×înălțime. " + MSS_RULES_COMMON,
+       max_bars=288, ctx_tf="4h", prior_sl_pct=0.010, exit_text="TP maxim picior 4h / stop structural / 288 bare"),
+    _h("MSS2", "MSS din zona Fibonacci 0,68–0,70 (Mihai): picior 4h, MSS 15m", "structure", "15m", "mss_retrace",
+       {"retrace": 0.68, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0, "stop_buf_atr": 0.1,
+        "expiry_bars": 288, "min_idx": 300}, 0.0, MSS_MECH,
+       "Atingere zonă: low 15m ≤ maxim_picior − 0,68×înălțime (intrarea în zona 0,68–0,70). " + MSS_RULES_COMMON,
+       max_bars=288, ctx_tf="4h", prior_sl_pct=0.010, exit_text="TP maxim picior 4h / stop structural / 288 bare"),
+]
+BY_ID_LOT2 = {h["id"]: h for h in HYPOTHESES_LOT2}
+COUNTER_START_LOT2 = 62
+N_LOT2 = len(HYPOTHESES_LOT2)
+COUNTER_END_LOT2 = COUNTER_START_LOT2 + N_LOT2
