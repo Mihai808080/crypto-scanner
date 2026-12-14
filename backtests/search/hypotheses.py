@@ -276,3 +276,39 @@ HYPOTHESES_LOT4 = [
        exit_text="TP la extremul piciorului 4h / stop structural / time-stop 18 bare 4h"),
 ]
 BY_ID_LOT4 = {h["id"]: h for h in HYPOTHESES_LOT4}
+
+
+# -------------------------------------------------------------------------------------------------- lotul 5
+# Intrare limit la 0,786 după MSS (designul lui Mihai, 14 decembrie 2026): armare la 0,786, MSS declanșează,
+# intrarea DOAR când prețul se întoarce la 0,786; timpul nu contează (fără expirare, fără time-stop);
+# stop dincolo de originea piciorului; țintă extremul piciorului. Toate timeframe-urile încercate: 15m, 1h, 4h.
+COUNTER_START_LOT5 = 66
+N_LOT5 = 3
+COUNTER_END_LOT5 = COUNTER_START_LOT5 + N_LOT5
+
+L786_MECH = ("Retragerea adâncă la 0,786 dintr-un picior 4h e zona unde cumpărătorii agresivi ai piciorului își apără "
+             "pozițiile; MSS-ul confirmă că structura s-a întors, iar intrarea limit la 0,786 cumpără retestul zonei "
+             "la prețul ei, nu la prețul confirmat (mai scump). Contrapartea: cei care au vândut retragerea și acoperă "
+             "la reluarea piciorului. Geometrie: țintă la ~3,7R față de stopul dincolo de origine.")
+L786_RULES = ("Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare; "
+              "piciorul e cunoscut abia la închiderea barei 4h de confirmare. Armare: retragerea pe timeframe-ul de trigger "
+              "atinge 0,786 din picior. MSS: primul close peste ultimul pivot high confirmat (k=2) format după minimul "
+              "retragerii — declanșează setup-ul, NU intrarea. Intrare: ordin limit la nivelul 0,786, umplut doar când "
+              "prețul se întoarce la nivel (trecere strictă; marketable dacă open-ul e dincolo). Timpul nu contează: "
+              "limitul rămâne valabil până la umplere, invalidare (close dincolo de originea piciorului) sau înlocuire "
+              "de un setup nou. Stop: originea piciorului − 0,1×ATR14(trigger) (dincolo de origine). Țintă: extremul "
+              "piciorului. Fără time-stop: ieșire doar la TP sau stop. Costuri maker (intrare limit + TP limit la fee "
+              "maker; stop taker + slippage). Oglindă pentru short. Setup-urile moarte și limitele neumplute sunt "
+              "jurnalizate cu motiv, fără trade.")
+
+def _l786(hid, tf, prior_sl):
+    return _h(hid, f"MSS {tf} + intrare limit la 0,786 (armare 0,786)", "smc_mss", tf, "mss_retrace",
+              {"retrace": 0.786, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
+               "stop_buf_atr": 0.1, "expiry_bars": 1000000, "min_idx": 300,
+               "entry_mode": "limit786", "limit_bars": 1000000},
+              stop_mult=0.0, max_bars=0, cost_model="maker", ctx_tf="4h", prior_sl_pct=prior_sl,
+              mechanism=L786_MECH, rules=L786_RULES,
+              exit_text="TP la extremul piciorului 4h / stop dincolo de origine / fără time-stop")
+
+HYPOTHESES_LOT5 = [_l786("MSS-L15", "15m", 0.006), _l786("MSS-L1H", "1h", 0.008), _l786("MSS-L4H", "4h", 0.012)]
+BY_ID_LOT5 = {h["id"]: h for h in HYPOTHESES_LOT5}

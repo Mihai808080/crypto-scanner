@@ -103,7 +103,8 @@ def write_registry():
 
 LOTS = {2: (H.HYPOTHESES_LOT2, H.BY_ID_LOT2, H.COUNTER_START_LOT2, H.N_LOT2, H.COUNTER_END_LOT2),
         3: (H.HYPOTHESES_LOT3, H.BY_ID_LOT3, H.COUNTER_START_LOT3, H.N_LOT3, H.COUNTER_END_LOT3),
-        4: (H.HYPOTHESES_LOT4, H.BY_ID_LOT4, H.COUNTER_START_LOT4, H.N_LOT4, H.COUNTER_END_LOT4)}
+        4: (H.HYPOTHESES_LOT4, H.BY_ID_LOT4, H.COUNTER_START_LOT4, H.N_LOT4, H.COUNTER_END_LOT4),
+        5: (H.HYPOTHESES_LOT5, H.BY_ID_LOT5, H.COUNTER_START_LOT5, H.N_LOT5, H.COUNTER_END_LOT5)}
 
 
 def write_registry_lot(lot):
@@ -118,7 +119,7 @@ def write_registry_lot(lot):
         reg["hypotheses"].append(dict(h, prior_atr_pct=H.ATR_PCT_PRIOR[h["tf"]], prior_sl_pct=sl,
                                       prior_cost_r_true=engine.true_cost_r(h["cost_model"], sl),
                                       prior_structural=engine.true_cost_r(h["cost_model"], sl) > STRUCTURAL_COST_R,
-                                      label="taker", lot=lot))
+                                      label=h["cost_model"], lot=lot))
     reg["counter_end"] = c_end
     reg["n_lot"] = len(reg["hypotheses"])
     reg["lot"] = "1 + mining-1 + " + " + ".join(str(x) for x in range(2, lot + 1))
@@ -137,6 +138,11 @@ def write_registry_lot(lot):
         reg["decision_rules"]["lot4_source"] = (
             "MSS4: decizia lui Mihai (14 decembrie 2026) după MSS3 — același setup, trigger și entry pe 4h; "
             "ultima treaptă a scării 15m → 1h → 4h.")
+    if lot == 5:
+        reg["decision_rules"]["lot5_source"] = (
+            "Designul lui Mihai (14 decembrie 2026): armare la 0,786; MSS declanșează setup-ul; intrarea doar când "
+            "prețul se întoarce la 0,786 (limit); timpul nu contează (fără expirare/time-stop); stop dincolo de "
+            "originea piciorului. Toate timeframe-urile încercate anterior: 15m, 1h, 4h.")
     with open(registry_path(), "w") as f:
         json.dump(reg, f, indent=1, ensure_ascii=False, sort_keys=True)
         f.write("\n")
@@ -274,7 +280,7 @@ def main(argv=None):
     ap.add_argument("--end-ms", type=int)
     ap.add_argument("--cache", default=CACHE)
     ap.add_argument("--out", default=None, help="director de ieșire (implicit docs/search)")
-    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3, 4])
+    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3, 4, 5])
     a = ap.parse_args(argv)
     if a.synthetic:
         out_docs = a.out or os.path.join(ROOT, "backtests", "search", "out_dry")

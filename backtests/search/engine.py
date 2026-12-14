@@ -121,7 +121,7 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
     model = hyp["cost_model"]
     limit_entry = model == "maker"
     log, trades, open_until = [], [], -1
-    for ev in events:
+    for ev_pos, ev in enumerate(events):
         if ev["t"] < eval_start_ms or (eval_end_ms is not None and ev["t"] >= eval_end_ms):
             continue
         d, i = ev["dir"], ev["i"]
@@ -136,7 +136,9 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
         if e >= len(bars):
             reasons.append("no_entry_bar")
         else:
-            entry_est = ev["limit_px"] if limit_entry else bars[e]["o"]
+            entry_est = ev.get("limit_px") if limit_entry else bars[e]["o"]
+            if entry_est is None:
+                entry_est = bars[e]["o"]
             if ev.get("stop_px") is not None:  # stop structural declarat de semnal (lotul 2)
                 if not ((ev["stop_px"] < entry_est) if d == 1 else (ev["stop_px"] > entry_est)):
                     reasons.append("bad_geometry")
@@ -158,14 +160,29 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
         reentry = hyp.get("reenter_at_exit_open", False)
         if (i + 1 < open_until) if reentry else (i < open_until):
             reasons.append("position_open")
+        fill_bar = e
         if not reasons and limit_entry:
-            fill = entry_fill(d, bars[e], ev["limit_px"])
+            # limit valabil până la fill, invalidare/înlocuire (următorul eveniment) sau limita declarată
+            cap = events[ev_pos + 1]["i"] if ev_pos + 1 < len(events) else len(bars) - 1
+            last = min(len(bars) - 1, e + ev.get("limit_bars", 1) - 1, cap)
+            for fb in range(e, last + 1):
+                fill = entry_fill(d, bars[fb], ev["limit_px"])
+                if fill is not None:
+                    fill_bar = fb
+                    break
             if fill is None:
                 reasons.append("no_fill")
+            elif fill_bar <= open_until:
+                reasons.append("position_open")
+            elif ev.get("stop_px") is not None and not ((ev["stop_px"] < fill[0]) if d == 1 else (ev["stop_px"] > fill[0])):
+                reasons.append("no_fill")  # gap dincolo de stop: ordinul nu se mai umple
         if reasons:
             continue
         if limit_entry:
             entry_px, kind = fill
+            e = fill_bar
+            if ev.get("stop_px") is not None:
+                risk_px = abs(entry_px - ev["stop_px"])
         else:
             entry_px, kind = bars[e]["o"], "taker"
         res = resolve(d, bars, e, risk_px, entry_px, kind, hyp, ev.get("tp_px"), exit_fn, funding)

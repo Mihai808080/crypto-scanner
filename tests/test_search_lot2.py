@@ -98,3 +98,39 @@ class TestMotorStopStructural(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLimit786(unittest.TestCase):
+    def test_eveniment_limit_si_fill_la_intoarcere(self):
+        hyp = dict(H.BY_ID_LOT5["MSS-L15"])
+        ctx = ctx_bars()
+        # serie dedicată: retragere până la 94.0 (armează 0,786=94.28), swing ~96, MSS, urcare la 100,
+        # întoarcere la 94.28 (fill limit), apoi urcare la TP 110
+        t0 = ctx[0]["t"]
+        rows = [(100, 100.5, 99.5, 100)] * (17 * 16)
+        px = 108.0
+        for k in range(28):  # coborâre 108 -> 94.0
+            px -= 0.5
+            rows.append((px + 0.5, px + 0.6, px - 0.2, px))
+        rows.append((94.0, 94.6, 93.9, 94.4))       # minim retragere 93.9
+        rows.append((94.4, 96.0, 94.4, 95.6))       # swing high 96.0
+        rows.append((95.6, 95.8, 95.0, 95.3))
+        rows.append((95.3, 95.5, 95.1, 95.4))
+        rows.append((95.4, 97.0, 95.4, 96.8))       # close > 96.0 -> MSS
+        px = 96.8
+        for k in range(8):   # urcare la ~100.8
+            px += 0.5
+            rows.append((px - 0.5, px + 0.1, px - 0.55, px))
+        for k in range(16):  # întoarcere spre 94.28 (fill)
+            px -= 0.42
+            rows.append((px + 0.42, px + 0.5, px - 0.1, px))
+        for k in range(40):  # urcare spre TP 110
+            px += 0.45
+            rows.append((px - 0.45, px + 0.1, px - 0.5, px))
+        bars = mk(rows, t0, M15)
+        log, trades = engine.process("BTCUSDT", bars, [], hyp, bars[0]["t"], None, ctx_bars=ctx)
+        self.assertEqual(len(trades), 1, [r for r in log if r["traded"]])
+        t = trades[0]
+        self.assertAlmostEqual(t["entry"], 94.28, places=2)
+        self.assertLess(t["stop"], 90.0)
+        self.assertEqual(t["exit_reason"], "TP")
