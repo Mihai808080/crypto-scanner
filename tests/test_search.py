@@ -1,334 +1,307 @@
-"""Teste SEARCH lot 1: anti-look-ahead pe fiecare timeframe, paritate de rezolvare cu PB6, reguli pe serii construite,
-convenții de simulare (SL-first, flip, gating), registru și rulare uscată fără rețea/credențiale."""
+"""Teste SEARCH lot 1: indicatori cauzali, anti-look-ahead pe fiecare timeframe/ipoteză, paritate de rezolvare cu PB6,
+reguli de motor (SL-first, TP strict la maker, fill limit, time-stop, costuri), statistici de multiplicitate, registru
+înghețat, refuzul etapelor fără registru/MDE, rulare uscată."""
 
-import copy
 import json
 import os
+import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import features
+from backtests.pb2 import stats
 from backtests.pb6 import sim as sim6
-from backtests.search import data, indicators as ind, report, run, sim, strategies as S
+from backtests.search import data, engine, hypotheses as H, ind, run, signals, stats2
 
-H, DAY = S.H, S.DAY_MS
-
-
-def mk(t, o, h, l, c, v=100.0):
-    return {"t": t, "o": o, "h": h, "l": l, "c": c, "v": v, "tb": None}
+MIN = 60_000
 
 
-class TestLookAhead(unittest.TestCase):
-    """Valoarea la indicii comuni pe seria completă = pe seria trunchiată (CLAUDE.md: anti-look-ahead mecanic)."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.series = {sd: data.synthetic(seed=sd, days=260, days_5m=25) for sd in (3, 4)}
-
-    def test_all_specs_truncation(self):
-        for spec in S.SPECS:
-            for sd, ser in self.series.items():
-                bars = ser[spec["tf"]]
-                full = S.prep(bars, spec)
-                for frac in (0.55, 0.8):
-                    k = int(len(bars) * frac)
-                    cut = S.prep(bars[:k], spec)
-                    for key in ("sig", "exl", "exs", "atr"):
-                        self.assertEqual(full[key][:k], cut[key], f"{spec['id']} {key} seed={sd} k={k}")
-                    if full["stop_px"] is not None:
-                        self.assertEqual(full["stop_px"][:k], cut["stop_px"], f"{spec['id']} stop_px")
-
-    def test_indicators_truncation(self):
-        bars = self.series[3]["4h"]
-        k = len(bars) // 2
-        a, b = bars, bars[:k]
-        c_a, c_b = [x["c"] for x in a], [x["c"] for x in b]
-        pairs = [(ind.rsi(c_a, 14), ind.rsi(c_b, 14)), (ind.sma(c_a, 20), ind.sma(c_b, 20)),
-                 (ind.bollinger(c_a)[1], ind.bollinger(c_b)[1]), (ind.supertrend(a)[0], ind.supertrend(b)[0]),
-                 (ind.psar(a)[0], ind.psar(b)[0]), (ind.day_vwap(a), ind.day_vwap(b)),
-                 (ind.heikin_ashi(a)[1], ind.heikin_ashi(b)[1]), (ind.adx_di(a)[1], ind.adx_di(b)[1])]
-        for full, cut in pairs:
-            self.assertEqual(full[:k], cut)
+def mk(rows, step=4 * 3_600_000, t0=0, v=10.0):
+    return [{"t": t0 + i * step, "o": r[0], "h": r[1], "l": r[2], "c": r[3], "v": v, "tb": v / 2}
+            for i, r in enumerate(rows)]
 
 
-class TestIndicators(unittest.TestCase):
-    def test_adx_matches_features(self):
-        bars = data.synthetic(seed=9, days=60)["4h"]
-        self.assertEqual(ind.adx_di(bars, 14)[0], features.adx(bars, 14))
-
-    def test_rsi_extremes_and_sma(self):
-        up = [float(i) for i in range(1, 40)]
-        self.assertEqual(ind.rsi(up, 14)[-1], 100.0)
-        self.assertEqual(ind.rsi(list(reversed(up)), 14)[-1], 0.0)
-        self.assertEqual(ind.sma([1, 2, 3, 4], 2), [None, 1.5, 2.5, 3.5])
-
-    def test_supertrend_flips_on_reversal(self):
-        bars, p = [], 100.0
-        for i in range(80):
-            p += 1.0 if i < 40 else -1.0
-            bars.append(mk(i * H, p - 0.5, p + 0.6, p - 0.6, p))
-        _, dr = ind.supertrend(bars, 10, 3.0)
-        self.assertEqual(dr[39], 1)
-        self.assertEqual(dr[-1], -1)
-
-    def test_psar_flips_and_ha_seed(self):
-        bars, p = [], 100.0
-        for i in range(60):
-            p += 1.0 if i < 30 else -1.0
-            bars.append(mk(i * H, p - 0.4, p + 0.5, p - 0.5, p))
-        _, dr = ind.psar(bars)
-        self.assertEqual(dr[25], 1)
-        self.assertEqual(dr[-1], -1)
-        ho, hc = ind.heikin_ashi(bars[:2])
-        self.assertAlmostEqual(ho[0], (bars[0]["o"] + bars[0]["c"]) / 2)
-        self.assertAlmostEqual(ho[1], (ho[0] + hc[0]) / 2)
-
-    def test_vwap_resets_each_utc_day(self):
-        bars = [mk(0, 10, 10, 10, 10, 1), mk(H, 20, 20, 20, 20, 1), mk(DAY, 30, 30, 30, 30, 1)]
-        v = ind.day_vwap(bars)
-        self.assertAlmostEqual(v[1], 15.0)
-        self.assertAlmostEqual(v[2], 30.0)
+def hyp(**kw):
+    base = {"id": "X", "step": 4 * 3_600_000, "signal": "donchian", "cost_model": "taker", "stop_mult": 2.0,
+            "max_bars": None, "reenter_at_exit_open": False,
+            "params": {"n_entry": 20, "n_exit": 10, "ema_span": None, "min_idx": 25}}
+    base.update(kw)
+    return base
 
 
-def day_bars(days, base=100.0, hours=24):
-    out = []
-    for d in range(days):
-        for h in range(hours):
-            out.append(mk((d + 20000) * DAY + h * H, base, base + 0.5, base - 0.5, base))
-    return out
+class TestIndicatori(unittest.TestCase):
+    def test_sma_std_rank(self):
+        s = ind.sma([1, 2, 3, 4, 5], 3)
+        self.assertEqual(s, [None, None, 2.0, 3.0, 4.0])
+        sd = ind.rolling_std([1, 2, 3, 4], 2)
+        self.assertEqual(sd, [None, 0.5, 0.5, 0.5])
+        r = ind.trailing_rank([5, 3, 4, 1, 2], 3)
+        self.assertEqual(r[:2], [None, None])
+        self.assertAlmostEqual(r[2], 100 * 2 / 3)  # 4 e ≥ {3,4} din {5,3,4}
+        self.assertAlmostEqual(r[4], 100 * 2 / 3)  # 2 e ≥ {1,2} din {4,1,2}
+
+    def test_rsi_extreme(self):
+        up = ind.rsi_wilder([float(i) for i in range(1, 40)], 14)
+        self.assertEqual(up[14], 100.0)
+        self.assertIsNone(up[13])
+        dn = ind.rsi_wilder([float(40 - i) for i in range(40)], 14)
+        self.assertAlmostEqual(dn[20], 0.0)
+
+    def test_vwap_reset_pe_zi(self):
+        day = 86_400_000
+        bars = [{"t": day - 900_000, "o": 1, "h": 1, "l": 1, "c": 1, "v": 5, "tb": 0},
+                {"t": day, "o": 10, "h": 10, "l": 10, "c": 10, "v": 1, "tb": 0},
+                {"t": day + 900_000, "o": 20, "h": 20, "l": 20, "c": 20, "v": 1, "tb": 0}]
+        vw, nin = ind.vwap_daily(bars)
+        self.assertEqual(nin, [1, 1, 2])
+        self.assertAlmostEqual(vw[1], 10.0)
+        self.assertAlmostEqual(vw[2], 15.0)  # nu include ziua precedentă
 
 
-class TestRules(unittest.TestCase):
-    def test_prevday_breakout_fires_once_per_day(self):
-        bars = day_bars(3)
-        # ziua 0: interval 10 (high 105, low 95) ; ziua 1 open 100 => prag 105
-        for b in bars[:24]:
-            b.update(h=105.0, l=95.0)
-        d1 = 24
-        bars[d1 + 5].update(c=106.0, h=106.5)
-        bars[d1 + 9].update(c=107.0, h=107.5)
-        spec = copy.deepcopy(S.BY_ID["M11"])
-        spec["min_i"] = 2
-        ctx = S.prep(bars, spec)
-        fires = [i for i, x in enumerate(ctx["sig"]) if x]
-        self.assertEqual(fires, [d1 + 5])
-        self.assertEqual(ctx["sig"][d1 + 5], 1)
+class TestAntiLookAhead(unittest.TestCase):
+    """Valorile pe seria completă la indicii comuni = valorile pe seria trunchiată (fiecare ipoteză, pe timeframe-ul ei)."""
 
-    def test_session_breakout_uses_asia_range_and_window(self):
-        bars = day_bars(2)
-        for b in bars[:8]:
-            b.update(h=101.0, l=99.0)
-        bars[9].update(c=101.5, h=101.7)            # 09:00 UTC, în fereastră
-        bars[24 + 14].update(c=120.0, h=121.0)      # ziua 2, 14:00 UTC: în afara ferestrei
-        spec = copy.deepcopy(S.BY_ID["M12"])
-        spec["min_i"] = 2
-        ctx = S.prep(bars, spec)
-        self.assertEqual([i for i, x in enumerate(ctx["sig"]) if x], [9])
+    def _check(self, h, bars, funding, cuts):
+        ctx = {"step": h["step"], "funding": funding}
+        full_ev, full_exit = signals.BUILDERS[h["signal"]](bars, h["params"], ctx)
+        for L in cuts:
+            tb = bars[:L]
+            tctx = {"step": h["step"], "funding": [f for f in funding if f["settleTime"] <= tb[-1]["t"] + h["step"]]}
+            tr_ev, tr_exit = signals.BUILDERS[h["signal"]](tb, h["params"], tctx)
+            self.assertEqual([e for e in full_ev if e["i"] < L], tr_ev, f"{h['id']} cut {L}")
+            if full_exit:
+                for m in range(L):
+                    for d in (1, -1):
+                        self.assertEqual(full_exit(m, d), tr_exit(m, d), f"{h['id']} exit m={m}")
+        return len(full_ev)
 
-    def test_donchian_event_and_exit(self):
-        bars = [mk(i * DAY, 100, 101, 99, 100) for i in range(40)]
-        bars[30].update(c=103.0, h=103.5)           # close > max(high 20 anterioare)
-        spec = copy.deepcopy(S.BY_ID["M01"])
-        spec["min_i"] = 22
-        ctx = S.prep(bars, spec)
-        self.assertEqual(ctx["sig"][30], 1)
-        self.assertEqual(sum(1 for x in ctx["sig"] if x), 1)
-        bars[35].update(c=98.0, l=97.5)             # close sub min(low 10 anterioare) => ieșire long
-        self.assertTrue(S.prep(bars, spec)["exl"][35])
+    def test_toate_ipotezele(self):
+        zero = []
+        for k, h in enumerate(H.HYPOTHESES):
+            bars = data.synthetic_bars(3200, h["step"], seed=100 + k)
+            fund = data.synthetic_funding(bars[0]["t"] - 80 * 8 * 3_600_000, bars[-1]["t"] + h["step"], seed=k)
+            n = self._check(h, bars, fund, (1500, 2100, 2999))
+            if n == 0:
+                zero.append(h["id"])
+        # ipotezele rare pe date sintetice sunt acoperite de testele craftate de mai jos
+        self.assertLessEqual(len(zero), 4, zero)
 
-    def test_rsi2_requires_trend_filter(self):
-        bars = [mk(i * DAY, 100 + i * 0.5, 100.5 + i * 0.5, 99.5 + i * 0.5, 100 + i * 0.5) for i in range(260)]
-        for k, i in enumerate(range(250, 253)):  # 3 căderi consecutive într-un uptrend
-            c = bars[249]["c"] - (k + 1) * 4
-            bars[i].update(o=c + 3, h=c + 3.5, l=c - 0.5, c=c)
-        spec = copy.deepcopy(S.BY_ID["M13"])
-        ctx = S.prep(bars, spec)
-        self.assertTrue(any(ctx["sig"][i] == 1 for i in range(250, 253)))
-
-    def test_vwap_reclaim_needs_volume_surge(self):
-        bars = day_bars(2)
-        for i in range(24, 32):                    # ziua 2: sub VWAP până la 07:00
-            bars[i].update(o=99.0, h=99.3, l=98.8, c=98.9)
-        bars[32].update(o=99.0, h=101.0, l=98.9, c=100.6, v=400.0)   # reclaim cu volum 4×
-        spec = copy.deepcopy(S.BY_ID["M16"])
-        spec["min_i"] = 2
-        ctx = S.prep(bars, spec)
-        self.assertEqual([i for i, x in enumerate(ctx["sig"]) if x], [32])
-        bars[32].update(v=100.0)                   # fără surge => fără semnal
-        self.assertEqual(sum(1 for x in S.prep(bars, spec)["sig"] if x), 0)
-
-    def test_bb_and_rsi_reentry_directions(self):
-        bars = [mk(i * 4 * H, 100, 100.3, 99.7, 100 + (0.2 if i % 2 else -0.2)) for i in range(60)]
-        bars[50].update(c=90.0, l=89.5, o=99.0)    # close sub banda inferioară
-        bars[51].update(c=99.5, o=91.0, h=99.8)    # revine în bandă
-        spec = copy.deepcopy(S.BY_ID["M15"])
-        spec["min_i"] = 25
-        ctx = S.prep(bars, spec)
-        self.assertEqual(ctx["sig"][51], 1)
-        spec = copy.deepcopy(S.BY_ID["M14"])
-        spec["min_i"] = 20
-        down = [mk(i * 4 * H, 100 - i, 100.3 - i, 99.7 - i, 100 - i) for i in range(40)]
-        down += [mk((40 + j) * 4 * H, 60 + 3 * j, 60.5 + 3 * j, 59.5 + 3 * j, 60 + 3 * j) for j in range(8)]
-        self.assertTrue(any(x == 1 for x in S.prep(down, spec)["sig"]))
-
-    def test_supertrend_signal_has_line_stop_below_entry(self):
-        bars, p = [], 100.0
-        for i in range(120):
-            p += 1.0 if (i < 50 or i >= 90) else -1.0
-            bars.append(mk(i * 4 * H, p - 0.5, p + 0.6, p - 0.6, p))
-        spec = copy.deepcopy(S.BY_ID["M03"])
-        ctx = S.prep(bars, spec)
-        fires = [i for i, x in enumerate(ctx["sig"]) if x]
-        self.assertTrue(fires)
-        for i in fires:
-            line = ctx["stop_px"][i]
-            self.assertTrue(line < bars[i]["c"] if ctx["sig"][i] == 1 else line > bars[i]["c"])
+    def test_craftat_expansiune_si_vwap(self):
+        # V1: serie plată cu ATR mic, apoi bară impulsivă care sparge canalul de 5 bare
+        rows = [(100, 100.2, 99.8, 100)] * 200 + [(100, 106, 100, 105.8)] + [(105.8, 106, 105.5, 105.7)] * 5
+        bars = mk(rows, step=3_600_000)
+        h = H.BY_ID["V1"]
+        ev, _ = signals.atr_expansion(bars, dict(h["params"], min_idx=130), {"step": h["step"], "funding": []})
+        self.assertEqual([(e["i"], e["dir"]) for e in ev], [(200, 1)])
+        self._check(dict(h, params=dict(h["params"], min_idx=130)), bars, [], (150, 200, 201, 205))
+        # VWAP: zi plată, apoi prăbușire → semnal long, țintă = VWAP, limit = close
+        day = 86_400_000
+        rows = [(100, 100.1, 99.9, 100)] * 40 + [(100, 100, 94, 94.5)] + [(94.5, 95, 94, 94.8)] * 5
+        bars = mk(rows, step=15 * MIN, t0=day * 20)
+        p = {"dev_thr": 2.5, "min_into_day": 16, "maker": True, "min_idx": 20}
+        ev, _ = signals.vwap_reversion(bars, p, {"step": 15 * MIN, "funding": []})
+        self.assertEqual(len(ev), 1)
+        self.assertEqual(ev[0]["dir"], 1)
+        self.assertAlmostEqual(ev[0]["limit_px"], 94.5)
+        self.assertGreater(ev[0]["tp_px"], 94.5)
+        self._check(dict(H.BY_ID["M6"], params=p, step=15 * MIN), bars, [], (30, 41, 44))
 
 
-class TestSim(unittest.TestCase):
-    SPEC = {"id": "T", "tf": "4h", "stop_k": 2.0, "flip_ok": False}
+def run_engine(rows, h, funding=None, ev_start=0):
+    bars = mk(rows, step=h["step"])
+    return bars, engine.process("TST", bars, funding or [], h, ev_start, None)
 
-    def _ctx(self, n, sig=None, exl=None, exs=None, atr=1.0):
-        c = {"sig": [0] * n, "exl": [False] * n, "exs": [False] * n, "stop_px": None, "atr": [atr] * n}
-        for i, d in (sig or {}).items():
-            c["sig"][i] = d
-        for i in (exl or []):
-            c["exl"][i] = True
-        for i in (exs or []):
-            c["exs"][i] = True
-        return c
 
-    def flat(self, n, step=4 * H, px=100.0):
-        return [mk(i * step, px, px + 0.2, px - 0.2, px) for i in range(n)]
+class TestMotor(unittest.TestCase):
+    def test_sl_first_si_tp_taker_vs_maker(self):
+        # long: semnal (close>max) la i=25; entry open i+1=26; ATR≈1 → stop≈entry-2
+        base = [(100, 101, 99, 100)] * 25
+        sig = [(100, 103, 100, 102.5)]  # i=25 breakout
+        p = {"n_entry": 20, "n_exit": 10, "ema_span": None, "min_idx": 25}
 
-    def test_stop_wins_over_rule_exit_same_bar(self):
-        spec = dict(self.SPEC)
-        bars = self.flat(12)
-        bars[7].update(l=97.0)                       # atinge stop (100 − 2×1 = 98) pe bara 7
-        ctx = self._ctx(12, sig={5: 1}, exl=[7])
-        _, tr = sim.process("X", bars, ctx, spec, [], 0)
+        def case(after, model, tp):
+            h = hyp(params=p, cost_model=model, max_bars=10)
+            bars = mk(base + sig + after, step=h["step"])
+            ev, _ = signals.donchian(bars, p, {"step": h["step"], "funding": []})
+            self.assertEqual(ev[0]["i"], 25)
+            ev[0]["tp_px"] = tp
+            e = 26
+            risk = 2.0 * ev[0]["atr"]
+            return engine.resolve(1, bars, e, risk, bars[e]["o"], "taker", h, tp, None, [])
+
+        # bară care atinge și stop și țintă → STOP (worst case)
+        r = case([(102.5, 120, 95, 100)] * 2, "taker", 110.0)
+        self.assertEqual(r["exit_reason"], "STOP")
+        # taker: atingerea exactă a țintei = fill; maker: nevoie de trecere strictă
+        r = case([(102.5, 110.0, 102, 105)] + [(105, 106, 104, 105)] * 12, "taker", 110.0)
+        self.assertEqual(r["exit_reason"], "TP")
+        r = case([(102.5, 110.0, 102, 105)] + [(105, 106, 104, 105)] * 12, "maker", 110.0)
+        self.assertEqual(r["exit_reason"], "TIME")
+        r = case([(102.5, 110.5, 102, 105)] + [(105, 106, 104, 105)] * 12, "maker", 110.0)
+        self.assertEqual(r["exit_reason"], "TP")
+        self.assertEqual(r["slip_r"], engine.SLIP / r["sl_pct"])  # slippage doar pe leg-ul de intrare... taker intrare
+        self.assertAlmostEqual(r["fee_r"], (engine.FEE + engine.MAKER_FEE) / r["sl_pct"])
+
+    def test_time_stop_la_open_urmator_si_period_end(self):
+        h = hyp(max_bars=3)
+        rows = [(100, 101, 99, 100)] * 25 + [(100, 103, 100, 102.5)] + [(102.5, 103, 102, 102.8)] * 6
+        bars, (log, tr) = run_engine(rows, h)
         self.assertEqual(len(tr), 1)
-        self.assertEqual(tr[0]["exit_reason"], "STOP")
-        self.assertAlmostEqual(tr[0]["r_gross"], -1.0)
-        self.assertEqual(tr[0]["entry_ts"], bars[6]["t"])
-
-    def test_rule_exit_at_next_open_and_costs(self):
-        spec = dict(self.SPEC)
-        bars = self.flat(12)
-        for i in range(8, 12):
-            bars[i].update(o=104.0, h=104.2, l=103.8, c=104.0)
-        ctx = self._ctx(12, sig={5: 1}, exl=[7])
-        _, tr = sim.process("X", bars, ctx, spec, [], 0)
         t = tr[0]
-        self.assertEqual(t["exit_reason"], "RULE")
-        self.assertEqual(t["exit_px"], bars[8]["o"])
-        self.assertAlmostEqual(t["r_gross"], 2.0)    # (104−100)/2
-        self.assertAlmostEqual(t["fee_r"], 2 * 0.0005 / (2.0 / 100.0))
-        self.assertAlmostEqual(t["slip_r"], 2 * 0.0002 / (2.0 / 100.0))
+        self.assertEqual(t["exit_reason"], "TIME")
+        # bara de intrare e 26; 3 bare deținute (26,27,28) → ieșire la open-ul barei 29
+        self.assertEqual(t["exit_idx"], 29)
+        self.assertEqual(t["exit_px"], bars[29]["o"])
+        # fără destule bare → PERIOD_END
+        h2 = hyp(max_bars=50)
+        _, (_, tr2) = run_engine(rows, h2)
+        self.assertTrue(tr2[0]["period_end"])
+        self.assertEqual(tr2[0]["exit_reason"], "PERIOD_END")
+
+    def test_cost_in_r_taker(self):
+        h = hyp(max_bars=2)
+        rows = [(100, 101, 99, 100)] * 25 + [(100, 103, 100, 102.5)] + [(102.5, 103, 102, 102.8)] * 4
+        _, (_, tr) = run_engine(rows, h)
+        t = tr[0]
+        self.assertAlmostEqual(t["fee_r"], 2 * engine.FEE / t["sl_pct"])
+        self.assertAlmostEqual(t["slip_r"], 2 * engine.SLIP / t["sl_pct"])
         self.assertAlmostEqual(t["r_net"], t["r_gross"] - t["fee_r"] - t["slip_r"] + t["funding_r"])
 
-    def test_position_open_and_flip(self):
-        bars = self.flat(14)
-        ctx = self._ctx(14, sig={3: 1, 5: -1}, exl=[], exs=[])
-        lg, tr = sim.process("X", bars, ctx, dict(self.SPEC), [], 0)
-        self.assertIn("position_open", lg[1]["reasons"])
-        # cu flip_ok și ieșire programată pe aceeași bară, intrarea opusă e permisă la același open
-        ctx = self._ctx(14, sig={3: 1, 5: -1}, exl=[5])
-        spec = dict(self.SPEC, flip_ok=True)
-        lg, tr = sim.process("X", bars, ctx, spec, [], 0)
-        self.assertEqual(lg[1]["reasons"], [])
-        self.assertEqual([t["dir"] for t in tr], [1, -1])
-        self.assertEqual(tr[0]["exit_ts"], tr[1]["entry_ts"])
+    def test_fill_limit(self):
+        bar = {"o": 100, "h": 101, "l": 99, "c": 100, "t": 0, "v": 1, "tb": 0}
+        self.assertEqual(engine.entry_fill(1, bar, 99.5), (99.5, "maker"))       # low < limit → maker
+        self.assertIsNone(engine.entry_fill(1, bar, 99.0))                        # doar atingere → fără fill
+        self.assertEqual(engine.entry_fill(1, bar, 100.5), (100.0, "marketable"))  # open sub limită → taker la open
+        self.assertEqual(engine.entry_fill(-1, bar, 100.5), (100.5, "maker"))     # high > limit
+        self.assertIsNone(engine.entry_fill(-1, bar, 101.0))
+        self.assertEqual(engine.entry_fill(-1, bar, 99.5), (100.0, "marketable"))
 
-    def test_gates_and_period_end(self):
-        bars = self.flat(8)
-        ctx = self._ctx(8, sig={7: 1})
-        lg, tr = sim.process("X", bars, ctx, dict(self.SPEC), [], 0)
-        self.assertEqual(lg[0]["reasons"], ["no_entry_bar"])
-        ctx = self._ctx(8, sig={2: 1}, atr=0.05)     # stop 0,1% < 0,15%
-        lg, _ = sim.process("X", bars, ctx, dict(self.SPEC), [], 0)
-        self.assertIn("stop_too_tight", lg[0]["reasons"])
-        ctx = self._ctx(8, sig={2: 1}, atr=0.2)      # sl 0,4% => cost_R = 0,00114/0,004 ... >0,25
-        lg, _ = sim.process("X", bars, ctx, dict(self.SPEC), [], 0)
-        self.assertIn("cost", lg[0]["reasons"])
-        ctx = self._ctx(8, sig={2: 1})
-        _, tr = sim.process("X", bars, ctx, dict(self.SPEC), [], 0)
-        self.assertTrue(tr[0]["period_end"])
-        self.assertEqual(tr[0]["exit_reason"], "PERIOD_END")
+    def test_maker_fill_nu_evalueaza_tinta_pe_bara_de_fill(self):
+        h = hyp(cost_model="maker", max_bars=3)
+        bars = mk([(100, 101, 98, 100), (100, 120, 99, 110), (110, 111, 109, 110), (110, 111, 109, 110),
+                   (110, 111, 109, 110)], step=h["step"])
+        r = engine.resolve(1, bars, 0, 5.0, 99.0, "maker", h, 110.0, None, [])
+        # țeapa de 120 pe bara de fill nu închide pe țintă (ordin necunoscut ca moment) → țintă pe bara următoare nu e trecută strict
+        self.assertNotEqual((r["exit_reason"], r["exit_idx"]), ("TP", 0))
 
-    def test_time_stop_and_day_limit(self):
-        bars = self.flat(20)
-        spec = dict(self.SPEC, max_hold=3)
-        _, tr = sim.process("X", bars, self._ctx(20, sig={4: 1}), spec, [], 0)
-        self.assertEqual(tr[0]["exit_reason"], "TIME")
-        self.assertEqual(tr[0]["exit_idx"], 5 + 3)   # entry la bara 5, a 3-a bară = 7 => ieșire la open-ul barei 8
-        spec = dict(self.SPEC, max_per_day=1, max_hold=1)
-        bars = [mk(i * H, 100, 100.2, 99.8, 100) for i in range(30)]
-        spec["tf"] = "1h"
-        lg, tr = sim.process("X", bars, self._ctx(30, sig={2: 1, 6: 1}), spec, [], 0)
-        self.assertEqual(len(tr), 1)
-        self.assertIn("day_limit", lg[1]["reasons"])
+    def test_reintrare_la_open_de_iesire(self):
+        # flip: tsmom cu reenter → semnalul opus la bara de ieșire intră la același open
+        closes = ([100 + i for i in range(30)] + [130 - 2 * i for i in range(30)] + [70 + 2 * i for i in range(30)]
+                  + [130 - 2 * i for i in range(30)])
+        rows = [(c, c + 0.5, c - 0.5, c) for c in closes]
+        base = {"signal": "tsmom", "params": {"lookback": 5, "min_idx": 10}, "stop_mult": 10.0}
+        _, (_, tr_yes) = run_engine(rows, hyp(reenter_at_exit_open=True, **base))
+        _, (_, tr_no) = run_engine(rows, hyp(reenter_at_exit_open=False, **base))
+        self.assertGreater(len(tr_yes), len(tr_no))
+        # cu reintrare, a doua poziție intră exact la open-ul la care a ieșit prima
+        by_t = {t["entry_ts"]: t for t in tr_yes}
+        self.assertTrue(any(t["exit_ts"] in by_t for t in tr_yes[:-1]))
 
 
-class TestParityPB6(unittest.TestCase):
-    """Harness-ul nou rezolvă identic cu PB6 pe aceeași regulă (Donchian 20/10 + EMA200, 4h, stop 2×ATR)."""
+class TestParitatePB6(unittest.TestCase):
+    """Motorul generic reproduce simularea PB6 (aceleași reguli, aceleași costuri) pe aceleași bare."""
 
-    def test_trades_match_pb6(self):
-        checked = 0
-        for seed in (1, 2, 3, 4):
-            bars = data.synthetic(seed=seed, days=500)["4h"]
-            variant = {"n_entry": 20, "n_exit": 10, "ema_filter": True}
-            _, ref = sim6.process("X", bars, [], variant, bars[0]["t"])
-            spec = {"id": "P", "kind": "donchian", "tf": "4h", "stop_k": 2.0, "flip_ok": False, "min_i": 220,
-                    "params": {"n_entry": 20, "n_exit": 10, "ema_filter": 200}}
-            ctx = S.prep(bars, spec)
-            _, mine = sim.process("X", bars, ctx, spec, [], bars[0]["t"])
-            a = [(t["entry_ts"], t["exit_ts"], round(t["r_net"], 9), t["period_end"]) for t in ref]
-            b = [(t["entry_ts"], t["exit_ts"], round(t["r_net"], 9), t["period_end"]) for t in mine]
-            self.assertEqual(a, b, f"seed {seed}")
-            checked += len(a)
-        self.assertGreater(checked, 5)
+    def test_paritate(self):
+        H4 = 4 * 3_600_000
+        for seed in (1, 2, 3):
+            bars = data.synthetic_bars(2400, H4, seed=seed)
+            for variant, (n_in, n_out, ema) in {"main": (20, 10, 200), "a_noema": (20, 10, None), "b": (55, 20, 200)}.items():
+                v6 = {"n_entry": n_in, "n_exit": n_out, "ema_filter": ema is not None}
+                lg6, tr6 = sim6.process("TST", bars, [], v6, 0, None)
+                h = hyp(params={"n_entry": n_in, "n_exit": n_out, "ema_span": ema, "min_idx": 220})
+                lg, tr = engine.process("TST", bars, [], h, 0, None)
+                self.assertEqual(len(lg6), len(lg), f"{variant} seed {seed} jurnal")
+                self.assertEqual(len(tr6), len(tr), f"{variant} seed {seed} trade-uri")
+                for a, b in zip(tr6, tr):
+                    self.assertEqual((a["entry_ts"], a["exit_ts"], a["exit_px"], a["dir"]),
+                                     (b["entry_ts"], b["exit_ts"], b["exit_px"], b["dir"]))
+                    self.assertAlmostEqual(a["r_net"], b["r_net"], places=12)
+                self.assertGreater(len(tr), 3)
 
 
-class TestRegistryAndStats(unittest.TestCase):
-    def test_registry_consistency(self):
-        ids = [s["id"] for s in S.SPECS]
-        self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 17)
-        for s in S.SPECS:
-            self.assertIn(s["kind"], S.PREP)
-            self.assertIn(s["tf"], S.TF_MS)
-            for k in ("mechanism", "rules", "exit", "dedup", "sources", "params"):
-                self.assertTrue(s[k], f"{s['id']} fără {k}")
-            self.assertTrue(s["stop_k"] or s["kind"] == "supertrend")
-        self.assertEqual(run.spec_hash(), run.spec_hash())
+class TestStatistici(unittest.TestCase):
+    def test_t_si_holm(self):
+        self.assertAlmostEqual(stats2.t_ppf(0.975, 10), 2.228139, places=5)
+        self.assertAlmostEqual(stats2.t_two_sided_p(2.0, 30), 0.054625, places=5)
+        self.assertAlmostEqual(stats.t_quantile(0.975, 400), stats2.t_ppf(0.975, 400), places=3)
+        self.assertEqual(stats2.holm({"a": 0.001, "b": 0.04, "c": 0.5}, 0.05, 3), {"a": True, "b": False, "c": False})
+        # m mai mare (ipotezele netestate) înăsprește pragul
+        self.assertEqual(stats2.holm({"a": 0.01}, 0.05, 24), {"a": False})
+        self.assertEqual(stats2.holm({"a": 0.001}, 0.05, 24), {"a": True})
 
-    def test_holm(self):
-        r = report._holm({"a": 0.001, "b": 0.02, "c": 0.5, "d": 1.0}, 0.05)
-        self.assertTrue(r["a"][2])          # 0,001 <= 0,05/4
-        self.assertFalse(r["b"][2])         # 0,02 > 0,05/3
-        self.assertFalse(r["c"][2])         # oprire după primul eșec
-        r2 = report._holm({"a": 0.001, "b": 0.01, "c": 0.5}, 0.05)
-        self.assertTrue(r2["a"][2] and r2["b"][2] and not r2["c"][2])
+    def test_p_si_ci_consistente(self):
+        vals = [1.0, -0.5, 2.0, 0.3, 0.8, -0.2, 1.1, 0.4] * 10
+        ci = stats.cluster_ci(vals, list(range(len(vals))))
+        p = stats2.p_from_ci(ci)
+        self.assertEqual(ci["lo"] > 0, p < 0.05)
+        self.assertAlmostEqual(stats2.ci_lower(ci, 0.05), ci["lo"], places=3)
 
-    def test_stage_refusals(self):
+
+class TestRegistruSiEtape(unittest.TestCase):
+    def test_grila(self):
+        ids = [h["id"] for h in H.HYPOTHESES]
+        self.assertEqual(len(ids), 24)
+        self.assertEqual(len(set(ids)), 24)
+        self.assertEqual((H.COUNTER_START, H.COUNTER_END), (21, 45))
+        for h in H.HYPOTHESES:
+            self.assertIn(h["signal"], signals.BUILDERS)
+            self.assertIn(h["tf"], H.DATASETS)
+            self.assertTrue(h["mechanism"].strip() and h["rules"].strip())
+            self.assertEqual(h["cost_model"] == "maker", bool(h["params"].get("maker")) or h["cost_model"] == "maker" and h["id"] in ("M6", "X1"))
+            self.assertLessEqual(h["months"], H.DATASETS[h["tf"]]["months"])
+        self.assertEqual(sorted(h["id"] for h in H.HYPOTHESES if h["cost_model"] == "maker"), ["M6", "X1"])
+
+    def test_registru_comis_corespunde_codului(self):
+        path = run.registry_path()
+        if not os.path.exists(path):
+            self.skipTest("registry.json încă negenerat")
+        with open(path) as f:
+            disk = json.load(f)
+        code = json.loads(json.dumps(run.build_registry(), sort_keys=True))
+        # Reconciliere 2026-12-14: registry.json = lotul 1 (din cod, înghețat)
+        # + ipotezele de minare M01–M17; contorul cumulativ al programului e 62.
+        self.assertEqual(disk["hypotheses"][:len(code["hypotheses"])], code["hypotheses"],
+                         "ipotezele lotului 1 diferă de hypotheses.py — registrul e înghețat")
+        self.assertEqual(disk["counter_end"], 62)
+        self.assertIn("mining", disk)
+
+    def test_oos_refuza_fara_mde(self):
         with tempfile.TemporaryDirectory() as d:
-            with self.assertRaises(SystemExit):
-                run.main(["--stage", "oos", "--out", d])   # fără registru: refuză
+            with self.assertRaises(SystemExit) as cm:
+                run.main(["--stage", "oos", "--out", d, "--end-ms", "1700000000000"])
+            self.assertIn("REFUZ", str(cm.exception))  # fără registru sau fără MDE — în ambele cazuri refuză
 
-
-class TestDryRun(unittest.TestCase):
-    def test_synthetic_end_to_end(self):
+    def test_dry_run_sintetic(self):
         with tempfile.TemporaryDirectory() as d:
             run.main(["--synthetic", "--out", d])
-            for f in ("registry.json", "SEARCH-mde.json", "results/lot-1.md", "results/lot-1-signal-log.csv"):
+            for f in ("SEARCH-mde.json", os.path.join("results", "lot-1.md"), os.path.join("results", "signals", "T6.csv.gz")):
                 self.assertTrue(os.path.exists(os.path.join(d, f)), f)
-            with open(os.path.join(d, "results", "lot-1.md")) as f:
-                md = f.read()
-            self.assertIn("RULARE USCATĂ", md)
             with open(os.path.join(d, "SEARCH-mde.json")) as f:
                 mde = json.load(f)
-            self.assertEqual(len(mde["hypotheses"]), 17)
+            self.assertEqual(len(mde["hypotheses"]), 24)
+            with open(os.path.join(d, "results", "lot-1.md")) as f:
+                md = f.read()
+            self.assertIn("NU ESTE UN REZULTAT", md)
+
+    def test_mde_pe_serie_taiata_egal_antrenarea_din_rularea_completa(self):
+        for hid in ("T6", "M5", "F1"):
+            h = H.BY_ID[hid]
+            bars = data.synthetic_bars(6000, h["step"], seed=7)
+            bs = {"S1": bars}
+            fund = {"S1": data.synthetic_funding(bars[0]["t"] - 80 * 8 * 3_600_000, bars[-1]["t"] + h["step"], seed=3)}
+            st = bars[800]["t"]
+            en = bars[-1]["t"] + h["step"]
+            b = stats.fold_bounds(st, en)
+            _, tr_full = run.run_hyp(h, bs, fund, st, None)
+            _, tr_cut = run.run_hyp(h, bs, fund, st, en, cut_ms=b[1])
+            kf, kc = run.train_keys(tr_full, b), run.train_keys(tr_cut, b)
+            self.assertGreater(len(kc), 0, hid)
+            self.assertTrue(set(kc) <= set(kf), hid)
+            last_end = max(x["t"] + h["step"] for x in bars if x["t"] + h["step"] <= b[1])
+            for k in set(kf) - set(kc):  # doar ieșiri la open-ul barei nefinalizate la graniță
+                self.assertTrue(last_end <= kf[k]["exit_ts"] <= b[1], (hid, k))
 
 
 if __name__ == "__main__":
