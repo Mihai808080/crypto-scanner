@@ -507,3 +507,17 @@ Contor: 62 → 64. Sursă: video 100XClub (MSS1) + rafinarea lui Mihai (MSS2). R
 - **Reguli:** Atingere zonă: low 15m ≤ maxim_picior − 0,68×înălțime (intrarea în zona 0,68–0,70). Context 4h: picior = pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmarea maximului; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Retragerea se urmărește pe 15m de la bara 4h a maximului. MSS (15m): primul close peste ultimul pivot high 15m confirmat (k=2) format după minimul retragerii. Entry: open-ul barei 15m următoare (taker). Stop structural: minimul retragerii − 0,1×ATR14(15m). TP: maximul piciorului 4h. Time-stop 288 bare 15m (3 zile). Invalidare: close 15m sub originea piciorului (pivot low). Expirare: 288 bare 15m de la închiderea barei 4h de confirmare fără MSS. Un setup per picior; un picior nou înlocuiește setup-ul neexecutat. Oglindă pentru short. Semnalele de setup mort (invalid/expirat/înlocuit) se loghează cu motiv, fără trade.
 - **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.
 
+
+
+---
+
+## Lotul 3 — MSS + retragere (14 decembrie 2026)
+
+Contor: 64 → 65. Reguli înghețate mai jos; detaliile complete în `registry.json`.
+
+### MSS3 — MSS pe 1h din zona Fibonacci 0,68–0,70: picior 4h, MSS 1h
+
+- **Mecanism:** Același mecanism ca MSS2 (retragere adâncă în picior 4h + schimbare de structură), dar MSS-ul pe 1h filtrează zgomotul de 15m: o schimbare de structură pe 1h cere deplasare reală, nu un wick. Contrapartea: cei care vând retragerea în continuare și sunt forțați să acopere la reluarea piciorului.
+- **Reguli:** Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Retragere urmărită pe 1h de la bara 4h a extremului: zona atinsă când low1h ≤ extrem − 0,68×înălțime. MSS (1h): primul close peste ultimul pivot high confirmat (k=2) format după minimul retragerii. Entry: open-ul barei 1h următoare (taker). Stop: minimul retragerii − 0,1×ATR14(1h). Țintă: extremul piciorului 4h. Time-stop: 72 bare 1h (3 zile). Invalidare: close 1h sub originea piciorului. Expirare: 72 bare 1h de la confirmarea piciorului fără MSS. Un setup per picior; picior nou înlocuiește setup-ul neumplut. Oglindă pentru short. Setup-urile moarte sunt jurnalizate cu motiv, fără trade. Singura diferență față de MSS2: timeframe-ul de trigger/entry (1h vs 15m).
+- **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.
+
