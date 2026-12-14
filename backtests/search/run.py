@@ -102,7 +102,8 @@ def write_registry():
 
 
 LOTS = {2: (H.HYPOTHESES_LOT2, H.BY_ID_LOT2, H.COUNTER_START_LOT2, H.N_LOT2, H.COUNTER_END_LOT2),
-        3: (H.HYPOTHESES_LOT3, H.BY_ID_LOT3, H.COUNTER_START_LOT3, H.N_LOT3, H.COUNTER_END_LOT3)}
+        3: (H.HYPOTHESES_LOT3, H.BY_ID_LOT3, H.COUNTER_START_LOT3, H.N_LOT3, H.COUNTER_END_LOT3),
+        4: (H.HYPOTHESES_LOT4, H.BY_ID_LOT4, H.COUNTER_START_LOT4, H.N_LOT4, H.COUNTER_END_LOT4)}
 
 
 def write_registry_lot(lot):
@@ -120,7 +121,7 @@ def write_registry_lot(lot):
                                       label="taker", lot=lot))
     reg["counter_end"] = c_end
     reg["n_lot"] = len(reg["hypotheses"])
-    reg["lot"] = "1 + mining-1 + 2 + 3" if lot == 3 else "1 + mining-1 + 2"
+    reg["lot"] = "1 + mining-1 + " + " + ".join(str(x) for x in range(2, lot + 1))
     reg["decision_rules"][f"lot{lot}_multiplicity"] = (
         f"CÂȘTIGĂTOR lotul {lot} = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului {lot} (m = {n_lot}); "
         f"sensibilitate raportată la m = {c_end} (contor cumulativ). Aceleași porți ca lotul 1.")
@@ -132,6 +133,10 @@ def write_registry_lot(lot):
         reg["decision_rules"]["lot3_source"] = (
             "MSS3: decizia lui Mihai (14 decembrie 2026) după respingerea MSS1/MSS2 — același setup ca MSS2, "
             "trigger și entry pe 1h în loc de 15m.")
+    if lot == 4:
+        reg["decision_rules"]["lot4_source"] = (
+            "MSS4: decizia lui Mihai (14 decembrie 2026) după MSS3 — același setup, trigger și entry pe 4h; "
+            "ultima treaptă a scării 15m → 1h → 4h.")
     with open(registry_path(), "w") as f:
         json.dump(reg, f, indent=1, ensure_ascii=False, sort_keys=True)
         f.write("\n")
@@ -269,7 +274,7 @@ def main(argv=None):
     ap.add_argument("--end-ms", type=int)
     ap.add_argument("--cache", default=CACHE)
     ap.add_argument("--out", default=None, help="director de ieșire (implicit docs/search)")
-    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3])
+    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3, 4])
     a = ap.parse_args(argv)
     if a.synthetic:
         out_docs = a.out or os.path.join(ROOT, "backtests", "search", "out_dry")

@@ -247,3 +247,32 @@ HYPOTHESES_LOT3 = [
        exit_text="TP la extremul piciorului 4h / stop structural / time-stop 72 bare 1h"),
 ]
 BY_ID_LOT3 = {h["id"]: h for h in HYPOTHESES_LOT3}
+
+
+# -------------------------------------------------------------------------------------------------- lotul 4
+# MSS4 (decizia lui Mihai, 14 decembrie 2026): același setup ca MSS2/MSS3 (zona 0,68–0,70, picior 4h),
+# dar schimbarea de structură și intrarea pe 4h — ultima treaptă a scării 15m → 1h → 4h.
+COUNTER_START_LOT4 = 65
+N_LOT4 = 1
+COUNTER_END_LOT4 = COUNTER_START_LOT4 + N_LOT4
+
+HYPOTHESES_LOT4 = [
+    _h("MSS4", "MSS pe 4h din zona Fibonacci 0,68–0,70: picior 4h, MSS 4h", "smc_mss", "4h", "mss_retrace",
+       {"retrace": 0.68, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
+        "stop_buf_atr": 0.1, "expiry_bars": 18, "min_idx": 300},
+       stop_mult=0.0, max_bars=18, ctx_tf="4h", prior_sl_pct=0.020,
+       mechanism=("Același mecanism ca MSS2/MSS3, dar MSS-ul pe 4h: structura se schimbă pe același timeframe cu "
+                  "piciorul, deci semnalul cere deplasare instituțională, nu zgomot. Contrapartea: vânzătorii "
+                  "retragerii forțați să acopere la reluarea piciorului. Treapta 15m→1h a mișcat brutul de la "
+                  "−0,02R la 0,00R; 4h testează dacă scara continuă peste zero."),
+       rules=("Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare; "
+              "piciorul e cunoscut abia la închiderea barei 4h de confirmare. Retragere urmărită pe 4h de la bara "
+              "extremului: zona atinsă când low4h ≤ extrem − 0,68×înălțime. MSS (4h): primul close peste ultimul pivot "
+              "high confirmat (k=2) format după minimul retragerii. Entry: open-ul barei 4h următoare (taker). "
+              "Stop: minimul retragerii − 0,1×ATR14(4h). Țintă: extremul piciorului. Time-stop: 18 bare 4h (3 zile). "
+              "Invalidare: close 4h sub originea piciorului. Expirare: 18 bare 4h de la confirmarea piciorului fără MSS. "
+              "Un setup per picior; picior nou înlocuiește setup-ul neumplut. Oglindă pentru short. Setup-urile moarte "
+              "sunt jurnalizate cu motiv, fără trade. Singura diferență față de MSS3: timeframe-ul de trigger/entry (4h vs 1h)."),
+       exit_text="TP la extremul piciorului 4h / stop structural / time-stop 18 bare 4h"),
+]
+BY_ID_LOT4 = {h["id"]: h for h in HYPOTHESES_LOT4}
