@@ -13,3 +13,5 @@ backtests/pb6/.cache/
 backtests/pb6/out_dry/
 backtests/pb2b/.cache/
 backtests/pb2b/out_dry/
+backtests/search/.cache/
+backtests/search/out_dry/
