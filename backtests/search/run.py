@@ -199,12 +199,12 @@ def train_keys(trades, bounds):
     return {(t["sym"], t["entry_ts"]): t for t in stats.assign_folds(trades, bounds)[0][0]}
 
 
-def check_train_parity(h, full_trades, bars, fund, window, n_mde):
+def check_train_parity(h, full_trades, bars, fund, window, n_mde, ctx_by_sym=None):
     """Antrenarea din rularea completă vs MDE (serie tăiată). Cerință: trade-urile MDE ⊆ cele din rularea completă și
     orice trade în plus iese la open-ul barei care încă nu era închisă la graniță (artefact de tăiere: în seria tăiată el
     ar fi `period_end` și e eliminat). Orice altă diferență = look-ahead/neconcordanță → REFUZ."""
     st, en, b = window
-    _, cut = run_hyp(h, bars, fund, st, en, cut_ms=b[1])
+    _, cut = run_hyp(h, bars, fund, st, en, cut_ms=b[1], ctx_by_sym=ctx_by_sym)
     kf, kc = train_keys(full_trades, b), train_keys(cut, b)
     if len(kc) != n_mde:
         sys.exit(f"REFUZ: {h['id']}: n antrenare reprodus {len(kc)} != {n_mde} din MDE.")
@@ -392,7 +392,10 @@ def main(argv=None):
                     if n_tr != mde["hypotheses"][hid]["n_train"]:
                         sys.exit(f"REFUZ: {hid}: n antrenare {n_tr} != {mde['hypotheses'][hid]['n_train']} din MDE.")
                 else:
-                    check_train_parity(by_id[hid], tr, bars_by_tf[tf], fund, windows[hid], mde["hypotheses"][hid]["n_train"])
+                    ctx_by = None
+                    if by_id[hid].get("ctx_tf"):
+                        ctx_by = {s: data.to_bars(d["rows"]) for s, d in ds[by_id[hid]["ctx_tf"]].items()}
+                    check_train_parity(by_id[hid], tr, bars_by_tf[tf], fund, windows[hid], mde["hypotheses"][hid]["n_train"], ctx_by_sym=ctx_by)
                 results[hid] = {"log": lg, "trades": tr, "consumed": cons, "bounds": b, "start": st, "end": en}
         md, sig_files = report.build(results, mde, reg=read_json(reg_file), fp=fp, gaps=gaps, parity=par,
                                      access_log=data.ACCESS_LOG, iso=iso, synthetic=a.synthetic,
