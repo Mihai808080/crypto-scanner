@@ -136,7 +136,9 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
         if e >= len(bars):
             reasons.append("no_entry_bar")
         else:
-            entry_est = ev["limit_px"] if limit_entry else bars[e]["o"]
+            entry_est = ev.get("limit_px") if limit_entry else bars[e]["o"]
+            if entry_est is None:
+                entry_est = bars[e]["o"]
             if ev.get("stop_px") is not None:  # stop structural declarat de semnal (lotul 2)
                 if not ((ev["stop_px"] < entry_est) if d == 1 else (ev["stop_px"] > entry_est)):
                     reasons.append("bad_geometry")
