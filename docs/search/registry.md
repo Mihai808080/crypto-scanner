@@ -487,3 +487,23 @@ Univers: BTCUSDT, ETHUSDT, SOLUSDT, DOGEUSDT, XRPUSDT, ADAUSDT, LINKUSDT, AVAXUS
 - Regulile s-au extras din cod/README citit local (clonă publică read-only); nu s-a copiat cod. Parametrii tunați (ex. k=0,6 la Williams în SC4RECOIN, N=5 la Dual Thrust în je-suis-tm) s-au înlocuit cu valori canonice declarate.
 - Stelele/fork-urile/licențele sunt cele raportate de GitHub Search API la 2026-12-14. Repo-uri cu citirea codului: freqtrade-strategies, quant-trading, supertrend-crypto-bot, crypto-trend-following, simple-crypto-breakout-strategy, supertrend-trading, swing-trading-strategies, turtle-trading-python, plus README-urile celorlalte clonate. Triaj doar pe descriere: NostalgiaForInfinity, OctoBot, binance-trading-bot, opentrader, martin-binance.
 - Corecție de registru: versiunea 1 (commit anterior) afirma că 5m e structural dezavantajat; sonda de cost, rulată după acel commit și înainte de orice rulare pe semnale, a infirmat afirmația (5m = 0,18). M17 (Strategy001 la 5m) s-a adăugat în registru ÎNAINTE de orice rulare a vreunei strategii pe date reale; contorul devine 21 → 38.
+
+
+---
+
+## Lotul 2 — MSS + retragere (14 decembrie 2026)
+
+Contor: 62 → 64. Sursă: video 100XClub (MSS1) + rafinarea lui Mihai (MSS2). Reguli înghețate mai jos; detaliile complete în `registry.json`.
+
+### MSS1 — MSS după retragere 50% (video): picior 4h, MSS 15m
+
+- **Mecanism:** Reversare după retragere în discount: după un picior impulsiv, retragerea spre echilibru (50%) sau în zona Fibonacci 0,68–0,70 epuizează vânzătorii târzii; schimbarea de structură pe timeframe mic (spargerea ultimului swing opus) marchează preluarea controlului de către cumpărători. Plătesc cei care vând retragerea până la capăt și cei care intră contra mișcării după confirmare.
+- **Reguli:** Atingere zonă: low 15m ≤ maxim_picior − 0,50×înălțime. Context 4h: picior = pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmarea maximului; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Retragerea se urmărește pe 15m de la bara 4h a maximului. MSS (15m): primul close peste ultimul pivot high 15m confirmat (k=2) format după minimul retragerii. Entry: open-ul barei 15m următoare (taker). Stop structural: minimul retragerii − 0,1×ATR14(15m). TP: maximul piciorului 4h. Time-stop 288 bare 15m (3 zile). Invalidare: close 15m sub originea piciorului (pivot low). Expirare: 288 bare 15m de la închiderea barei 4h de confirmare fără MSS. Un setup per picior; un picior nou înlocuiește setup-ul neexecutat. Oglindă pentru short. Semnalele de setup mort (invalid/expirat/înlocuit) se loghează cu motiv, fără trade.
+- **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.
+
+### MSS2 — MSS din zona Fibonacci 0,68–0,70 (Mihai): picior 4h, MSS 15m
+
+- **Mecanism:** Reversare după retragere în discount: după un picior impulsiv, retragerea spre echilibru (50%) sau în zona Fibonacci 0,68–0,70 epuizează vânzătorii târzii; schimbarea de structură pe timeframe mic (spargerea ultimului swing opus) marchează preluarea controlului de către cumpărători. Plătesc cei care vând retragerea până la capăt și cei care intră contra mișcării după confirmare.
+- **Reguli:** Atingere zonă: low 15m ≤ maxim_picior − 0,68×înălțime (intrarea în zona 0,68–0,70). Context 4h: picior = pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmarea maximului; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Retragerea se urmărește pe 15m de la bara 4h a maximului. MSS (15m): primul close peste ultimul pivot high 15m confirmat (k=2) format după minimul retragerii. Entry: open-ul barei 15m următoare (taker). Stop structural: minimul retragerii − 0,1×ATR14(15m). TP: maximul piciorului 4h. Time-stop 288 bare 15m (3 zile). Invalidare: close 15m sub originea piciorului (pivot low). Expirare: 288 bare 15m de la închiderea barei 4h de confirmare fără MSS. Un setup per picior; un picior nou înlocuiește setup-ul neexecutat. Oglindă pentru short. Semnalele de setup mort (invalid/expirat/înlocuit) se loghează cu motiv, fără trade.
+- **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.
+

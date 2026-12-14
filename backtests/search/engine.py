@@ -110,13 +110,13 @@ def resolve(d, bars, e, risk_px, entry_px, entry_kind, hyp, tp_px, exit_fn, fund
             "hold_ms": exit_ts - entry_ts}
 
 
-def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None):
+def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bars=None):
     """(jurnal complet de semnale, trade-uri) pentru un simbol și o ipoteză.
 
     Semnalele cu t < eval_start sunt încălzire; cele cu t >= eval_end nu se evaluează. Starea de poziție pornește
     goală la începutul ferestrei evaluate."""
     step = hyp["step"]
-    ctx = {"step": step, "funding": funding}
+    ctx = {"step": step, "funding": funding, "ctx_bars": ctx_bars}
     events, exit_fn = signals.BUILDERS[hyp["signal"]](bars, hyp["params"], ctx)
     model = hyp["cost_model"]
     limit_entry = model == "maker"
@@ -137,14 +137,21 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None):
             reasons.append("no_entry_bar")
         else:
             entry_est = ev["limit_px"] if limit_entry else bars[e]["o"]
+            if ev.get("stop_px") is not None:  # stop structural declarat de semnal (lotul 2)
+                if not ((ev["stop_px"] < entry_est) if d == 1 else (ev["stop_px"] > entry_est)):
+                    reasons.append("bad_geometry")
+                risk_px = abs(entry_est - ev["stop_px"])
             row["entry"], row["stop"] = entry_est, entry_est - d * risk_px
-            row["sl_pct"] = risk_px / entry_est
-            row["cost_r"] = gate_cost_r(model, row["sl_pct"])
-            row["cost_r_true"] = true_cost_r(model, row["sl_pct"])
-            if row["sl_pct"] < MIN_STOP_PCT:
-                reasons.append("stop_too_tight")
-            if row["cost_r"] > COST_GATE_R:
-                reasons.append("cost")
+            if risk_px <= 0:  # eveniment fără stop structural (ex. setup mort) — fără geometrie de risc
+                reasons.append("bad_geometry")
+            else:
+                row["sl_pct"] = risk_px / entry_est
+                row["cost_r"] = gate_cost_r(model, row["sl_pct"])
+                row["cost_r_true"] = true_cost_r(model, row["sl_pct"])
+                if row["sl_pct"] < MIN_STOP_PCT:
+                    reasons.append("stop_too_tight")
+                if row["cost_r"] > COST_GATE_R:
+                    reasons.append("cost")
             tp = ev.get("tp_px")
             if tp is not None and not ((tp > entry_est) if d == 1 else (tp < entry_est)):
                 reasons.append("bad_geometry")

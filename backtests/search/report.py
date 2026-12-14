@@ -105,11 +105,11 @@ def _ci_dict(s):
     return {"mean": s["mean"], "se": s["se"], "clusters": s["clusters"]}
 
 
-def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic):
+def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic, m_lot=None, lot_label=1, order_ids=None):
     hyps = {h["id"]: h for h in reg["hypotheses"]}
-    order = [h["id"] for h in H.HYPOTHESES if h["id"] in results]
+    order = order_ids or [h["id"] for h in H.HYPOTHESES if h["id"] in results]
     per, sig_files = {}, {}
-    n_lot, n_cum = reg["n_lot"], reg["counter_end"]
+    n_lot, n_cum = (m_lot or reg["n_lot"]), reg["counter_end"]
     for hid in order:
         r, m, h = results[hid], mde["hypotheses"][hid], hyps[hid]
         bounds = r["bounds"]
@@ -148,12 +148,12 @@ def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic):
 
     L = []
     w = L.append
-    w("# SEARCH — lotul 1 — raport" + (" (RULARE USCATĂ SINTETICĂ — NU ESTE UN REZULTAT)" if synthetic else ""))
+    w(f"# SEARCH — lotul {lot_label} — raport" + (" (RULARE USCATĂ SINTETICĂ — NU ESTE UN REZULTAT)" if synthetic else ""))
     w("")
     w("## Rezumat")
     w("")
     n_struct = sum(1 for p in per.values() if p["m"]["structural_flag"])
-    w(f"- **Variante încercate:** {n_lot} în lotul 1; contor cumulativ al programului **{n_cum}** (pornit de la {reg['counter_start']}).")
+    w(f"- **Variante încercate:** {n_lot} în lotul {lot_label}; contor cumulativ al programului **{n_cum}** (pornit de la {reg['counter_start']}).")
     w(f"- **Au trecut screening-ul MDE** (proiecție OOS ≥ {0.8:.1f}× n necesar → au consumat OOS): **{len(tested)} din {n_lot}**; "
       f"{n_lot - len(tested)} sub-powered anticipat, fără nicio cifră OOS calculată.")
     w(f"- **Marcate structural dezavantajate** (cost_R complet median > 0,35 pe semnalele din antrenare): {n_struct}.")
@@ -308,7 +308,8 @@ def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic):
     w("- Ora sesiunii NY e fixă în UTC (fără DST). VWAP-ul e ancorat la ziua UTC.")
     w("- Statistica a fost pe σ din antrenare; ipotezele cu σ mare (trend 1d) cer mii de trade-uri pentru +0,15R — neatingibil cu 12 simboluri în 36 de luni.")
     w("")
-    if os.path.exists(NOTES) and not synthetic:
-        w(open(NOTES).read().rstrip())
+    notes_path = NOTES.replace("lot-1-notes.md", f"lot-{lot_label}-notes.md")
+    if os.path.exists(notes_path) and not synthetic:
+        w(open(notes_path).read().rstrip())
         w("")
     return "\n".join(L) + "\n", sig_files
