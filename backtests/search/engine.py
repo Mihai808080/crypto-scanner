@@ -110,6 +110,76 @@ def resolve(d, bars, e, risk_px, entry_px, entry_kind, hyp, tp_px, exit_fn, fund
             "hold_ms": exit_ts - entry_ts}
 
 
+
+
+def resolve_ladder(d, bars, e, cap, ev, hyp, funding):
+    """Scară DCA: umpleri treptate la niveluri, ieșire comună la TP/stop/invalidare.
+
+    Ordine conservatoare pe bară: TP iese întâi (fără umpleri noi pe bara TP); umplerile barei se iau
+    înaintea stopului (umple apoi stop = cel mai rău caz). R = medie ponderată pe risc (Σ w·risc·R / Σ w·risc).
+    """
+    step = hyp["step"]
+    stop, tp = ev["stop_px"], ev["tp_px"]
+    levels = list(ev["ladder"])
+    fills = []  # (bar_idx, px, kind, w)
+    reason = px = exit_idx = exit_ts = None
+    exit_kind = "taker"
+    last = min(cap, len(bars) - 1)
+    for m in range(e, last + 1):
+        b = bars[m]
+        if fills and ((b["h"] > tp) if d == 1 else (b["l"] < tp)):
+            reason, px, exit_idx, exit_ts, exit_kind = "TP", tp, m, b["t"] + step, "maker"
+            break
+        for lv in list(levels):
+            f = entry_fill(d, b, lv[0])
+            if f is not None:
+                fills.append((m, f[0], f[1], lv[1]))
+                levels.remove(lv)
+        if fills and ((b["l"] <= stop) if d == 1 else (b["h"] >= stop)):
+            reason, px, exit_idx, exit_ts = "STOP", stop, m, b["t"] + step
+            break
+        if (b["c"] < ev["info"]["leg_origin"]) if d == 1 else (b["c"] > ev["info"]["leg_origin"]):
+            if fills:
+                if m + 1 < len(bars):
+                    reason, px, exit_idx, exit_ts = "INVALID", bars[m + 1]["o"], m + 1, bars[m + 1]["t"]
+                else:
+                    reason, px, exit_idx, exit_ts = "PERIOD_END", b["c"], m, b["t"] + step
+            break
+    if not fills:
+        return None
+    if reason is None:
+        m = last
+        if cap < len(bars) - 1:
+            # setup înlocuit de următorul eveniment: poziția se închide la close-ul barei-cap (ieșire de strategie)
+            reason, px, exit_idx, exit_ts = "SUPERSEDED", bars[m]["c"], m, bars[m]["t"] + step
+        else:
+            reason, px, exit_idx, exit_ts = "PERIOD_END", bars[m]["c"], m, bars[m]["t"] + step
+    num = den = gnum = fnum = feenum = slipnum = 0.0
+    fee_out, slip_out = (MAKER_FEE, 0.0) if exit_kind == "maker" else (FEE, SLIP)
+    for (m, entry_px, kind, w) in fills:
+        risk_i = abs(entry_px - stop)
+        sl_pct = risk_i / entry_px
+        fee_in, slip_in = (MAKER_FEE, 0.0) if kind == "maker" else (FEE, SLIP)
+        gross_i = d * (px - entry_px) / risk_i
+        fee_r = (fee_in + fee_out) / sl_pct
+        slip_r = (slip_in + slip_out) / sl_pct
+        f_r, _ = s3.funding_r(d, bars[m]["t"], exit_ts, funding, sl_pct)
+        net_i = gross_i - fee_r - slip_r + f_r
+        num += w * risk_i * net_i
+        gnum += w * risk_i * gross_i
+        fnum += w * risk_i * f_r
+        feenum += w * risk_i * fee_r
+        slipnum += w * risk_i * slip_r
+        den += w * risk_i
+    avg_entry = sum(w * p for (_, p, _, w) in fills) / sum(w for (_, _, _, w) in fills)
+    return {"entry": avg_entry, "stop": stop, "entry_ts": bars[fills[0][0]]["t"], "exit_idx": exit_idx,
+            "exit_ts": exit_ts, "exit_reason": reason, "exit_px": px, "period_end": reason == "PERIOD_END",
+            "sl_pct": (den / sum(w for (_, _, _, w) in fills)) / avg_entry, "entry_kind": "ladder",
+            "r_gross": gnum / den, "fee_r": feenum / den, "slip_r": slipnum / den, "funding_r": fnum / den,
+            "funding_est": True, "r_net": num / den, "hold_ms": exit_ts - bars[fills[0][0]]["t"],
+            "n_fills": len(fills)}
+
+
 def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bars=None):
     """(jurnal complet de semnale, trade-uri) pentru un simbol și o ipoteză.
 
@@ -136,7 +206,10 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
         if e >= len(bars):
             reasons.append("no_entry_bar")
         else:
-            entry_est = ev.get("limit_px") if limit_entry else bars[e]["o"]
+            if ev.get("ladder"):
+                entry_est = sum(w * p for p, w in ev["ladder"]) / sum(w for _, w in ev["ladder"])
+            else:
+                entry_est = ev.get("limit_px") if limit_entry else bars[e]["o"]
             if entry_est is None:
                 entry_est = bars[e]["o"]
             if ev.get("stop_px") is not None:  # stop structural declarat de semnal (lotul 2)
@@ -160,6 +233,17 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
         reentry = hyp.get("reenter_at_exit_open", False)
         if (i + 1 < open_until) if reentry else (i < open_until):
             reasons.append("position_open")
+        if not reasons and ev.get("ladder"):
+            cap = events[ev_pos + 1]["i"] if ev_pos + 1 < len(events) else len(bars) - 1
+            res = resolve_ladder(d, bars, e, cap, ev, hyp, funding)
+            if res is None:
+                reasons.append("no_fill")
+            else:
+                open_until = res["exit_idx"]
+                row["traded"], row["exit_reason"], row["r_net"] = True, res["exit_reason"], res["r_net"]
+                row["entry"] = res["entry"]
+                trades.append(dict(res, sym=symbol, dir=d, sig_ts=ev["t"], sig_idx=i))
+            continue
         fill_bar = e
         if not reasons and limit_entry:
             # limit valabil până la fill, invalidare/înlocuire (următorul eveniment) sau limita declarată

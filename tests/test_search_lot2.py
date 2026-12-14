@@ -134,3 +134,40 @@ class TestLimit786(unittest.TestCase):
         self.assertAlmostEqual(t["entry"], 94.28, places=2)
         self.assertLess(t["stop"], 90.0)
         self.assertEqual(t["exit_reason"], "TP")
+
+
+class TestDcaLadder(unittest.TestCase):
+    def test_scara_trei_umpleri_tp(self):
+        hyp = dict(H.BY_ID_LOT6["DCA-15"])
+        ctx = ctx_bars()
+        t0 = ctx[0]["t"]
+        rows = [(100, 100.5, 99.5, 100)] * (17 * 16)
+        px = 108.0
+        for k in range(28):
+            px -= 0.5
+            rows.append((px + 0.5, px + 0.6, px - 0.2, px))
+        rows.append((94.0, 94.6, 93.9, 94.4))
+        rows.append((94.4, 96.0, 94.4, 95.6))
+        rows.append((95.6, 95.8, 95.0, 95.3))
+        rows.append((95.3, 95.5, 95.1, 95.4))
+        rows.append((95.4, 97.0, 95.4, 96.8))  # MSS
+        px = 96.8
+        for k in range(8):
+            px += 0.5
+            rows.append((px - 0.5, px + 0.1, px - 0.55, px))
+        for k in range(16):  # întoarcere prin 100 (0,5), 97.64 (0,618), 94.28 (0,786)
+            px -= 0.42
+            rows.append((px + 0.42, px + 0.5, px - 0.1, px))
+        for k in range(40):
+            px += 0.45
+            rows.append((px - 0.45, px + 0.1, px - 0.5, px))
+        bars = mk(rows, t0, M15)
+        log, trades = engine.process("BTCUSDT", bars, [], hyp, bars[0]["t"], None, ctx_bars=ctx)
+        self.assertEqual(len(trades), 1)
+        t = trades[0]
+        self.assertEqual(t["n_fills"], 3)
+        self.assertEqual(t["exit_reason"], "TP")
+        self.assertGreater(t["r_net"], 1.0)
+        # preț mediu ponderat 1/2/3 între niveluri
+        self.assertLess(t["entry"], 97.64)
+        self.assertGreater(t["entry"], 94.28)
