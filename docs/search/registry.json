@@ -9,7 +9,7 @@
   "slip_per_market_leg": 0.0002,
   "structural_cost_r": 0.35
  },
- "counter_end": 65,
+ "counter_end": 66,
  "counter_start": 21,
  "datasets": {
   "15m": {
@@ -44,6 +44,8 @@
   "lot2_source": "MSS1: video YouTube 100XClub 'BITCOIN RALLY OR CRASH — THESE LEVELS DECIDE' (reguli extrase, nu cifre). MSS2: rafinarea lui Mihai (zona Fibonacci 0,68–0,70, MSS 15m, context 4h).",
   "lot3_multiplicity": "CÂȘTIGĂTOR lotul 3 = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului 3 (m = 1); sensibilitate raportată la m = 65 (contor cumulativ). Aceleași porți ca lotul 1.",
   "lot3_source": "MSS3: decizia lui Mihai (14 decembrie 2026) după respingerea MSS1/MSS2 — același setup ca MSS2, trigger și entry pe 1h în loc de 15m.",
+  "lot4_multiplicity": "CÂȘTIGĂTOR lotul 4 = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului 4 (m = 1); sensibilitate raportată la m = 66 (contor cumulativ). Aceleași porți ca lotul 1.",
+  "lot4_source": "MSS4: decizia lui Mihai (14 decembrie 2026) după MSS3 — același setup, trigger și entry pe 4h; ultima treaptă a scării 15m → 1h → 4h.",
   "multiplicity": "CÂȘTIGĂTOR = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului (m = 24, FWER 0,05, p-valori bilaterale din SE cluster-robust pe zi, df=G−1; ipotezele fără OOS au p=1). Se raportează și sensibilitatea la m = 45 (contor cumulativ). Fals-pozitive așteptate raportate.",
   "structural_flag": "mediana cost_R complet (scenariu pesimist de ieșire) pe TOATE semnalele loggate în antrenare > 0.35; estimarea a priori de mai jos e o presupunere de volatilitate, cea măsurată e în SEARCH-mde.json",
   "verdict": "ca PB2–PB6 (stats.decide): SUB-POWERED dacă n_OOS < max(100, n necesar); ACCEPTAT dacă mean>0 ȘI CI95 jos (cluster-zi)>0 ȘI mean > MDE_R(n); altfel RESPINS"
@@ -1300,9 +1302,42 @@
    "step": 3600000,
    "stop_mult": 0.0,
    "tf": "1h"
+  },
+  {
+   "cost_model": "taker",
+   "ctx_tf": "4h",
+   "exit_text": "TP la extremul piciorului 4h / stop structural / time-stop 18 bare 4h",
+   "family": "smc_mss",
+   "id": "MSS4",
+   "label": "taker",
+   "lot": 4,
+   "max_bars": 18,
+   "mechanism": "Același mecanism ca MSS2/MSS3, dar MSS-ul pe 4h: structura se schimbă pe același timeframe cu piciorul, deci semnalul cere deplasare instituțională, nu zgomot. Contrapartea: vânzătorii retragerii forțați să acopere la reluarea piciorului. Treapta 15m→1h a mișcat brutul de la −0,02R la 0,00R; 4h testează dacă scara continuă peste zero.",
+   "months": 36,
+   "name": "MSS pe 4h din zona Fibonacci 0,68–0,70: picior 4h, MSS 4h",
+   "needs_funding": false,
+   "params": {
+    "expiry_bars": 18,
+    "min_idx": 300,
+    "min_leg_atr": 1.0,
+    "pivot_k_ctx": 3,
+    "pivot_k_trig": 2,
+    "retrace": 0.68,
+    "stop_buf_atr": 0.1
+   },
+   "prior_atr_pct": 0.012,
+   "prior_cost_r_true": 0.07,
+   "prior_sl_pct": 0.02,
+   "prior_structural": false,
+   "reenter_at_exit_open": false,
+   "rules": "Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Retragere urmărită pe 4h de la bara extremului: zona atinsă când low4h ≤ extrem − 0,68×înălțime. MSS (4h): primul close peste ultimul pivot high confirmat (k=2) format după minimul retragerii. Entry: open-ul barei 4h următoare (taker). Stop: minimul retragerii − 0,1×ATR14(4h). Țintă: extremul piciorului. Time-stop: 18 bare 4h (3 zile). Invalidare: close 4h sub originea piciorului. Expirare: 18 bare 4h de la confirmarea piciorului fără MSS. Un setup per picior; picior nou înlocuiește setup-ul neumplut. Oglindă pentru short. Setup-urile moarte sunt jurnalizate cu motiv, fără trade. Singura diferență față de MSS3: timeframe-ul de trigger/entry (4h vs 1h).",
+   "signal": "mss_retrace",
+   "step": 14400000,
+   "stop_mult": 0.0,
+   "tf": "4h"
   }
  ],
- "lot": "1 + mining-1 + 2 + 3",
+ "lot": "1 + mining-1 + 2 + 3 + 4",
  "mining": {
   "counter_after_own_lot": 38,
   "counter_before": 21,
@@ -1475,7 +1510,7 @@
   ],
   "spec_sha256": "5d5a2f1de98ce69f"
  },
- "n_lot": 44,
+ "n_lot": 45,
  "program": "SEARCH",
  "symbols": [
   "BTCUSDT",
