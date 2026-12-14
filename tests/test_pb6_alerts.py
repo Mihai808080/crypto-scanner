@@ -132,3 +132,52 @@ class TestPb6Alerts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPb6Charts(unittest.TestCase):
+    def _bars(self, n=120):
+        base = 1_700_000_000_000
+        bars = []
+        px = 100.0
+        for k in range(n):
+            o = px
+            c = px * (1.001 if k % 3 else 0.999)
+            bars.append({"t": base + k * 14_400_000, "o": o,
+                         "h": max(o, c) * 1.002, "l": min(o, c) * 0.998,
+                         "c": c, "v": 1.0})
+            px = c
+        return bars
+
+    def test_render_png(self):
+        import chart as chart_mod
+        bars = self._bars()
+        row = _row(bar_ts=bars[80]["t"])
+        png = chart_mod.render_pb6_chart(bars, row, "entry")
+        self.assertTrue(png and png[:8] == b"\x89PNG\r\n\x1a\n")
+
+    def test_send_with_chart_photo(self):
+        import v2_scan as vs
+        bars = self._bars()
+        row = _row(bar_ts=bars[80]["t"])
+        with mock.patch.object(vs.scanner, "send_telegram_photo", return_value=True) as ph, \
+             mock.patch.dict(os.environ, {"V2_PB6_CHARTS": "1"}):
+            self.assertTrue(vs._pb6_send_with_chart(row, "text", "entry", bars))
+        ph.assert_called_once()
+
+    def test_chart_failure_falls_back_to_text(self):
+        import v2_scan as vs
+        bars = self._bars()
+        row = _row(bar_ts=bars[80]["t"])
+        with mock.patch("chart.render_pb6_chart", return_value=None), \
+             mock.patch.object(vs.scanner, "send_telegram", return_value=True) as tg, \
+             mock.patch.dict(os.environ, {"V2_PB6_CHARTS": "1"}):
+            self.assertTrue(vs._pb6_send_with_chart(row, "text", "entry", bars))
+        tg.assert_called_once_with("text")
+
+    def test_charts_off_text_only(self):
+        import v2_scan as vs
+        row = _row()
+        with mock.patch.object(vs.scanner, "send_telegram", return_value=True) as tg, \
+             mock.patch.dict(os.environ, {"V2_PB6_CHARTS": "0"}):
+            self.assertTrue(vs._pb6_send_with_chart(row, "text", "entry", []))
+        tg.assert_called_once_with("text")

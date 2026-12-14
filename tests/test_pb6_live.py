@@ -278,8 +278,11 @@ class TestScanFaraAlerte(unittest.TestCase):
     def run_scan(self, state, bars, now, posteriors=None):
         with mock.patch.object(v2_scan.data2, "get_bars", return_value=(bars, "binance")), \
                 mock.patch.object(v2_scan.risk, "news_blackout_active", return_value=False), \
-                mock.patch.object(v2_scan.scanner, "send_telegram") as tg:
+                mock.patch.object(v2_scan.scanner, "send_telegram") as tg, \
+                mock.patch.object(v2_scan.scanner, "send_telegram_photo",
+                                  return_value=True) as tg_photo:
             n = v2_scan._scan_pb6(state, now, posteriors or {})
+        tg.photo = tg_photo
         return n, tg
 
     def test_fara_backfill_prima_vedere_doar_inregistreaza(self):
@@ -299,9 +302,14 @@ class TestScanFaraAlerte(unittest.TestCase):
         self.assertEqual(measure.promotion_status(post), "candidate")
         n, tg = self.run_scan(state, self.bars, self.now, {"PB6": post})
         self.assertEqual(n, 1)
-        tg.assert_called_once()
-        self.assertIn("EXPLORATORIU", tg.call_args[0][0])
-        self.assertIn("NEVALIDATĂ", tg.call_args[0][0])
+        # alerta pleacă o singură dată: poză cu grafic (caption = textul)
+        # sau, la eșec de randare, text simplu — în ambele cazuri etichetată
+        sent = tg.photo.call_count + tg.call_count
+        self.assertEqual(sent, 1)
+        caption = (tg.photo.call_args[0][1] if tg.photo.call_count
+                   else tg.call_args[0][0])
+        self.assertIn("EXPLORATORIU", caption)
+        self.assertIn("NEVALIDATĂ", caption)
         row = state["pending_rows"][0]
         self.assertEqual((row["playbook"], row["v"], row["sizingPct"], row["band"]), ("PB6", 2, 0.0, "exploratory"))
         self.assertTrue(row["gates"]["allowed"])
@@ -313,6 +321,7 @@ class TestScanFaraAlerte(unittest.TestCase):
         n2, tg2 = self.run_scan(state, self.bars, self.now + 60_000)
         self.assertEqual(n2, 0)
         tg2.assert_not_called()
+        tg2.photo.assert_not_called()
         self.assertEqual(len(state["pending_rows"]), 1)
 
     def test_semnalul_suprimat_e_jurnalizat_cu_motiv(self):
@@ -324,6 +333,7 @@ class TestScanFaraAlerte(unittest.TestCase):
         row = state["pending_rows"][0]
         self.assertEqual(row["gates"]["reasons"], ["ema_filter"])
         tg.assert_not_called()
+        tg.photo.assert_not_called()
 
     def test_catchup_dupa_pauza_evalueaza_barele_in_ordine(self):
         rows = flat() + [(100, 102, 100, 101), (101, 101.5, 100.8, 101.0)]
