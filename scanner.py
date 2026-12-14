@@ -994,6 +994,43 @@ def compute_confluence_score(price, cls15, kl15, kl1h, kl4h, bar_ts=None):
 # ─────────────────────────────────────────────
 # TELEGRAM
 # ─────────────────────────────────────────────
+def send_telegram_photo(png_bytes, caption):
+    """Trimite o poză Telegram cu caption HTML. True doar la confirmare.
+
+    Aceeași disciplină ca send_telegram: o reîncercare, 429 respectat
+    (plafon 10s). Caption-ul Telegram e limitat la 1024 de caractere —
+    peste limită trimitem doar textul, ca alerta să nu se piardă.
+    """
+    if not TG_TOKEN or not TG_CHAT_ID:
+        log.warning("Telegram nu este configurat (TG_TOKEN / TG_CHAT_ID lipsesc)")
+        return False
+    if not png_bytes or len(caption or "") > 1024:
+        return send_telegram(caption)
+    url = f"https://api.telegram.org/bot{TG_TOKEN}/sendPhoto"
+    for attempt in range(2):
+        try:
+            r = requests.post(
+                url,
+                data={"chat_id": TG_CHAT_ID, "caption": caption, "parse_mode": "HTML"},
+                files={"photo": ("pb6.png", png_bytes, "image/png")},
+                timeout=20,
+            )
+            data = r.json()
+            if data.get("ok", False):
+                return True
+            log.error(f"Telegram photo error: {r.text}")
+            if attempt == 0:
+                wait = 2.0
+                if r.status_code == 429:
+                    wait = min(float(data.get("parameters", {}).get("retry_after", 2)), 10.0)
+                time.sleep(wait)
+        except Exception as e:
+            log.error(f"Telegram photo send failed: {e}")
+            if attempt == 0:
+                time.sleep(2)
+    return False
+
+
 def send_telegram(text):
     """Trimite un mesaj Telegram. Returnează True doar dacă Telegram confirmă.
 

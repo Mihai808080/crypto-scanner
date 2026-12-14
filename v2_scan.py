@@ -481,6 +481,31 @@ def _pb6_alerts_enabled():
     return _alerts_enabled() and os.environ.get("V2_PB6_ALERTS", "1") == "1"
 
 
+def _pb6_charts_enabled():
+    return os.environ.get("V2_PB6_CHARTS", "1") == "1"
+
+
+def _pb6_send_with_chart(row, text, kind, bars=None):
+    """Trimite alerta PB6 cu grafic PNG (caption = textul alertei).
+
+    Graficul eșuează grațios: fără PNG, alerta pleacă doar text.
+    Returnează True doar dacă Telegram confirmă livrarea.
+    """
+    if _pb6_charts_enabled():
+        if bars is None:
+            try:
+                bars, _src = data2.get_bars(row["sym"], "4h", 400)
+            except Exception as e:
+                log.warning(f"{row['sym']}: bare pentru grafic indisponibile ({e})")
+                bars = None
+        if bars:
+            import chart as chart_mod
+            png = chart_mod.render_pb6_chart(bars, row, kind)
+            if png:
+                return scanner.send_telegram_photo(png, text)
+    return scanner.send_telegram(text)
+
+
 def _pb6_stats_line(posterior, status):
     return (f"Forward PB6: n={posterior.n}, expectancy {posterior.mean_r:+.3f}R, "
             f"P(edge&gt;0)={posterior.p_edge:.2f} · status: {status}")
@@ -549,7 +574,7 @@ def build_pb6_status_message(status, posterior):
     ])
 
 
-def _pb6_send_entry_alert(state, row, posterior, status, now_ms):
+def _pb6_send_entry_alert(state, row, posterior, status, now_ms, bars=None):
     """Trimite alerta de intrare PB6 o singură dată; marchează doar după succes.
 
     În blackout de știri amână (reîncearcă la iterația următoare cât timp
@@ -570,7 +595,7 @@ def _pb6_send_entry_alert(state, row, posterior, status, now_ms):
             now_ms, state.setdefault("news_cache", {})):
         log.info(f"{row['sym']}: alertă PB6 amânată (blackout știri), reîncerc la următoarea iterație")
         return False
-    if scanner.send_telegram(build_pb6_entry_message(row, posterior, status)):
+    if _pb6_send_with_chart(row, build_pb6_entry_message(row, posterior, status), "entry", bars):
         alerted[key] = row["barTs"]
         return True
     return False
@@ -601,7 +626,7 @@ def _pb6_send_exit_alerts(state, resolved_rows, posterior, status):
         key = f"{row['id']}:exit"
         if key in alerted:
             continue
-        if scanner.send_telegram(build_pb6_exit_message(row, posterior, status)):
+        if _pb6_send_with_chart(row, build_pb6_exit_message(row, posterior, status), "exit"):
             alerted[key] = row.get("exitTs")
             n += 1
     return n
@@ -715,7 +740,7 @@ def _scan_pb6(state, now_ms, posteriors):
                 log.info(f"{sym}: SEMNAL PB6 dir={row['dir']} bar={row['barTs']} "
                          f"{'TRANZACȚIONAT (sizing 0)' if row['gates']['allowed'] else 'SUPRIMAT'} "
                          f"motive={row['gates']['reasons']} alert_gates={row['context']['alert_gates']}")
-                _pb6_send_entry_alert(state, row, posterior, status, now_ms)
+                _pb6_send_entry_alert(state, row, posterior, status, now_ms, bars=bars)
             seen[sym] = bars[todo[-1]]["t"]
             retry.pop(sym, None)
         except Exception as e:
