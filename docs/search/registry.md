@@ -535,3 +535,29 @@ Contor: 65 → 66. Reguli înghețate mai jos; detaliile complete în `registry.
 - **Reguli:** Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Retragere urmărită pe 4h de la bara extremului: zona atinsă când low4h ≤ extrem − 0,68×înălțime. MSS (4h): primul close peste ultimul pivot high confirmat (k=2) format după minimul retragerii. Entry: open-ul barei 4h următoare (taker). Stop: minimul retragerii − 0,1×ATR14(4h). Țintă: extremul piciorului. Time-stop: 18 bare 4h (3 zile). Invalidare: close 4h sub originea piciorului. Expirare: 18 bare 4h de la confirmarea piciorului fără MSS. Un setup per picior; picior nou înlocuiește setup-ul neumplut. Oglindă pentru short. Setup-urile moarte sunt jurnalizate cu motiv, fără trade. Singura diferență față de MSS3: timeframe-ul de trigger/entry (4h vs 1h).
 - **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.
 
+
+
+---
+
+## Lotul 5 — MSS + retragere (14 decembrie 2026)
+
+Contor: 66 → 69. Reguli înghețate mai jos; detaliile complete în `registry.json`.
+
+### MSS-L15 — MSS 15m + intrare limit la 0,786 (armare 0,786)
+
+- **Mecanism:** Retragerea adâncă la 0,786 dintr-un picior 4h e zona unde cumpărătorii agresivi ai piciorului își apără pozițiile; MSS-ul confirmă că structura s-a întors, iar intrarea limit la 0,786 cumpără retestul zonei la prețul ei, nu la prețul confirmat (mai scump). Contrapartea: cei care au vândut retragerea și acoperă la reluarea piciorului. Geometrie: țintă la ~3,7R față de stopul dincolo de origine.
+- **Reguli:** Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Armare: retragerea pe timeframe-ul de trigger atinge 0,786 din picior. MSS: primul close peste ultimul pivot high confirmat (k=2) format după minimul retragerii — declanșează setup-ul, NU intrarea. Intrare: ordin limit la nivelul 0,786, umplut doar când prețul se întoarce la nivel (trecere strictă; marketable dacă open-ul e dincolo). Timpul nu contează: limitul rămâne valabil până la umplere, invalidare (close dincolo de originea piciorului) sau înlocuire de un setup nou. Stop: originea piciorului − 0,1×ATR14(trigger) (dincolo de origine). Țintă: extremul piciorului. Fără time-stop: ieșire doar la TP sau stop. Costuri maker (intrare limit + TP limit la fee maker; stop taker + slippage). Oglindă pentru short. Setup-urile moarte și limitele neumplute sunt jurnalizate cu motiv, fără trade.
+- **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.
+
+### MSS-L1H — MSS 1h + intrare limit la 0,786 (armare 0,786)
+
+- **Mecanism:** Retragerea adâncă la 0,786 dintr-un picior 4h e zona unde cumpărătorii agresivi ai piciorului își apără pozițiile; MSS-ul confirmă că structura s-a întors, iar intrarea limit la 0,786 cumpără retestul zonei la prețul ei, nu la prețul confirmat (mai scump). Contrapartea: cei care au vândut retragerea și acoperă la reluarea piciorului. Geometrie: țintă la ~3,7R față de stopul dincolo de origine.
+- **Reguli:** Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Armare: retragerea pe timeframe-ul de trigger atinge 0,786 din picior. MSS: primul close peste ultimul pivot high confirmat (k=2) format după minimul retragerii — declanșează setup-ul, NU intrarea. Intrare: ordin limit la nivelul 0,786, umplut doar când prețul se întoarce la nivel (trecere strictă; marketable dacă open-ul e dincolo). Timpul nu contează: limitul rămâne valabil până la umplere, invalidare (close dincolo de originea piciorului) sau înlocuire de un setup nou. Stop: originea piciorului − 0,1×ATR14(trigger) (dincolo de origine). Țintă: extremul piciorului. Fără time-stop: ieșire doar la TP sau stop. Costuri maker (intrare limit + TP limit la fee maker; stop taker + slippage). Oglindă pentru short. Setup-urile moarte și limitele neumplute sunt jurnalizate cu motiv, fără trade.
+- **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.
+
+### MSS-L4H — MSS 4h + intrare limit la 0,786 (armare 0,786)
+
+- **Mecanism:** Retragerea adâncă la 0,786 dintr-un picior 4h e zona unde cumpărătorii agresivi ai piciorului își apără pozițiile; MSS-ul confirmă că structura s-a întors, iar intrarea limit la 0,786 cumpără retestul zonei la prețul ei, nu la prețul confirmat (mai scump). Contrapartea: cei care au vândut retragerea și acoperă la reluarea piciorului. Geometrie: țintă la ~3,7R față de stopul dincolo de origine.
+- **Reguli:** Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Armare: retragerea pe timeframe-ul de trigger atinge 0,786 din picior. MSS: primul close peste ultimul pivot high confirmat (k=2) format după minimul retragerii — declanșează setup-ul, NU intrarea. Intrare: ordin limit la nivelul 0,786, umplut doar când prețul se întoarce la nivel (trecere strictă; marketable dacă open-ul e dincolo). Timpul nu contează: limitul rămâne valabil până la umplere, invalidare (close dincolo de originea piciorului) sau înlocuire de un setup nou. Stop: originea piciorului − 0,1×ATR14(trigger) (dincolo de origine). Țintă: extremul piciorului. Fără time-stop: ieșire doar la TP sau stop. Costuri maker (intrare limit + TP limit la fee maker; stop taker + slippage). Oglindă pentru short. Setup-urile moarte și limitele neumplute sunt jurnalizate cu motiv, fără trade.
+- **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.
+
