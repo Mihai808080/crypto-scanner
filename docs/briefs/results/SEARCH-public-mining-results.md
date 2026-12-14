@@ -1,5 +1,11 @@
 # SEARCH-public-mining — rezultate lot 1
 
+> **Reconciliere (14 decembrie 2026):** minarea a rulat în paralel cu lotul 1
+> SEARCH; contorul propriu al lotului de minare e 21→38, dar contorul
+> cumulativ corect al programului este **62** (45 lotul 1 + 17 minare).
+> Holm aplicat per lot, conform brief-urilor; 0 câștigători în ambele loturi.
+
+
 Data: 14 decembrie 2026. Brief: `docs/briefs/SEARCH-public-mining.md` (în cadrul `SEARCH-program.md`).
 Livrabile: `docs/search/mining-lot-1.md` (minare), `docs/search/registry.{md,json}` (comis înainte de orice rulare pe date),
 `docs/search/SEARCH-mde.json` (comis înainte de OOS), `docs/search/results/lot-1.md` (raport complet), jurnale de semnale
