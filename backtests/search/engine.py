@@ -149,7 +149,11 @@ def resolve_ladder(d, bars, e, cap, ev, hyp, funding):
         return None
     if reason is None:
         m = last
-        reason, px, exit_idx, exit_ts = "PERIOD_END", bars[m]["c"], m, bars[m]["t"] + step
+        if cap < len(bars) - 1:
+            # setup înlocuit de următorul eveniment: poziția se închide la close-ul barei-cap (ieșire de strategie)
+            reason, px, exit_idx, exit_ts = "SUPERSEDED", bars[m]["c"], m, bars[m]["t"] + step
+        else:
+            reason, px, exit_idx, exit_ts = "PERIOD_END", bars[m]["c"], m, bars[m]["t"] + step
     num = den = gnum = fnum = feenum = slipnum = 0.0
     fee_out, slip_out = (MAKER_FEE, 0.0) if exit_kind == "maker" else (FEE, SLIP)
     for (m, entry_px, kind, w) in fills:
