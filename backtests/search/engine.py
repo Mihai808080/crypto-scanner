@@ -142,13 +142,16 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
                     reasons.append("bad_geometry")
                 risk_px = abs(entry_est - ev["stop_px"])
             row["entry"], row["stop"] = entry_est, entry_est - d * risk_px
-            row["sl_pct"] = risk_px / entry_est
-            row["cost_r"] = gate_cost_r(model, row["sl_pct"])
-            row["cost_r_true"] = true_cost_r(model, row["sl_pct"])
-            if row["sl_pct"] < MIN_STOP_PCT:
-                reasons.append("stop_too_tight")
-            if row["cost_r"] > COST_GATE_R:
-                reasons.append("cost")
+            if risk_px <= 0:  # eveniment fără stop structural (ex. setup mort) — fără geometrie de risc
+                reasons.append("bad_geometry")
+            else:
+                row["sl_pct"] = risk_px / entry_est
+                row["cost_r"] = gate_cost_r(model, row["sl_pct"])
+                row["cost_r_true"] = true_cost_r(model, row["sl_pct"])
+                if row["sl_pct"] < MIN_STOP_PCT:
+                    reasons.append("stop_too_tight")
+                if row["cost_r"] > COST_GATE_R:
+                    reasons.append("cost")
             tp = ev.get("tp_px")
             if tp is not None and not ((tp > entry_est) if d == 1 else (tp < entry_est)):
                 reasons.append("bad_geometry")

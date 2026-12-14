@@ -33,13 +33,17 @@ ATR_PCT_PRIOR = {"1d": 0.035, "4h": 0.012, "1h": 0.006, "15m": 0.003, "5m": 0.00
 
 def _h(hid, name, family, tf, signal, params, stop_mult, mechanism, rules, *, max_bars=None, cost_model="taker",
        reenter=False, months=None, needs_funding=False, exit_text="", ctx_tf=None, prior_sl_pct=None):
-    return {
+    d = {
         "id": hid, "name": name, "family": family, "tf": tf, "step": STEP_MS[tf], "signal": signal,
         "params": params, "stop_mult": stop_mult, "max_bars": max_bars, "cost_model": cost_model,
         "reenter_at_exit_open": reenter, "months": months or DATASETS[tf]["months"],
         "needs_funding": needs_funding, "mechanism": mechanism, "rules": rules, "exit_text": exit_text,
-        "ctx_tf": ctx_tf, "prior_sl_pct": prior_sl_pct,
     }
+    if ctx_tf is not None:
+        d["ctx_tf"] = ctx_tf
+    if prior_sl_pct is not None:
+        d["prior_sl_pct"] = prior_sl_pct
+    return d
 
 
 TREND_MECH = ("Trend-following: câștigul vine din persistența mișcărilor mari (herding, ajustare lentă a pozițiilor, "
