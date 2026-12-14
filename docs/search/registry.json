@@ -9,7 +9,7 @@
   "slip_per_market_leg": 0.0002,
   "structural_cost_r": 0.35
  },
- "counter_end": 64,
+ "counter_end": 65,
  "counter_start": 21,
  "datasets": {
   "15m": {
@@ -42,6 +42,8 @@
   "lane": "câștigătorii intră DOAR în lane-ul exploratoriu v2 (sizing 0), porți PB6-live; maker (M6, X1) se judecă și se etichetează separat",
   "lot2_multiplicity": "CÂȘTIGĂTOR lotul 2 = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului 2 (m = 2); sensibilitate raportată la m = 64 (contor cumulativ). Aceleași porți ca lotul 1.",
   "lot2_source": "MSS1: video YouTube 100XClub 'BITCOIN RALLY OR CRASH — THESE LEVELS DECIDE' (reguli extrase, nu cifre). MSS2: rafinarea lui Mihai (zona Fibonacci 0,68–0,70, MSS 15m, context 4h).",
+  "lot3_multiplicity": "CÂȘTIGĂTOR lotul 3 = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului 3 (m = 1); sensibilitate raportată la m = 65 (contor cumulativ). Aceleași porți ca lotul 1.",
+  "lot3_source": "MSS3: decizia lui Mihai (14 decembrie 2026) după respingerea MSS1/MSS2 — același setup ca MSS2, trigger și entry pe 1h în loc de 15m.",
   "multiplicity": "CÂȘTIGĂTOR = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului (m = 24, FWER 0,05, p-valori bilaterale din SE cluster-robust pe zi, df=G−1; ipotezele fără OOS au p=1). Se raportează și sensibilitatea la m = 45 (contor cumulativ). Fals-pozitive așteptate raportate.",
   "structural_flag": "mediana cost_R complet (scenariu pesimist de ieșire) pe TOATE semnalele loggate în antrenare > 0.35; estimarea a priori de mai jos e o presupunere de volatilitate, cea măsurată e în SEARCH-mde.json",
   "verdict": "ca PB2–PB6 (stats.decide): SUB-POWERED dacă n_OOS < max(100, n necesar); ACCEPTAT dacă mean>0 ȘI CI95 jos (cluster-zi)>0 ȘI mean > MDE_R(n); altfel RESPINS"
@@ -1265,9 +1267,42 @@
    "step": 900000,
    "stop_mult": 0.0,
    "tf": "15m"
+  },
+  {
+   "cost_model": "taker",
+   "ctx_tf": "4h",
+   "exit_text": "TP la extremul piciorului 4h / stop structural / time-stop 72 bare 1h",
+   "family": "smc_mss",
+   "id": "MSS3",
+   "label": "taker",
+   "lot": 3,
+   "max_bars": 72,
+   "mechanism": "Același mecanism ca MSS2 (retragere adâncă în picior 4h + schimbare de structură), dar MSS-ul pe 1h filtrează zgomotul de 15m: o schimbare de structură pe 1h cere deplasare reală, nu un wick. Contrapartea: cei care vând retragerea în continuare și sunt forțați să acopere la reluarea piciorului.",
+   "months": 36,
+   "name": "MSS pe 1h din zona Fibonacci 0,68–0,70: picior 4h, MSS 1h",
+   "needs_funding": false,
+   "params": {
+    "expiry_bars": 72,
+    "min_idx": 300,
+    "min_leg_atr": 1.0,
+    "pivot_k_ctx": 3,
+    "pivot_k_trig": 2,
+    "retrace": 0.68,
+    "stop_buf_atr": 0.1
+   },
+   "prior_atr_pct": 0.006,
+   "prior_cost_r_true": 0.11666666666666668,
+   "prior_sl_pct": 0.012,
+   "prior_structural": false,
+   "reenter_at_exit_open": false,
+   "rules": "Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare; piciorul e cunoscut abia la închiderea barei 4h de confirmare. Retragere urmărită pe 1h de la bara 4h a extremului: zona atinsă când low1h ≤ extrem − 0,68×înălțime. MSS (1h): primul close peste ultimul pivot high confirmat (k=2) format după minimul retragerii. Entry: open-ul barei 1h următoare (taker). Stop: minimul retragerii − 0,1×ATR14(1h). Țintă: extremul piciorului 4h. Time-stop: 72 bare 1h (3 zile). Invalidare: close 1h sub originea piciorului. Expirare: 72 bare 1h de la confirmarea piciorului fără MSS. Un setup per picior; picior nou înlocuiește setup-ul neumplut. Oglindă pentru short. Setup-urile moarte sunt jurnalizate cu motiv, fără trade. Singura diferență față de MSS2: timeframe-ul de trigger/entry (1h vs 15m).",
+   "signal": "mss_retrace",
+   "step": 3600000,
+   "stop_mult": 0.0,
+   "tf": "1h"
   }
  ],
- "lot": "1 + mining-1 + 2",
+ "lot": "1 + mining-1 + 2 + 3",
  "mining": {
   "counter_after_own_lot": 38,
   "counter_before": 21,
@@ -1440,7 +1475,7 @@
   ],
   "spec_sha256": "5d5a2f1de98ce69f"
  },
- "n_lot": 43,
+ "n_lot": 44,
  "program": "SEARCH",
  "symbols": [
   "BTCUSDT",
