@@ -129,6 +129,15 @@ PB6_N_EXIT = 10             # canal de ieșire (invers)
 PB6_STOP_ATR_MULT = 2.0     # stop = entry ∓ 2×ATR(14, 4h)
 PB6_MIN_STOP_PCT = 0.0015   # stop minim 0,15%
 PB6_COST_GATE_R = 0.25      # poartă de cost (cost_R > 0,25 → suprimat)
+
+# PB6X — univers extins (decizia lui Mihai, 2026-12-14): top 50 lichide =
+# cele 12 PB6 (lane core, verdict de promovare) + 38 extinse (lane separat,
+# posterior propriu, absolvire per monedă). Metodologie de selecție (înghețată
+# la 2026-12-14): clasament după volumul cotat median pe 30 de zile (Binance
+# spot, lumânări 1d), istoric ≥90 zile, stablecoins și duplicate wrapped
+# excluse. Lista se reîmprospătează doar la decizia lui Mihai — schimbarea
+# universului nu e o decizie tăcută a codului.
+PB6X_SYMBOLS = ['ZECUSDT', 'FTMUSDT', 'PEPEUSDT', 'UNIUSDT', 'ENAUSDT', 'EOSUSDT', 'SUIUSDT', 'TAOUSDT', 'AAVEUSDT', 'PUMPUSDT', 'WLDUSDT', 'INJUSDT', 'ZROUSDT', 'TRUMPUSDT', 'BCHUSDT', 'XLMUSDT', 'GRAMUSDT', 'WLFIUSDT', 'HBARUSDT', 'ASTERUSDT', 'OMNIUSDT', 'XPLUSDT', 'ONDOUSDT', 'STRKUSDT', 'DARUSDT', 'FILUSDT', 'LOKAUSDT', 'ICPUSDT', 'RENUSDT', 'BLZUSDT', 'MARSCOINUSDT', 'TIAUSDT', 'SKYUSDT', 'BAKEUSDT', 'RENDERUSDT', 'ELFUSDT', 'OMUSDT', 'DASHUSDT']
 PB6_FEE = 0.0005            # per leg, ca în backtest
 PB6_SLIP = 0.0002           # per leg, ca în backtest (poarta de cost)
 PB6_MIN_BARS = pb6_signals.MIN_BARS
@@ -145,6 +154,7 @@ def pb6_donchian(symbol, bars4h, now_ms=None):
     Întoarce None fără breakout (sau fără istoric suficient); altfel un Signal
     în care motivele de suprimare ale detectorului stau în
     context["suppress"] (ema_filter, stop_too_tight, cost_gate) — rândul se
+
     jurnalizează oricum (jurnal orb). `position_open` îl adaugă apelantul,
     care știe starea jurnalului. entry_ref = close-ul barei de semnal (doar
     referință; prețul executabil = open-ul barei următoare, completat de

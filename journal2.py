@@ -309,7 +309,7 @@ def pb6_exit_bar_ts(row):
     return row["exitTs"] - PB6_H4_MS if row.get("exitReason") == "STOP" else row["exitTs"]
 
 
-def pb6_position_open(rows, sym, bar_ts):
+def pb6_position_open(rows, sym, bar_ts, playbook="PB6"):
     """True dacă există o poziție PB6 deschisă pe `sym` la bara de semnal `bar_ts`.
 
     Doar rândurile tranzacționate (gates.allowed) contează — cele suprimate
@@ -318,7 +318,7 @@ def pb6_position_open(rows, sym, bar_ts):
     (identic cu `i < open_until` din backtests/pb6/sim.py).
     """
     for r in rows or []:
-        if r.get("v") != 2 or r.get("playbook") != "PB6" or r.get("sym") != sym:
+        if r.get("v") != 2 or r.get("playbook") != playbook or r.get("sym") != sym:
             continue
         if not (r.get("gates") or {}).get("allowed") or r.get("barTs", 0) >= bar_ts:
             continue
@@ -598,7 +598,7 @@ def resolve_pending(rows, bars_fn, funding_fn, fee_per_side=0.0005, slip_fn=None
             if row.get("playbook") == "PB1":
                 out = resolve_sfp_row(row, bars, funding,
                                       fee_per_side=fee_per_side, slip_pct=slip)
-            elif row.get("playbook") == "PB6":
+            elif row.get("playbook") in ("PB6", "PB6X"):
                 out = resolve_pb6_row(row, bars, funding,
                                       fee_per_side=fee_per_side, slip_pct=slip)
             else:
@@ -649,6 +649,11 @@ def default_state():
         "pb6_seen": {},            # sym -> open-ul ultimei bare 4h evaluate de PB6
         "pb6_retry": {},           # sym -> ms ultima încercare fără bară nouă
         "pb6_status": {},          # ultimul status al porților forward PB6
+        "pb6x_seen": {},           # ca pb6_seen, pentru lane-ul extins PB6X
+        "pb6x_retry": {},
+        "pb6x_status": {},
+        "pb6x_alerted": {},        # dedupe alerte PB6X (chei id:entry / id:exit)
+        "pb6x_graduated": {},      # monede PB6X raportate ca absolvente (o dată)
     }
 
 

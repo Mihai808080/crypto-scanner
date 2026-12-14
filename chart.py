@@ -98,7 +98,7 @@ def render_pb6_chart(bars, row, kind="entry"):
             s.set_color("#444")
         ax.grid(color="#2a3138", lw=.5)
         when = dt(bars[sig_i]["t"])
-        ax.set_title(f"PB6 EXPLORATORIU — {sym} {'SHORT' if d == -1 else 'LONG'} · semnal {when} (4h)\n"
+        ax.set_title(f"{row.get('playbook', 'PB6')} EXPLORATORIU — {sym} {'SHORT' if d == -1 else 'LONG'} · semnal {when} (4h)\n"
                      "Strategie nevalidată, pe hârtie (sizing 0)", color="white", fontsize=11)
         ax.legend(loc="lower left", fontsize=8.5, facecolor="#1a2027", labelcolor="#ddd")
         ax.set_xlim(-1, len(W) + 6)
