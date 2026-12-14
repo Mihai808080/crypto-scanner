@@ -104,7 +104,8 @@ def write_registry():
 LOTS = {2: (H.HYPOTHESES_LOT2, H.BY_ID_LOT2, H.COUNTER_START_LOT2, H.N_LOT2, H.COUNTER_END_LOT2),
         3: (H.HYPOTHESES_LOT3, H.BY_ID_LOT3, H.COUNTER_START_LOT3, H.N_LOT3, H.COUNTER_END_LOT3),
         4: (H.HYPOTHESES_LOT4, H.BY_ID_LOT4, H.COUNTER_START_LOT4, H.N_LOT4, H.COUNTER_END_LOT4),
-        5: (H.HYPOTHESES_LOT5, H.BY_ID_LOT5, H.COUNTER_START_LOT5, H.N_LOT5, H.COUNTER_END_LOT5)}
+        5: (H.HYPOTHESES_LOT5, H.BY_ID_LOT5, H.COUNTER_START_LOT5, H.N_LOT5, H.COUNTER_END_LOT5),
+        6: (H.HYPOTHESES_LOT6, H.BY_ID_LOT6, H.COUNTER_START_LOT6, H.N_LOT6, H.COUNTER_END_LOT6)}
 
 
 def write_registry_lot(lot):
@@ -138,6 +139,10 @@ def write_registry_lot(lot):
         reg["decision_rules"]["lot4_source"] = (
             "MSS4: decizia lui Mihai (14 decembrie 2026) după MSS3 — același setup, trigger și entry pe 4h; "
             "ultima treaptă a scării 15m → 1h → 4h.")
+    if lot == 6:
+        reg["decision_rules"]["lot6_source"] = (
+            "Designul lui Mihai (14 decembrie 2026, confirmat pe imagine): scară DCA 0,5 (1u) / 0,618 (2u) / "
+            "0,786 (3u) după MSS, armare 0,786, stop dincolo de origine, fără expirare/time-stop.")
     if lot == 5:
         reg["decision_rules"]["lot5_source"] = (
             "Designul lui Mihai (14 decembrie 2026): armare la 0,786; MSS declanșează setup-ul; intrarea doar când "
@@ -280,7 +285,7 @@ def main(argv=None):
     ap.add_argument("--end-ms", type=int)
     ap.add_argument("--cache", default=CACHE)
     ap.add_argument("--out", default=None, help="director de ieșire (implicit docs/search)")
-    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3, 4, 5])
+    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3, 4, 5, 6])
     a = ap.parse_args(argv)
     if a.synthetic:
         out_docs = a.out or os.path.join(ROOT, "backtests", "search", "out_dry")

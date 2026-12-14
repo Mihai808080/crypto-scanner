@@ -312,3 +312,40 @@ def _l786(hid, tf, prior_sl):
 
 HYPOTHESES_LOT5 = [_l786("MSS-L15", "15m", 0.006), _l786("MSS-L1H", "1h", 0.008), _l786("MSS-L4H", "4h", 0.012)]
 BY_ID_LOT5 = {h["id"]: h for h in HYPOTHESES_LOT5}
+
+
+# -------------------------------------------------------------------------------------------------- lotul 6
+# Scară DCA pe Fibonacci (designul lui Mihai, 14 decembrie 2026, confirmat pe imagine): armare 0,786, MSS
+# declanșează, intrări la întoarcere prin 0,5 (1 unitate), 0,618 (2), 0,786 (3); stop dincolo de origine;
+# țintă extremul piciorului; fără expirare/time-stop. Timeframe-uri: 15m, 1h, 4h.
+COUNTER_START_LOT6 = 69
+N_LOT6 = 3
+COUNTER_END_LOT6 = COUNTER_START_LOT6 + N_LOT6
+
+DCA_MECH = ("Aceeași zonă ca lotul 5, dar intrarea e distribuită pe scară: prețul mediu de intrare se îmbunătățește "
+            "pe măsură ce retragerea se adâncește spre 0,786, unde unitățile sunt cele mai multe. Contrapartea: "
+            "vânzătorii retragerii forțați să acopere la reluarea piciorului. Scara cumpără mai mult exact unde "
+            "geometria e mai bună (aproape de stop, departe de țintă).")
+DCA_RULES = ("Picior 4h: pivot low confirmat (k=3) → pivot high confirmat (k=3), înălțime ≥ 1,0×ATR14(4h) la confirmare. "
+             "Armare: retragerea pe timeframe-ul de trigger atinge 0,786. MSS: primul close peste ultimul pivot high "
+             "confirmat (k=2) format după minimul retragerii — declanșează scara, NU intră. Scară: limit la 0,5 "
+             "(1 unitate), 0,618 (2 unități), 0,786 (3 unități); fiecare nivel se umple o dată când prețul se întoarce "
+             "prin el (trecere strictă; marketable dacă open-ul e dincolo). Timpul nu contează: scara rămâne valabilă "
+             "până la TP, stop, invalidare (close dincolo de originea piciorului → ieșire la open-ul următor pentru "
+             "unitățile umplute, restul anulate) sau înlocuire de un setup nou. Stop comun: originea piciorului "
+             "− 0,1×ATR14(trigger). Țintă comună: extremul piciorului. Fără time-stop. R = medie ponderată pe risc "
+             "(Σ w·risc·R / Σ w·risc); costuri maker per umplere (TP maker; stop taker + slippage). Ordine "
+             "conservatoare pe bară: TP iese fără umpleri noi; umplerile barei se iau înaintea stopului. Oglindă "
+             "pentru short. Scările fără nicio umplere sunt jurnalizate, fără trade.")
+
+def _dca(hid, tf, prior_sl):
+    return _h(hid, f"DCA Fibonacci {tf}: MSS + scară 0,5/0,618/0,786 (1/2/3)", "smc_mss", tf, "mss_retrace",
+              {"retrace": 0.786, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
+               "stop_buf_atr": 0.1, "expiry_bars": 1000000, "min_idx": 300,
+               "entry_mode": "ladder786", "limit_bars": 1000000},
+              stop_mult=0.0, max_bars=0, cost_model="maker", ctx_tf="4h", prior_sl_pct=prior_sl,
+              mechanism=DCA_MECH, rules=DCA_RULES,
+              exit_text="TP comun la extremul piciorului / stop comun dincolo de origine / fără time-stop")
+
+HYPOTHESES_LOT6 = [_dca("DCA-15", "15m", 0.006), _dca("DCA-1H", "1h", 0.008), _dca("DCA-4H", "4h", 0.012)]
+BY_ID_LOT6 = {h["id"]: h for h in HYPOTHESES_LOT6}
