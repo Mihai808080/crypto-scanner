@@ -43,6 +43,12 @@ SFP_SYMBOLS = [
     for s in os.environ.get("SFP_SYMBOLS", "DOGEUSDT,SOLUSDT").split(",")
     if s.strip()
 ]
+# Alertele SFP (Playbook 1) sunt OPRITE implicit din 14 decembrie 2026:
+# backtestul PB1X (12 simboluri x 36 luni, costuri complete) a contrazis
+# validarea originala (DOGE -0,484R vs +0,29R) - decizia lui Mihai.
+# SFP continua sa fie jurnalizat in v2 (PB1, sizing 0), fara alerte.
+# Reactivare: SFP_ALERTS=1.
+SFP_ALERTS = os.environ.get("SFP_ALERTS", "0") == "1"
 # RUN_ONCE=1 → o singură trecere apoi ieși (pentru cron / GitHub Actions).
 # Gol/0 → bucla clasică while-True (pentru rulare pe server always-on / local).
 RUN_ONCE = os.environ.get("RUN_ONCE", "") == "1"
@@ -1954,9 +1960,12 @@ def scan_pass():
             alert_symbol(ev, uni)
     # SFP dedicat (Playbook 1) — rulează doar în ferestrele Londra/NY open;
     # în afara lor, scan_sfp iese imediat, fără apeluri API.
-    for sym in SFP_SYMBOLS:
-        sfp.scan_sfp(sym, _make_sfp_send(sym))
-        time.sleep(1)
+    # Alertele SFP sunt oprite implicit (SFP_ALERTS=0, decizia 2026-12-14
+    # după PB1X); jurnalizarea SFP continuă în v2, nu aici.
+    if SFP_ALERTS:
+        for sym in SFP_SYMBOLS:
+            sfp.scan_sfp(sym, _make_sfp_send(sym))
+            time.sleep(1)
 
     # Forward test: scanul universului (o dată per bară) + evaluarea semnalelor
     # deja logate. Ambele sunt izolate în try — o problemă aici nu trebuie să
@@ -1974,7 +1983,8 @@ def scan_pass():
 def main():
     log.info("═" * 50)
     log.info(f"Confluence + SFP Scanner — pornit ({'RUN_ONCE' if RUN_ONCE else 'loop'})")
-    log.info(f"Min CS Score: {MIN_SCORE} | SFP: {', '.join(SFP_SYMBOLS)}")
+    log.info(f"Min CS Score: {MIN_SCORE} | SFP: {', '.join(SFP_SYMBOLS)} | "
+             f"alerte SFP: {'ACTIVE' if SFP_ALERTS else 'OPRITE (PB1X 2026-12-14)'}")
     log.info("═" * 50)
 
     if not TG_TOKEN or not TG_CHAT_ID:
@@ -1985,7 +1995,9 @@ def main():
         ok = send_telegram(
             "✅ <b>Test crypto-scanner</b>\n"
             "Scannerul e conectat și rulează pe GitHub Actions.\n"
-            "Vei primi: 📊 alerte CONTEXT (confluence) și 🎯 alerte SETUP (SFP)."
+            ("Vei primi: 📊 alerte CONTEXT (confluence) și 🎯 alerte SETUP (SFP)."
+             if SFP_ALERTS else
+             "Vei primi: 📊 alerte CONTEXT (confluence). Alertele SFP sunt oprite.")
         )
         log.info(f"Mesaj de test trimis: {ok}")
         return
