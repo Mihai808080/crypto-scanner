@@ -101,38 +101,47 @@ def write_registry():
     print(f"Registru scris: {registry_path()} ({H.N_LOT} ipoteze, contor {H.COUNTER_START}→{H.COUNTER_END})")
 
 
-def write_registry_lot2():
-    """Lotul 2: adaugă ipotezele MSS peste registrul existent (lotul 1 + minare rămân înghețate)."""
+LOTS = {2: (H.HYPOTHESES_LOT2, H.BY_ID_LOT2, H.COUNTER_START_LOT2, H.N_LOT2, H.COUNTER_END_LOT2),
+        3: (H.HYPOTHESES_LOT3, H.BY_ID_LOT3, H.COUNTER_START_LOT3, H.N_LOT3, H.COUNTER_END_LOT3)}
+
+
+def write_registry_lot(lot):
+    """Adaugă ipotezele lotului peste registrul existent (loturile anterioare rămân înghețate)."""
+    hyps_lot, _, c_start, n_lot, c_end = LOTS[lot]
     reg = read_json(registry_path())
     existing = {h["id"] for h in reg["hypotheses"]}
-    for h in H.HYPOTHESES_LOT2:
+    for h in hyps_lot:
         if h["id"] in existing:
-            sys.exit(f"REFUZ: {h['id']} există deja în registru — lotul 2 e deja înghețat.")
+            sys.exit(f"REFUZ: {h['id']} există deja în registru — lotul {lot} e deja înghețat.")
         sl = h["prior_sl_pct"]
         reg["hypotheses"].append(dict(h, prior_atr_pct=H.ATR_PCT_PRIOR[h["tf"]], prior_sl_pct=sl,
                                       prior_cost_r_true=engine.true_cost_r(h["cost_model"], sl),
                                       prior_structural=engine.true_cost_r(h["cost_model"], sl) > STRUCTURAL_COST_R,
-                                      label="taker", lot=2))
-    reg["counter_end"] = H.COUNTER_END_LOT2
+                                      label="taker", lot=lot))
+    reg["counter_end"] = c_end
     reg["n_lot"] = len(reg["hypotheses"])
-    reg["lot"] = "1 + mining-1 + 2"
-    reg["decision_rules"]["lot2_multiplicity"] = (
-        f"CÂȘTIGĂTOR lotul 2 = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului 2 (m = {H.N_LOT2}); "
-        f"sensibilitate raportată la m = {H.COUNTER_END_LOT2} (contor cumulativ). Aceleași porți ca lotul 1.")
-    reg["decision_rules"]["lot2_source"] = (
-        "MSS1: video YouTube 100XClub 'BITCOIN RALLY OR CRASH — THESE LEVELS DECIDE' (reguli extrase, nu cifre). "
-        "MSS2: rafinarea lui Mihai (zona Fibonacci 0,68–0,70, MSS 15m, context 4h).")
+    reg["lot"] = "1 + mining-1 + 2 + 3" if lot == 3 else "1 + mining-1 + 2"
+    reg["decision_rules"][f"lot{lot}_multiplicity"] = (
+        f"CÂȘTIGĂTOR lotul {lot} = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului {lot} (m = {n_lot}); "
+        f"sensibilitate raportată la m = {c_end} (contor cumulativ). Aceleași porți ca lotul 1.")
+    if lot == 2:
+        reg["decision_rules"]["lot2_source"] = (
+            "MSS1: video YouTube 100XClub 'BITCOIN RALLY OR CRASH — THESE LEVELS DECIDE' (reguli extrase, nu cifre). "
+            "MSS2: rafinarea lui Mihai (zona Fibonacci 0,68–0,70, MSS 15m, context 4h).")
+    if lot == 3:
+        reg["decision_rules"]["lot3_source"] = (
+            "MSS3: decizia lui Mihai (14 decembrie 2026) după respingerea MSS1/MSS2 — același setup ca MSS2, "
+            "trigger și entry pe 1h în loc de 15m.")
     with open(registry_path(), "w") as f:
         json.dump(reg, f, indent=1, ensure_ascii=False, sort_keys=True)
         f.write("\n")
     with open(os.path.join(DOCS, "registry.md"), "a") as f:
-        f.write("\n\n---\n\n## Lotul 2 — MSS + retragere (14 decembrie 2026)\n\n")
-        f.write(f"Contor: {H.COUNTER_START_LOT2} → {H.COUNTER_END_LOT2}. Sursă: video 100XClub (MSS1) + "
-                "rafinarea lui Mihai (MSS2). Reguli înghețate mai jos; detaliile complete în `registry.json`.\n\n")
-        for h in H.HYPOTHESES_LOT2:
+        f.write(f"\n\n---\n\n## Lotul {lot} — MSS + retragere (14 decembrie 2026)\n\n")
+        f.write(f"Contor: {c_start} → {c_end}. Reguli înghețate mai jos; detaliile complete în `registry.json`.\n\n")
+        for h in hyps_lot:
             f.write(f"### {h['id']} — {h['name']}\n\n- **Mecanism:** {h['mechanism']}\n- **Reguli:** {h['rules']}\n"
                     f"- **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.\n\n")
-    print(f"Registru lotul 2 scris: contor {H.COUNTER_START_LOT2}→{H.COUNTER_END_LOT2}")
+    print(f"Registru lotul {lot} scris: contor {c_start}→{c_end}")
 
 
 # ----------------------------------------------------------------------------------------------- simulare
@@ -260,7 +269,7 @@ def main(argv=None):
     ap.add_argument("--end-ms", type=int)
     ap.add_argument("--cache", default=CACHE)
     ap.add_argument("--out", default=None, help="director de ieșire (implicit docs/search)")
-    ap.add_argument("--lot", type=int, default=1, choices=[1, 2])
+    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3])
     a = ap.parse_args(argv)
     if a.synthetic:
         out_docs = a.out or os.path.join(ROOT, "backtests", "search", "out_dry")
@@ -271,8 +280,8 @@ def main(argv=None):
             sys.exit("Specifică --stage registry|mde|oos (sau --synthetic).")
         stages = [a.stage]
     if "registry" in stages:
-        if a.lot == 2:
-            write_registry_lot2()
+        if a.lot >= 2:
+            write_registry_lot(a.lot)
         else:
             write_registry()
         return
@@ -303,8 +312,10 @@ def main(argv=None):
         for ev in data.ACCESS_LOG:
             print("  acces:", ev)
         return
-    hyps = list(H.HYPOTHESES_LOT2) if a.lot == 2 else list(H.HYPOTHESES)
-    by_id = H.BY_ID_LOT2 if a.lot == 2 else H.BY_ID
+    if a.lot >= 2:
+        hyps, by_id = list(LOTS[a.lot][0]), LOTS[a.lot][1]
+    else:
+        hyps, by_id = list(H.HYPOTHESES), H.BY_ID
     fp = {tf: data.fingerprint(ds[tf]) for tf in ds}
     gaps = {tf: {s: data.count_gaps(d["rows"], H.STEP_MS[tf]) for s, d in ds[tf].items()} for tf in ds}
 
@@ -352,15 +363,15 @@ def main(argv=None):
                 m = mde_entry(by_id[hid], lg, tr, b, st)
                 m["end_ms"] = en
                 mde["hypotheses"][hid] = m
-        if a.lot == 2 and not a.synthetic:
+        if a.lot >= 2 and not a.synthetic:
             full = read_json(mde_file) if os.path.exists(mde_file) else {}
-            full["lot2"] = mde
+            full[f"lot{a.lot}"] = mde
             mde = full
         with open(mde_file, "w") as f:
             json.dump(mde, f, indent=1, ensure_ascii=False, sort_keys=True)
             f.write("\n")
         print(f"MDE scris: {mde_file}")
-        mde = mde["lot2"] if a.lot == 2 and not a.synthetic else mde
+        mde = mde[f"lot{a.lot}"] if a.lot >= 2 and not a.synthetic else mde
         for hid in (h["id"] for h in hyps):
             m = mde["hypotheses"].get(hid)
             if m:
@@ -371,10 +382,10 @@ def main(argv=None):
 
     if "oos" in stages:
         mde = read_json(mde_file)
-        if a.lot == 2 and not a.synthetic:
-            if "lot2" not in mde:
-                sys.exit("REFUZ: lipsește secțiunea lot2 din SEARCH-mde.json — rulează întâi --stage mde --lot 2.")
-            mde = mde["lot2"]
+        if a.lot >= 2 and not a.synthetic:
+            if f"lot{a.lot}" not in mde:
+                sys.exit(f"REFUZ: lipsește secțiunea lot{a.lot} din SEARCH-mde.json — rulează întâi --stage mde --lot {a.lot}.")
+            mde = mde[f"lot{a.lot}"]
             end_ms = mde["end_ms"]
         if a.synthetic is False:
             if mde["registry_sha256"] != reg_sha:
@@ -399,7 +410,7 @@ def main(argv=None):
                 results[hid] = {"log": lg, "trades": tr, "consumed": cons, "bounds": b, "start": st, "end": en}
         md, sig_files = report.build(results, mde, reg=read_json(reg_file), fp=fp, gaps=gaps, parity=par,
                                      access_log=data.ACCESS_LOG, iso=iso, synthetic=a.synthetic,
-                                     m_lot=(H.N_LOT2 if a.lot == 2 else None), lot_label=a.lot,
+                                     m_lot=(LOTS[a.lot][3] if a.lot >= 2 else None), lot_label=a.lot,
                                      order_ids=[h["id"] for h in hyps])
         res_dir = os.path.join(out_docs, "results")
         os.makedirs(os.path.join(res_dir, "signals"), exist_ok=True)
