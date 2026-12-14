@@ -367,7 +367,7 @@ class TestScanFaraAlerte(unittest.TestCase):
         # detectorul/jurnalizarea nu trimit nimic; alertele PB6 trec doar
         # prin helperii informativi etichetați exploratoriu
         self.assertNotIn("send_telegram", inspect.getsource(v2_scan._pb6_apply_bar))
-        scan_src = inspect.getsource(v2_scan._scan_pb6)
+        scan_src = inspect.getsource(v2_scan._scan_pb6_lane)
         self.assertIn("_pb6_send_entry_alert", scan_src)
         self.assertNotIn("build_pb1_message", scan_src)
         self.assertIn("EXPLORATORIU", inspect.getsource(v2_scan.build_pb6_entry_message))
