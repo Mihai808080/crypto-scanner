@@ -168,6 +168,10 @@ class TestAlertFlow(_LoopBase):
 
 class TestContextAndLoop(_LoopBase):
     def test_context_snapshot_once_per_4h_bar(self):
+        # PB6 (activ implicit) face propriile fetch-uri 4h; aici măsurăm doar snapshot-ul de context
+        patcher = mock.patch.dict(os.environ, {"V2_PB6": "0"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         state = journal2.default_state()
         v2_scan.loop_iteration(state, NOW_IN)
         calls_4h = [c for c in self.get_bars.call_args_list if c.args[1] == "4h"]
