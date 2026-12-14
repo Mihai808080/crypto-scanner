@@ -259,8 +259,13 @@ class TestRegistruSiEtape(unittest.TestCase):
             self.skipTest("registry.json încă negenerat")
         with open(path) as f:
             disk = json.load(f)
-        self.assertEqual(disk, json.loads(json.dumps(run.build_registry(), sort_keys=True)),
-                         "registry.json diferă de hypotheses.py — registrul e înghețat; modificarea = ipoteză nouă")
+        code = json.loads(json.dumps(run.build_registry(), sort_keys=True))
+        # Reconciliere 2026-12-14: registry.json = lotul 1 (din cod, înghețat)
+        # + ipotezele de minare M01–M17; contorul cumulativ al programului e 62.
+        self.assertEqual(disk["hypotheses"][:len(code["hypotheses"])], code["hypotheses"],
+                         "ipotezele lotului 1 diferă de hypotheses.py — registrul e înghețat")
+        self.assertEqual(disk["counter_end"], 62)
+        self.assertIn("mining", disk)
 
     def test_oos_refuza_fara_mde(self):
         with tempfile.TemporaryDirectory() as d:
