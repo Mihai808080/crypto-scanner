@@ -88,3 +88,24 @@ Telegram, interzis pentru PB6 în această fază).
   poarta de cost folosește 0,02%/leg ca în backtest, pentru paritate.
 - Backtestul închide pozițiile deschise la sfârșitul datelor (`period_end`); în
   live nu există așa ceva — poziția rămâne deschisă până la ieșire.
+
+## PB6X — lane extins top-50 (14 decembrie 2026)
+
+La cererea lui Mihai, Donchian rulează și pe un univers extins, într-un
+**lane separat** (`playbook=PB6X`), ca verdictul core pe 12 monede să
+rămână curat:
+
+- **Univers:** cele 12 core (PB6) + 38 extinse = top 50 lichide. Selecția
+  celor 38 (înghețată la 2026-12-14, `playbooks.PB6X_SYMBOLS`): clasament
+  după volumul cotat median pe 30 de zile (Binance spot, 1d), istoric
+  ≥90 zile, stablecoins și duplicate wrapped excluse. Lista se schimbă
+  doar la decizia lui Mihai.
+- **Reguli:** identice cu PB6 (Donchian 20/10 4h, EMA200, stop 2×ATR,
+  poartă de cost 0,25R — monedele nelichide se suprimă singure prin cost).
+- **Măsurare:** posterior propriu PB6X; porți de lane identice (pauză
+  P<0,6 la n≥30; candidat n≥50 + P≥0,90). **Absolvire per monedă:** la
+  n≥30 și P(edge>0)≥0,90 pentru o monedă, Telegram primește un raport
+  unic — moneda devine candidată la promovare, decizia rămâne a lui Mihai.
+- **Alerte:** informative, etichetate „PB6X EXPLORATORIU", cu statistica
+  lane-ului; sizing 0. Comutatoare: `V2_PB6X` (implicit 1),
+  `V2_PB6X_SYMBOLS` (suprascrie lista).
