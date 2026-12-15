@@ -121,6 +121,7 @@ class TestFetchPatch(unittest.TestCase):
                 mock.patch.object(journal2.requests, "get", fake_get):
             rows = journal2.fetch_rows(pending_only=True)
         self.assertIn("pending=1", seen["url"])
+        self.assertIn("v=2", seen["url"])  # doar jurnalul v2, nu și cel v1
         self.assertEqual([r["id"] for r in rows], ["PB1-DOGEUSDT-1", "PB1-SOLUSDT-2"])
         self.assertNotIn("dup", rows[0])  # primul câștigă
 
