@@ -75,6 +75,67 @@ class TestDcaxScan(unittest.TestCase):
         self.assertLess(posts["DCA1HX"].mean_r, 0)
 
 
+class TestDcaScanLog(unittest.TestCase):
+    """Linia de log a scanării orare DCA (observabilitate, 2026-12-15)."""
+
+    def _run(self, bars, ctx, seen_ts, now_ms):
+        import logging
+        state = journal2.default_state()
+        sym = "RENDERUSDT"
+        state["dcax_seen"][sym] = seen_ts
+        records = []
+
+        class _Capture(logging.Handler):
+            def emit(self, record):
+                records.append(record.getMessage())
+
+        logger = logging.getLogger("v2_scan")
+        handler = _Capture(level=logging.INFO)
+        old_level = logger.level
+        logger.setLevel(logging.INFO)
+        logger.addHandler(handler)
+        try:
+            with mock.patch.object(journal2, "push_rows", return_value=True), \
+                 mock.patch.object(v2_scan.data2, "get_bars",
+                                   side_effect=lambda s, iv, lim: (bars if iv == "1h" else ctx, "test")), \
+                 mock.patch.object(v2_scan, "_dcax_symbols", return_value=[sym]), \
+                 mock.patch.object(v2_scan.scanner, "send_telegram", return_value=True), \
+                 mock.patch.object(v2_scan.scanner, "send_telegram_photo", return_value=True), \
+                 mock.patch.object(v2_scan, "_alerts_enabled", return_value=True), \
+                 mock.patch.object(v2_scan.risk, "news_blackout_active", return_value=False):
+                n = v2_scan._scan_dcax(state, now_ms, {})
+        finally:
+            logger.removeHandler(handler)
+            logger.setLevel(old_level)
+        return n, [r for r in records if "scan orar" in r]
+
+    def test_log_cu_armare(self):
+        bars, ctx = bars1h_series()
+        ev = [e for e in playbooks.dca_events(bars, ctx) if e.get("ladder") and not e.get("fails")][0]
+        idx = next(i for i, b in enumerate(bars) if b["t"] == ev["t"])
+        bars = bars[:idx + 30]
+        n, lines = self._run(bars, ctx, bars[idx - 1]["t"], ev["t"] + 3600 * 1000)
+        self.assertGreaterEqual(n, 1)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("DCA1HX scan orar: 1 monede cu bară nouă,", lines[0])
+        self.assertIn(f"{n} scări jurnalizate", lines[0])
+
+    def test_log_fara_armare(self):
+        bars, ctx = bars1h_series()
+        ev = [e for e in playbooks.dca_events(bars, ctx) if e.get("ladder") and not e.get("fails")][0]
+        idx = next(i for i, b in enumerate(bars) if b["t"] == ev["t"])
+        bars = bars[:idx]  # evenimentul nu e încă în fereastră (cauzal)
+        n, lines = self._run(bars, ctx, bars[idx - 2]["t"], bars[-1]["t"] + 3600 * 1000)
+        self.assertEqual(n, 0)
+        self.assertEqual(lines, ["DCA1HX scan orar: 1 monede cu bară nouă, 0 scări jurnalizate"])
+
+    def test_fara_bara_noua_fara_log(self):
+        bars, ctx = bars1h_series()
+        n, lines = self._run(bars, ctx, bars[-1]["t"], bars[-1]["t"] + 3600 * 1000)
+        self.assertEqual(n, 0)
+        self.assertEqual(lines, [])
+
+
 class TestDcaxGraduation(unittest.TestCase):
     def test_absolvire_o_data(self):
         state = journal2.default_state()
