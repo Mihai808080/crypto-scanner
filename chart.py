@@ -182,7 +182,10 @@ def render_dca_chart(bars, row, kind="armed", fills=None):
             s.set_color("#37474f")
         ax.grid(color="#263238", lw=0.4)
         arrow = "LONG" if d == 1 else "SHORT"
-        title = f"DCA1H EXPLORATORIU — câștigător backtest, neconfirmat forward (sizing 0)\n{row['sym']} {arrow}"
+        _pb = row.get("playbook") or "DCA1H"
+        _tag = ("câștigător backtest, neconfirmat forward" if _pb == "DCA1H"
+                else "univers extins, netestat în backtest")
+        title = f"{_pb} EXPLORATORIU — {_tag} (sizing 0)\n{row['sym']} {arrow}"
         if kind == "exit" and row.get("rMultiple") is not None:
             title += f" · ieșire {row.get('exitReason')} {row['rMultiple']:+.3f}R"
         ax.set_title(title, color="#ffffff", fontsize=10, fontweight="bold", loc="left")
