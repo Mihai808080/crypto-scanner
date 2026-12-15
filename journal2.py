@@ -620,7 +620,11 @@ def fetch_rows(pending_only=False):
     if not journal_configured():
         return []
     try:
-        url = _signals_url() + ("?pending=1" if pending_only else "")
+        # ?v=2: endpoint-ul ține rândurile v2 într-o listă separată ('log2') și
+        # le întoarce doar pe ele — fără cele ~3 MB de jurnal v1 la fiecare
+        # buclă de 60s (ar consuma lățimea de bandă gratuită Netlify în ~3
+        # săptămâni). Filtrul local v=2 de mai jos rămâne, ca plasă de siguranță.
+        url = _signals_url() + "?v=2" + ("&pending=1" if pending_only else "")
         r = requests.get(url, headers={"x-ci-key": _alerts_key()}, timeout=25)
         r.raise_for_status()
         data = r.json()
