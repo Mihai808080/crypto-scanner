@@ -2032,9 +2032,9 @@ def main():
         ok = send_telegram(
             "✅ <b>Test crypto-scanner</b>\n"
             "Scannerul e conectat și rulează pe GitHub Actions.\n"
-            ("Vei primi: 📊 alerte CONTEXT (confluence) și 🎯 alerte SETUP (SFP)."
-             if SFP_ALERTS else
-             "Vei primi: 📊 alerte CONTEXT (confluence). Alertele SFP sunt oprite.")
+            + ("Vei primi: 📊 alerte CONTEXT (confluence) și 🎯 alerte SETUP (SFP)."
+               if SFP_ALERTS else
+               "Vei primi: 📊 alerte CONTEXT (confluence). Alertele SFP sunt oprite.")
         )
         log.info(f"Mesaj de test trimis: {ok}")
         return

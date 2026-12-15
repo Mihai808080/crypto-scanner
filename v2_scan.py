@@ -1108,6 +1108,7 @@ def _scan_dca_lane(state, now_ms, posteriors, playbook, symbols, prefix):
     retry = state.setdefault(f"{prefix}_retry", {})
     rows_all = _journal_rows(state)
     n_new = 0
+    n_scanned = 0
     for sym in symbols:
         last_seen = seen.get(sym)
         if last_seen is not None and now_ms - retry.get(sym, 0) < DCA_RETRY_MS and retry.get(sym):
@@ -1141,6 +1142,8 @@ def _scan_dca_lane(state, now_ms, posteriors, playbook, symbols, prefix):
         events = playbooks.dca_events(bars1h, bars4h)
         idx_by_ts = {b["t"]: i for i, b in enumerate(bars1h)}
         new_idxs = [i for i, b in enumerate(bars1h) if b["t"] > last_seen][-DCA_CATCHUP_MAX:]
+        if new_idxs:
+            n_scanned += 1
         for i in new_idxs:
             ev = next((e for e in events if e["i"] == i and e.get("ladder") and not e.get("fails")), None)
             if ev is None:
@@ -1166,6 +1169,11 @@ def _scan_dca_lane(state, now_ms, posteriors, playbook, symbols, prefix):
                 if not suppress:
                     _dca_send_armed_alert(state, row, post, status, now_ms, bars=bars1h, prefix=prefix)
         seen[sym] = last_ts
+    if n_scanned:
+        # urmă explicită a scanării orare (observabilitate: execuția DCA se
+        # vede în log la fiecare închidere 1h, nu doar când există semnal)
+        log.info(f"{playbook} scan orar: {n_scanned} monede cu bară nouă, "
+                 f"{n_new} scări jurnalizate")
     if playbook == "DCA1HX":
         _dcax_graduation_check(state)
     return n_new
