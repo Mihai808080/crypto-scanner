@@ -718,7 +718,7 @@ def resolve_pending(rows, bars_fn, funding_fn, fee_per_side=0.0005, slip_fn=None
                 log.warning(f"Jurnal v2: slippage indisponibil pentru {sym} ({e})")
         bars_cache = {}
         for row in sym_rows:
-            interval = "5m" if row.get("playbook") == "PB1" else ("1h" if row.get("playbook") == "DCA1H" else "4h")
+            interval = "5m" if row.get("playbook") == "PB1" else ("1h" if row.get("playbook") in ("DCA1H", "DCA1HX") else "4h")
             if interval not in bars_cache:
                 step_ms = 300_000 if interval == "5m" else (3600 * 1000 if interval == "1h" else 4 * 3600 * 1000)
                 oldest = min(r["barTs"] for r in sym_rows)
@@ -737,7 +737,7 @@ def resolve_pending(rows, bars_fn, funding_fn, fee_per_side=0.0005, slip_fn=None
             elif row.get("playbook") in ("PB6", "PB6X"):
                 out = resolve_pb6_row(row, bars, funding,
                                       fee_per_side=fee_per_side, slip_pct=slip)
-            elif row.get("playbook") == "DCA1H":
+            elif row.get("playbook") in ("DCA1H", "DCA1HX"):
                 if "4h" not in bars_cache:
                     try:
                         bars_cache["4h"] = bars_fn(sym, "4h", 400) or []
@@ -802,6 +802,11 @@ def default_state():
         "dca_retry": {},           # sym -> ms ultima încercare fără bară nouă
         "dca_status": {},          # ultimul status al porților forward DCA1H
         "dca_alerted": {},         # dedupe alerte DCA (armed/fillN/exit)
+        "dcax_seen": {},           # ca dca_seen, pentru lane-ul extins DCA1HX
+        "dcax_retry": {},
+        "dcax_status": {},
+        "dcax_alerted": {},        # dedupe alerte DCA1HX
+        "dcax_graduated": {},      # monede DCA1HX raportate ca absolvente (o dată)
     }
 
 

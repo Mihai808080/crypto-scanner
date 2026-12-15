@@ -232,7 +232,15 @@ def dca_events(bars1h, bars4h):
     return events
 
 
-def dca_signal_from_event(symbol, ev):
+# Universul extins DCA1HX = aceleași 38 de monede lichide ca PB6X (metodologia
+# în comentariul PB6X_SYMBOLS). Lane separat: scara DCA a fost testată în
+# backtest doar pe cele 12 monede de bază (DCA-1H, lotul 6); pe universul
+# extins e netestată, deci dovada forward se strânge separat, cu absolvire
+# per monedă. Refresh-ul universului cere decizia lui Mihai.
+DCA1HX_SYMBOLS = list(PB6X_SYMBOLS)
+
+
+def dca_signal_from_event(symbol, ev, playbook="DCA1H"):
     """Semnal DCA dintr-un eveniment ladder al builderului (None dacă nu e ladder activ).
 
     Motivele de suprimare ale detectorului stau în context["suppress"]
@@ -254,7 +262,7 @@ def dca_signal_from_event(symbol, ev):
         suppress.append("cost_gate")
     info = ev.get("info") or {}
     return {
-        "playbook": "DCA1H",
+        "playbook": playbook,
         "symbol": symbol,
         "dir": d,
         "bar_ts": ev["t"],

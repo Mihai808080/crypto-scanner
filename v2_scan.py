@@ -345,8 +345,10 @@ def _resolve_cycle(state):
         post = posteriors.get(lane) or measure.PlaybookPosterior()
         _pb6_send_exit_alerts(state, resolved, post, measure.promotion_status(post),
                               lane=lane, prefix=prefix)
-    dca_post = posteriors.get("DCA1H") or measure.PlaybookPosterior()
-    _dca_send_exit_alerts(state, resolved, dca_post, measure.promotion_status(dca_post))
+    for lane, prefix in (("DCA1H", "dca"), ("DCA1HX", "dcax")):
+        dca_post = posteriors.get(lane) or measure.PlaybookPosterior()
+        _dca_send_exit_alerts(state, resolved, dca_post, measure.promotion_status(dca_post),
+                              playbook=lane, prefix=prefix)
     return posteriors
 
 
@@ -838,12 +840,39 @@ def _dca_charts_enabled():
     return os.environ.get("V2_DCA_CHARTS", "1") == "1"
 
 
-def _dca_stats_line(posterior, status):
-    return (f"Forward DCA1H: n={posterior.n}, expectancy {posterior.mean_r:+.3f}R, "
+def _dcax_enabled():
+    return os.environ.get("V2_DCAX", "1") == "1"
+
+
+def _dcax_symbols():
+    raw = os.environ.get("V2_DCAX_SYMBOLS")
+    if raw:
+        return [s.strip().upper() for s in raw.split(",") if s.strip()]
+    return list(playbooks.DCA1HX_SYMBOLS)
+
+
+def _dcax_alerts_enabled():
+    return _alerts_enabled() and os.environ.get("V2_DCAX_ALERTS", "1") == "1"
+
+
+def _dcax_charts_enabled():
+    return os.environ.get("V2_DCAX_CHARTS", "1") == "1"
+
+
+def _dca_lane_alerts_enabled(playbook):
+    return _dcax_alerts_enabled() if playbook == "DCA1HX" else _dca_alerts_enabled()
+
+
+def _dca_lane_charts_enabled(playbook):
+    return _dcax_charts_enabled() if playbook == "DCA1HX" else _dca_charts_enabled()
+
+
+def _dca_stats_line(posterior, status, playbook="DCA1H"):
+    return (f"Forward {playbook}: n={posterior.n}, expectancy {posterior.mean_r:+.3f}R, "
             f"P(edge&gt;0)={posterior.p_edge:.2f} · status: {status}")
 
 
-def build_dca_armed_message(row, posterior, status):
+def build_dca_armed_message(row, posterior, status, playbook="DCA1H"):
     """Alertă DCA la armare (MSS 1h): nivelurile scării cu prețuri concrete."""
     from fmt import fmt_price
 
@@ -851,22 +880,29 @@ def build_dca_armed_message(row, posterior, status):
     ctx = row.get("context") or {}
     ladder = ctx.get("ladder") or []
     names = ["E1 · 0,5 (1u)", "E2 · 0,618 (2u)", "E3 · 0,786 (3u)"]
+    if playbook == "DCA1HX":
+        head = f"📋 <b>DCA1HX EXPLORATORIU — scară Fibonacci 1h (univers extins)</b> · {row['sym']} {arrow}"
+        warn = ("⚠️ Regulă câștigătoare pe cele 12 monede de bază, NETESTATĂ pe acest univers — "
+                "pe hârtie (sizing 0), fără sugestie de risc.")
+    else:
+        head = f"📋 <b>DCA1H EXPLORATORIU — scară Fibonacci 1h</b> · {row['sym']} {arrow}"
+        warn = "⚠️ Câștigător în backtest (+0,120R), NEconfirmat forward — pe hârtie (sizing 0), fără sugestie de risc."
     lines = [
-        f"📋 <b>DCA1H EXPLORATORIU — scară Fibonacci 1h</b> · {row['sym']} {arrow}",
-        "⚠️ Câștigător în backtest (+0,120R), NEconfirmat forward — pe hârtie (sizing 0), fără sugestie de risc.",
+        head,
+        warn,
         "MSS 1h confirmat — scara e armată, intrările se umplu la întoarcerea prețului:",
     ]
     for n, (px, w) in enumerate(ladder):
         lines.append(f"• {names[n]}: <b>{fmt_price(px)}</b>")
     lines += [
         f"SL: <b>{fmt_price(row['invalidare'])}</b> (dincolo de originea piciorului) · TP: <b>{fmt_price(row['tp1'])}</b> (extremul piciorului 4h)",
-        _dca_stats_line(posterior, status),
+        _dca_stats_line(posterior, status, playbook),
         "Dacă tranzacționezi discreționar, verifică graficul — dovada forward e cea de mai sus.",
     ]
     return "\n".join(lines)
 
 
-def build_dca_fill_message(row, fill, fills_so_far, posterior, status):
+def build_dca_fill_message(row, fill, fills_so_far, posterior, status, playbook="DCA1H"):
     """Alertă DCA la umplerea unui nivel al scării."""
     from fmt import fmt_price
 
@@ -875,14 +911,14 @@ def build_dca_fill_message(row, fill, fills_so_far, posterior, status):
     units = sum(x[3] for x in fills_so_far)
     avg = sum(x[3] * x[1] for x in fills_so_far) / units
     return "\n".join([
-        f"📋 <b>DCA1H EXPLORATORIU — umplere E{lvl + 1}</b> · {row['sym']} {arrow}",
+        f"📋 <b>{playbook} EXPLORATORIU — umplere E{lvl + 1}</b> · {row['sym']} {arrow}",
         f"E{lvl + 1} umplut la <b>{fmt_price(px)}</b> ({w}u) · total {units}u · preț mediu <b>{fmt_price(avg)}</b>",
         f"SL: <b>{fmt_price(row['invalidare'])}</b> · TP: <b>{fmt_price(row['tp1'])}</b>",
-        _dca_stats_line(posterior, status),
+        _dca_stats_line(posterior, status, playbook),
     ])
 
 
-def build_dca_exit_message(row, posterior, status):
+def build_dca_exit_message(row, posterior, status, playbook="DCA1H"):
     """Alertă DCA la ieșire: rezultat pe hârtie + statistica actualizată."""
     from fmt import fmt_price
 
@@ -892,28 +928,28 @@ def build_dca_exit_message(row, posterior, status):
     fills = (row.get("context") or {}).get("fills") or []
     units = sum(x[3] for x in fills)
     return "\n".join([
-        f"📋 <b>DCA1H EXPLORATORIU — ieșire</b> · {row['sym']} {arrow} {icon}",
+        f"📋 <b>{playbook} EXPLORATORIU — ieșire</b> · {row['sym']} {arrow} {icon}",
         f"Rezultat pe hârtie: <b>{r:+.3f}R</b> · motiv: {row.get('exitReason')} · {units}u umplute din 6u",
         f"Preț mediu {fmt_price(row.get('entryExec') or row['entryRef'])} → ieșire {fmt_price(row.get('exitPx'))}",
-        _dca_stats_line(posterior, status),
+        _dca_stats_line(posterior, status, playbook),
     ])
 
 
-def build_dca_status_message(status, posterior):
+def build_dca_status_message(status, posterior, playbook="DCA1H"):
     if status == "pause":
-        head = "⏸️ <b>DCA1H — PAUZĂ</b>: dovada forward e slabă"
+        head = f"⏸️ <b>{playbook} — PAUZĂ</b>: dovada forward e slabă"
     else:
-        head = "🎓 <b>DCA1H — CANDIDAT la promovare</b>: dovada forward e tare"
+        head = f"🎓 <b>{playbook} — CANDIDAT la promovare</b>: dovada forward e tare"
     return "\n".join([
         head,
-        _dca_stats_line(posterior, status),
+        _dca_stats_line(posterior, status, playbook),
         "Sizing rămâne 0 — promovarea la bani reali cere decizia lui Mihai.",
     ])
 
 
 def _dca_send_with_chart(row, text, kind, bars=None, fills=None):
     """Trimite alerta DCA cu grafic PNG; fără PNG pleacă doar text. True doar la livrare confirmată."""
-    if _dca_charts_enabled():
+    if _dca_lane_charts_enabled(row.get("playbook") or "DCA1H"):
         if bars is None:
             try:
                 bars, _src = data2.get_bars(row["sym"], "1h", 400)
@@ -928,11 +964,12 @@ def _dca_send_with_chart(row, text, kind, bars=None, fills=None):
     return scanner.send_telegram(text)
 
 
-def _dca_send_armed_alert(state, row, posterior, status, now_ms, bars=None):
+def _dca_send_armed_alert(state, row, posterior, status, now_ms, bars=None, prefix="dca"):
     """Alerta de armare DCA, o singură dată; amânată în blackout; sărită dacă e veche."""
-    if not _dca_alerts_enabled() or not (row.get("gates") or {}).get("allowed"):
+    playbook = row.get("playbook") or "DCA1H"
+    if not _dca_lane_alerts_enabled(playbook) or not (row.get("gates") or {}).get("allowed"):
         return False
-    alerted = state.setdefault("dca_alerted", {})
+    alerted = state.setdefault(f"{prefix}_alerted", {})
     key = f"{row['id']}:armed"
     if key in alerted:
         return False
@@ -944,36 +981,37 @@ def _dca_send_armed_alert(state, row, posterior, status, now_ms, bars=None):
             now_ms, state.setdefault("news_cache", {})):
         log.info(f"{row['sym']}: alertă DCA amânată (blackout știri)")
         return False
-    if _dca_send_with_chart(row, build_dca_armed_message(row, posterior, status), "armed", bars):
+    if _dca_send_with_chart(row, build_dca_armed_message(row, posterior, status, playbook), "armed", bars):
         alerted[key] = row["barTs"]
         return True
     return False
 
 
-def _dca_send_fill_alerts(state, row, fills, posterior, status, bars=None):
+def _dca_send_fill_alerts(state, row, fills, posterior, status, bars=None, prefix="dca"):
     """Alerte pentru umplerile noi ale unei scări deschise (o singură dată per nivel)."""
-    if not _dca_alerts_enabled() or not (row.get("gates") or {}).get("allowed"):
+    playbook = row.get("playbook") or "DCA1H"
+    if not _dca_lane_alerts_enabled(playbook) or not (row.get("gates") or {}).get("allowed"):
         return 0
-    alerted = state.setdefault("dca_alerted", {})
+    alerted = state.setdefault(f"{prefix}_alerted", {})
     n = 0
     for k, fill in enumerate(fills):
         key = f"{row['id']}:fill{fill[4]}"
         if key in alerted:
             continue
-        if _dca_send_with_chart(row, build_dca_fill_message(row, fill, fills[:k + 1], posterior, status),
+        if _dca_send_with_chart(row, build_dca_fill_message(row, fill, fills[:k + 1], posterior, status, playbook),
                                 "fill", bars, fills=fills[:k + 1]):
             alerted[key] = fill[0]
             n += 1
     return n
 
 
-def _dca_send_exit_alerts(state, resolved_rows, posterior, status):
-    if not _dca_alerts_enabled() or not journal2.journal_configured():
+def _dca_send_exit_alerts(state, resolved_rows, posterior, status, playbook="DCA1H", prefix="dca"):
+    if not _dca_lane_alerts_enabled(playbook) or not journal2.journal_configured():
         return 0
-    alerted = state.setdefault("dca_alerted", {})
+    alerted = state.setdefault(f"{prefix}_alerted", {})
     n = 0
     for row in resolved_rows or []:
-        if row.get("playbook") != "DCA1H" or not (row.get("gates") or {}).get("allowed"):
+        if row.get("playbook") != playbook or not (row.get("gates") or {}).get("allowed"):
             continue
         if not row.get("filled"):
             continue
@@ -982,22 +1020,56 @@ def _dca_send_exit_alerts(state, resolved_rows, posterior, status):
             continue
         fills = (row.get("context") or {}).get("fills") or []
         fills = [(x[0], x[1], x[2], x[3], x[4]) for x in fills]
-        if _dca_send_with_chart(row, build_dca_exit_message(row, posterior, status), "exit", fills=fills):
+        if _dca_send_with_chart(row, build_dca_exit_message(row, posterior, status, playbook), "exit", fills=fills):
             alerted[key] = row.get("exitTs")
             n += 1
     return n
 
 
-def _dca_status_alert(state, posterior):
-    """Alertă la tranziția de status DCA1H (pauză/candidat), o dată per tranziție."""
-    if not _dca_alerts_enabled():
+def _dca_status_alert(state, posterior, playbook="DCA1H", prefix="dca"):
+    """Alertă la tranziția de status DCA (pauză/candidat), o dată per tranziție."""
+    if not _dca_lane_alerts_enabled(playbook):
         return
     status = measure.promotion_status(posterior)
-    prev = state.get("dca_status", {}).get("status")
+    prev = state.get(f"{prefix}_status", {}).get("status")
     if status != prev:
-        state.setdefault("dca_status", {})["status"] = status
+        state.setdefault(f"{prefix}_status", {})["status"] = status
         if status in ("pause", "candidate") and prev is not None:
-            scanner.send_telegram(build_dca_status_message(status, posterior))
+            scanner.send_telegram(build_dca_status_message(status, posterior, playbook))
+
+
+def _dcax_graduation_check(state):
+    """Absolvire per monedă DCA1HX: n≥30 și P(edge>0)≥0,90 → raport unic.
+
+    Ca la PB6X: absolvirea nu schimbă sizing-ul (rămâne 0); e semnalul că
+    moneda merită o decizie de promovare a lui Mihai, cu dovada ei proprie.
+    """
+    if not _dcax_alerts_enabled() or not journal2.journal_configured():
+        return 0
+    graduated = state.setdefault("dcax_graduated", {})
+    by_sym = {}
+    for row in _journal_rows(state):
+        if row.get("playbook") != "DCA1HX" or not journal2.is_resolved(row):
+            continue
+        if row.get("filled") is not True or row.get("rMultiple") is None:
+            continue
+        by_sym.setdefault(row["sym"], []).append((row["barTs"], float(row["rMultiple"])))
+    n = 0
+    for sym, trades in by_sym.items():
+        if sym in graduated:
+            continue
+        post = measure.PlaybookPosterior().update(trades)
+        if post.n >= 30 and post.p_edge >= 0.90 and post.mean_r > 0:
+            msg = "\n".join([
+                f"🎓 <b>DCA1HX — monedă absolventă: {sym}</b>",
+                _dca_stats_line(post, "candidate", f"DCA1HX/{sym}"),
+                "Dovada forward per monedă e tare. Sizing rămâne 0 — "
+                "promovarea monedei cere decizia lui Mihai.",
+            ])
+            if scanner.send_telegram(msg):
+                graduated[sym] = post.n
+                n += 1
+    return n
 
 
 def _dca_open_until_ts(rows_sym, bars1h, bars4h):
@@ -1027,16 +1099,16 @@ def _dca_open_until_ts(rows_sym, bars1h, bars4h):
     return until
 
 
-def _scan_dca(state, now_ms, posteriors):
-    """Scanează barele 1h noi pentru DCA1H: jurnalizează scările, trimite alerte."""
-    post = posteriors.get("DCA1H") or measure.PlaybookPosterior()
+def _scan_dca_lane(state, now_ms, posteriors, playbook, symbols, prefix):
+    """Scanează barele 1h noi pentru un lane DCA: jurnalizează scările, trimite alerte."""
+    post = posteriors.get(playbook) or measure.PlaybookPosterior()
     status = measure.promotion_status(post)
-    _dca_status_alert(state, post)
-    seen = state.setdefault("dca_seen", {})
-    retry = state.setdefault("dca_retry", {})
+    _dca_status_alert(state, post, playbook=playbook, prefix=prefix)
+    seen = state.setdefault(f"{prefix}_seen", {})
+    retry = state.setdefault(f"{prefix}_retry", {})
     rows_all = _journal_rows(state)
     n_new = 0
-    for sym in _dca_symbols():
+    for sym in symbols:
         last_seen = seen.get(sym)
         if last_seen is not None and now_ms - retry.get(sym, 0) < DCA_RETRY_MS and retry.get(sym):
             continue
@@ -1058,14 +1130,14 @@ def _scan_dca(state, now_ms, posteriors):
             retry[sym] = now_ms
             continue
         retry.pop(sym, None)
-        rows_sym = [r for r in rows_all if r.get("playbook") == "DCA1H" and r.get("sym") == sym]
+        rows_sym = [r for r in rows_all if r.get("playbook") == playbook and r.get("sym") == sym]
         # alerte de umplere pentru scările deschise (replay pe barele curente)
         for r in rows_sym:
             if journal2.is_resolved(r) or not (r.get("gates") or {}).get("allowed"):
                 continue
             rep = journal2.dca_replay(r, bars1h, bars4h)
             if rep and rep["fills"]:
-                _dca_send_fill_alerts(state, r, rep["fills"], post, status, bars=bars1h)
+                _dca_send_fill_alerts(state, r, rep["fills"], post, status, bars=bars1h, prefix=prefix)
         events = playbooks.dca_events(bars1h, bars4h)
         idx_by_ts = {b["t"]: i for i, b in enumerate(bars1h)}
         new_idxs = [i for i, b in enumerate(bars1h) if b["t"] > last_seen][-DCA_CATCHUP_MAX:]
@@ -1073,7 +1145,7 @@ def _scan_dca(state, now_ms, posteriors):
             ev = next((e for e in events if e["i"] == i and e.get("ladder") and not e.get("fails")), None)
             if ev is None:
                 continue
-            sig = playbooks.dca_signal_from_event(sym, ev)
+            sig = playbooks.dca_signal_from_event(sym, ev, playbook=playbook)
             if sig is None:
                 continue
             suppress = list(sig["context"]["suppress"])
@@ -1089,12 +1161,22 @@ def _scan_dca(state, now_ms, posteriors):
                 rows_sym.append(row)
                 rows_all.append(row)
                 n_new += 1
-                log.info(f"{sym}: DCA1H {'suprimat ' + ','.join(suppress) if suppress else 'scară armată'} "
+                log.info(f"{sym}: {playbook} {'suprimat ' + ','.join(suppress) if suppress else 'scară armată'} "
                          f"la {sig['bar_ts']} (dir={sig['dir']})")
                 if not suppress:
-                    _dca_send_armed_alert(state, row, post, status, now_ms, bars=bars1h)
+                    _dca_send_armed_alert(state, row, post, status, now_ms, bars=bars1h, prefix=prefix)
         seen[sym] = last_ts
+    if playbook == "DCA1HX":
+        _dcax_graduation_check(state)
     return n_new
+
+
+def _scan_dca(state, now_ms, posteriors):
+    return _scan_dca_lane(state, now_ms, posteriors, "DCA1H", _dca_symbols(), "dca")
+
+
+def _scan_dcax(state, now_ms, posteriors):
+    return _scan_dca_lane(state, now_ms, posteriors, "DCA1HX", _dcax_symbols(), "dcax")
 
 
 def loop_iteration(state, now_ms, windows_mode="utc"):
@@ -1109,6 +1191,8 @@ def loop_iteration(state, now_ms, windows_mode="utc"):
         n_new += _scan_pb6x(state, now_ms, posteriors)
     if _dca_enabled():
         n_new += _scan_dca(state, now_ms, posteriors)
+    if _dcax_enabled():
+        n_new += _scan_dcax(state, now_ms, posteriors)
     # Golire coadă chiar și fără semnale noi (livrări rămase din iterații trecute).
     if state.get("pending_rows"):
         journal2.push_rows([], state)
@@ -1131,7 +1215,7 @@ def run_loop(now_fn=None, sleep_fn=None, max_iters=None):
         max_iters = _env_int("V2_LOOP_MAX_ITERS", 0)
     windows_mode = os.environ.get("V2_WINDOWS", "utc")
     state = journal2.load_state(_state_path())
-    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
+    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} DCA1HX={len(_dcax_symbols()) if _dcax_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
              f"PB6X={len(_pb6x_symbols()) if _pb6x_enabled() else 'oprit'} context={_symbols()} "
              f"interval={interval}s ferestre={windows_mode} "
              f"jurnal={'cloud' if journal2.journal_configured() else 'uscat (local)'} "
