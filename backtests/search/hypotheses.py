@@ -349,3 +349,61 @@ def _dca(hid, tf, prior_sl):
 
 HYPOTHESES_LOT6 = [_dca("DCA-15", "15m", 0.006), _dca("DCA-1H", "1h", 0.008), _dca("DCA-4H", "4h", 0.012)]
 BY_ID_LOT6 = {h["id"]: h for h in HYPOTHESES_LOT6}
+
+
+# -------------------------------------------------------------------------------------------------- lotul 7
+# Confluență PB6 × DCA-1H (ideea lui Mihai, 16 decembrie 2026: „când amândouă dau semnal de short sau long, atunci
+# să se ia trade-ul”). Brief: docs/briefs/lot7-confluenta-pb6-dca.md. DCA-1H identic cu lotul 6 + o poartă pe starea
+# PB6 (reguli PB6 înghețate; PB6 NU tranzacționează aici, produce doar starea). Niciun parametru nou inventat:
+# ferestrele 24h / 7 zile sunt cele din brief.
+COUNTER_START_LOT7 = 72
+N_LOT7 = 3
+COUNTER_END_LOT7 = COUNTER_START_LOT7 + N_LOT7
+
+CF_MECH = ("Scara DCA-1H câștigă când retragerea Fibonacci după MSS reia direcția piciorului și pierde când „schimbarea "
+           "de structură” e zgomot într-un regim fără direcție persistentă. Starea PB6 (breakout Donchian 20/10 pe 4h + "
+           "filtru EMA200) marchează regimuri direcționale persistente: acolo retragerile sunt cumpărate/vândute de "
+           "participanți care se repoziționează lent (herding, ajustare graduală), iar contra-trendul plătește. În afara "
+           "regimurilor, aceleași retrageri sunt zgomot de range, unde nimeni nu plătește sistematic — acolo poarta "
+           "trebuie să taie. Contra-ipoteză declarată: PB6 e respins formal; poarta poate doar selecta regimurile în care "
+           "DCA merge oricum, fără edge adăugat — de aceea comparația cu DCA-1H singur pe aceleași fold-uri e decisivă.")
+CF_RULES_COMMON = (
+    "DCA-1H identic cu lotul 6 (`mss_retrace`, ladder786): context 4h pivot k=3, trigger 1h pivot k=2, picior minim "
+    "1,0×ATR, armare la MSS, scară limit maker 0,5/0,618/0,786 (1/2/3), stop dincolo de origine ∓0,1×ATR, țintă "
+    "extremul piciorului, SUPERSEDED/INVALID ca în lotul 6, fără expirare/time-stop; costuri maker, poartă cost 0,25, "
+    "stop minim 0,15%, o poziție per simbol. PB6 = regulile înghețate (`backtests.pb6.signals.detect` + "
+    "`backtests.pb6.sim.process`, varianta main: canale 20/10, EMA200, stop 2×ATR, ieșire canal invers la open-ul "
+    "următor, stop intrabar prioritar); PB6 nu tranzacționează, doar dă starea. T = close-ul barei 1h de MSS; starea PB6 "
+    "la T folosește doar bare 4h închise la sau înainte de T (bara care se închide exact la T contează). Poarta se aplică "
+    "la evenimentul de armare, înaintea logicii de poziție: armarea respinsă e jurnalizată `confluence_gate`, nu "
+    "înființează scară, nu blochează poziția și nu înlocuiește (SUPERSEDED) o scară vie. Setup-urile moarte (fără MSS) nu "
+    "sunt armări, nu trec prin poartă, comportament ca în lotul 6. Restul porților neschimbate.")
+
+
+def _cf(hid, name, gate, window_h, rule):
+    params = {"retrace": 0.786, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
+              "stop_buf_atr": 0.1, "expiry_bars": 1000000, "min_idx": 300,
+              "entry_mode": "ladder786", "limit_bars": 1000000, "cf_gate": gate}
+    if window_h is not None:
+        params["cf_window_h"] = window_h
+    return _h(hid, name, "confluence", "1h", "mss_retrace_cf", params,
+              stop_mult=0.0, max_bars=0, cost_model="maker", ctx_tf="4h", prior_sl_pct=0.008,
+              mechanism=CF_MECH, rules=rule + " " + CF_RULES_COMMON,
+              exit_text="ca DCA-1H: TP comun la extremul piciorului / stop comun dincolo de origine / fără time-stop")
+
+
+HYPOTHESES_LOT7 = [
+    _cf("CF1", "Confluență de stare: DCA-1H doar cu poziție PB6 deschisă în aceeași direcție", "pb6_position", None,
+        "CF1 — poartă de stare: armarea contează doar dacă PB6 are o poziție deschisă în aceeași direcție, pe același "
+        "simbol, la T. Poziția PB6: interval [entry_ts, exit_ts); entry_ts = open-ul 4h de după semnal (inclusiv entry "
+        "exact la T); exit_ts = ieșirea ei — stop intrabar: închiderea barei 4h în care stopul e atins (momentul în care "
+        "bara închisă îl face cunoscut), canal invers: open-ul barei următoare; poziție încă deschisă la capătul datelor: "
+        "deschisă la orice T din date."),
+    _cf("CF2", "Confluență de eveniment 24h: DCA-1H doar după breakout PB6 (ema_ok) în aceeași direcție", "pb6_event", 24,
+        "CF2 — poartă de eveniment, 24h: armarea contează doar dacă un eveniment brut de breakout PB6 care trece filtrul "
+        "EMA200 (`ema_ok` din `detect`, indiferent dacă PB6 avea deja poziție) în aceeași direcție și pe același simbol "
+        "s-a închis în (T − 24h, T] (ultimele 6 bare 4h închise, inclusiv cea care se închide exact la T)."),
+    _cf("CF3", "Confluență de eveniment 7 zile: DCA-1H doar după breakout PB6 (ema_ok) în aceeași direcție", "pb6_event", 168,
+        "CF3 — poartă de eveniment, 7 zile: ca CF2, cu fereastra (T − 7 zile, T] (ultimele 42 de bare 4h închise)."),
+]
+BY_ID_LOT7 = {h["id"]: h for h in HYPOTHESES_LOT7}

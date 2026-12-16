@@ -1,0 +1,355 @@
+{
+ "a_regression": {
+  "dca1h_lot6_committed": {
+   "n_req": 428,
+   "n_signals_train": 2403,
+   "n_train": 250,
+   "sd": 1.1063772431427843
+  },
+  "dca1h_lot6_recomputed": {
+   "n_req": 428,
+   "n_signals_train": 2403,
+   "n_train": 250,
+   "sd": 1.1065825023023934
+  },
+  "dca1h_matches_committed": false,
+  "gate_disabled": {
+   "CF1": {
+    "log_identical": true,
+    "n_signals_train": 2403,
+    "n_train": 250,
+    "sd": 1.1065825023023934,
+    "trades_identical": true
+   },
+   "CF2": {
+    "log_identical": true,
+    "n_signals_train": 2403,
+    "n_train": 250,
+    "sd": 1.1065825023023934,
+    "trades_identical": true
+   },
+   "CF3": {
+    "log_identical": true,
+    "n_signals_train": 2403,
+    "n_train": 250,
+    "sd": 1.1065825023023934,
+    "trades_identical": true
+   }
+  },
+  "lot6_window_mde_quantities": {
+   "CF1": {
+    "confluence_gate_train": 278,
+    "consume_oos": false,
+    "n_needed_for_verdict": 535,
+    "n_signals_train": 2403,
+    "n_train": 52,
+    "projected_oos_n": 208.0,
+    "projection_ratio": 0.38878504672897196,
+    "sd": 1.2373515732048281,
+    "sd_source": "bloc antrenare"
+   },
+   "CF2": {
+    "confluence_gate_train": 333,
+    "consume_oos": false,
+    "n_needed_for_verdict": 503,
+    "n_signals_train": 2403,
+    "n_train": 10,
+    "projected_oos_n": 40.0,
+    "projection_ratio": 0.07952286282306163,
+    "sd": 1.2,
+    "sd_source": "fallback documentat σ=1,2R (antrenare <30 trade-uri)"
+   },
+   "CF3": {
+    "confluence_gate_train": 177,
+    "consume_oos": true,
+    "n_needed_for_verdict": 437,
+    "n_signals_train": 2403,
+    "n_train": 131,
+    "projected_oos_n": 524.0,
+    "projection_ratio": 1.1990846681922196,
+    "sd": 1.1189962908011,
+    "sd_source": "bloc antrenare"
+   }
+  },
+  "pass": true,
+  "sd_note": "σ recalculat 1.1065825 vs comis 1.1063772 (Δ=+2.05e-04): funding MEXC rolling (~1.620 settle-uri), mediana estimării s-a mișcat; trade-urile și jurnalul sunt identice. Acceptat cu notă (nu e criteriu).",
+  "window": {
+   "bounds": [
+    1702512000000,
+    1721450880000,
+    1740389760000,
+    1759328640000,
+    1778267520000,
+    1797206400000
+   ],
+   "end_ms": 1797206400000,
+   "start_ms": 1702512000000
+  }
+ },
+ "b_live_parity": {
+  "bars_per_symbol": 1400,
+  "days": 30,
+  "events_ema_ok": "174 = 174",
+  "pass": true,
+  "per_symbol": {
+   "ADAUSDT": {
+    "events_builder": 15,
+    "events_identical": true,
+    "events_live": 15,
+    "positions_builder": 5,
+    "positions_identical": true,
+    "positions_live": 5,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "ARBUSDT": {
+    "events_builder": 18,
+    "events_identical": true,
+    "events_live": 18,
+    "positions_builder": 5,
+    "positions_identical": true,
+    "positions_live": 5,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "AVAXUSDT": {
+    "events_builder": 11,
+    "events_identical": true,
+    "events_live": 11,
+    "positions_builder": 4,
+    "positions_identical": true,
+    "positions_live": 4,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "BTCUSDT": {
+    "events_builder": 17,
+    "events_identical": true,
+    "events_live": 17,
+    "positions_builder": 4,
+    "positions_identical": true,
+    "positions_live": 4,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "DOGEUSDT": {
+    "events_builder": 15,
+    "events_identical": true,
+    "events_live": 15,
+    "positions_builder": 5,
+    "positions_identical": true,
+    "positions_live": 5,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "DOTUSDT": {
+    "events_builder": 13,
+    "events_identical": true,
+    "events_live": 13,
+    "positions_builder": 5,
+    "positions_identical": true,
+    "positions_live": 5,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "ETHUSDT": {
+    "events_builder": 11,
+    "events_identical": true,
+    "events_live": 11,
+    "positions_builder": 4,
+    "positions_identical": true,
+    "positions_live": 4,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "LINKUSDT": {
+    "events_builder": 13,
+    "events_identical": true,
+    "events_live": 13,
+    "positions_builder": 3,
+    "positions_identical": true,
+    "positions_live": 3,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "LTCUSDT": {
+    "events_builder": 12,
+    "events_identical": true,
+    "events_live": 12,
+    "positions_builder": 2,
+    "positions_identical": true,
+    "positions_live": 2,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "NEARUSDT": {
+    "events_builder": 15,
+    "events_identical": true,
+    "events_live": 15,
+    "positions_builder": 5,
+    "positions_identical": true,
+    "positions_live": 5,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "SOLUSDT": {
+    "events_builder": 14,
+    "events_identical": true,
+    "events_live": 14,
+    "positions_builder": 6,
+    "positions_identical": true,
+    "positions_live": 6,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   },
+   "XRPUSDT": {
+    "events_builder": 20,
+    "events_identical": true,
+    "events_live": 20,
+    "positions_builder": 6,
+    "positions_identical": true,
+    "positions_live": 6,
+    "state_comparisons": 4320,
+    "state_mismatches": 0
+   }
+  },
+  "positions": "54 = 54",
+  "replay_days": 120,
+  "state_comparisons": 51840,
+  "state_mismatches": 0
+ },
+ "c_truncation": {
+  "comparisons": 518678,
+  "cuts_ms": [
+   1721450880000,
+   1740389760000,
+   1759328640000,
+   1778267520000,
+   1796601600000
+  ],
+  "documented_exception": {
+   "cases": [
+    [
+     "ETHUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "ETHUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "ETHUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "SOLUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "SOLUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "SOLUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "DOGEUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "DOGEUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "DOGEUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "XRPUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "XRPUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "XRPUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "DOTUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "DOTUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "DOTUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "ARBUSDT",
+     1721450880000,
+     1721448000000,
+     1
+    ],
+    [
+     "ARBUSDT",
+     1740389760000,
+     1740384000000,
+     -1
+    ],
+    [
+     "ARBUSDT",
+     1740389760000,
+     1740387600000,
+     -1
+    ]
+   ],
+   "comparisons": 82,
+   "mismatches": 18,
+   "rule": "CF1, T >= close-ul ultimei bare 4h tăiate, care are semnal PB6 no_entry_bar"
+  },
+  "mismatches": 0,
+  "pass": true,
+  "span_days": 60
+ },
+ "data_fingerprint_equals_lot6": {
+  "1h": true,
+  "4h": true
+ },
+ "end_ms": 1797206400000,
+ "pass": true
+}
