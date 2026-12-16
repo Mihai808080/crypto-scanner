@@ -1,0 +1,177 @@
+{
+ "candidates": {
+  "DCA-1H (referință, lotul 6)": {
+   "armings_train": 360,
+   "n_needed_for_verdict": 428,
+   "n_req": 428,
+   "n_signals_train": 2403,
+   "n_train": 250,
+   "power_verdict": "trece (consumă OOS)",
+   "projected_oos_n": 1000.0,
+   "projection_ratio": 2.336448598130841,
+   "sd": 1.1065825023023934,
+   "sd_source": "bloc antrenare",
+   "suppressed_train": {
+    "bad_geometry": 2043,
+    "cost": 1,
+    "filter": 2043,
+    "no_fill": 109
+   }
+  },
+  "L8-1 CF1-lărgit (poziție deschisă SAU închisă în (T−24h, T])": {
+   "armings_train": 360,
+   "n_needed_for_verdict": 418,
+   "n_req": 418,
+   "n_signals_train": 2403,
+   "n_train": 75,
+   "power_verdict": "SUB-POWERED ANTICIPAT",
+   "projected_oos_n": 300.0,
+   "projection_ratio": 0.7177033492822966,
+   "sd": 1.0937414162725383,
+   "sd_source": "bloc antrenare",
+   "suppressed_train": {
+    "bad_geometry": 2043,
+    "confluence_gate": 251,
+    "cost": 1,
+    "filter": 2043,
+    "no_fill": 34
+   }
+  },
+  "L8-2 ponderi 1/1/1 (0,5/0,618/0,786)": {
+   "armings_train": 360,
+   "n_needed_for_verdict": 386,
+   "n_req": 386,
+   "n_signals_train": 2403,
+   "n_train": 250,
+   "power_verdict": "trece (consumă OOS)",
+   "projected_oos_n": 1000.0,
+   "projection_ratio": 2.5906735751295336,
+   "sd": 1.0511960042138715,
+   "sd_source": "bloc antrenare",
+   "suppressed_train": {
+    "bad_geometry": 2043,
+    "filter": 2043,
+    "no_fill": 110
+   }
+  },
+  "L8-3 ponderi 1/2/5 (0,5/0,618/0,786)": {
+   "armings_train": 360,
+   "n_needed_for_verdict": 456,
+   "n_req": 456,
+   "n_signals_train": 2403,
+   "n_train": 249,
+   "power_verdict": "trece (consumă OOS)",
+   "projected_oos_n": 996.0,
+   "projection_ratio": 2.1842105263157894,
+   "sd": 1.1429558646072693,
+   "sd_source": "bloc antrenare",
+   "suppressed_train": {
+    "bad_geometry": 2043,
+    "cost": 2,
+    "filter": 2043,
+    "no_fill": 109
+   }
+  },
+  "L8-4 scară 0,382/0,5/0,618 (1/2/3), armare 0,618": {
+   "armings_train": 584,
+   "n_needed_for_verdict": 253,
+   "n_req": 253,
+   "n_signals_train": 2403,
+   "n_train": 458,
+   "power_verdict": "trece (consumă OOS)",
+   "projected_oos_n": 1831.9999999999998,
+   "projection_ratio": 7.241106719367588,
+   "sd": 0.85122223487346,
+   "sd_source": "bloc antrenare",
+   "suppressed_train": {
+    "bad_geometry": 1819,
+    "filter": 1819,
+    "no_fill": 125
+   }
+  },
+  "L8-5 PB6 trailing 2×ATR (ATR-ul barei de semnal, fix)": {
+   "n_needed_for_verdict": 357,
+   "n_req": 357,
+   "n_train": 488,
+   "power_verdict": "trece (consumă OOS)",
+   "projected_oos_n": 1952.0000000000002,
+   "projection_ratio": 5.467787114845939,
+   "sd": 1.0112935167442758,
+   "sd_source": "bloc antrenare"
+  },
+  "L8-5b PB6 trailing 2×ATR (ATR curent al barei) — sensibilitate de definiție": {
+   "n_needed_for_verdict": 344,
+   "n_req": 344,
+   "n_train": 505,
+   "power_verdict": "trece (consumă OOS)",
+   "projected_oos_n": 2019.9999999999998,
+   "projection_ratio": 5.872093023255814,
+   "sd": 0.9929322725652722,
+   "sd_source": "bloc antrenare"
+  },
+  "L8-6 scară 0,618/0,786/0,886 (1/2/3), armare 0,886": {
+   "armings_train": 233,
+   "n_needed_for_verdict": 780,
+   "n_req": 780,
+   "n_signals_train": 2402,
+   "n_train": 147,
+   "power_verdict": "SUB-POWERED ANTICIPAT",
+   "projected_oos_n": 588.0,
+   "projection_ratio": 0.7538461538461538,
+   "sd": 1.4944460084963074,
+   "sd_source": "bloc antrenare",
+   "suppressed_train": {
+    "bad_geometry": 2169,
+    "cost": 7,
+    "filter": 2169,
+    "no_fill": 79
+   }
+  },
+  "L8-7 scară 0,5/0,618/0,786/0,886 (1/2/3/4), armare 0,886": {
+   "armings_train": 233,
+   "n_needed_for_verdict": 580,
+   "n_req": 580,
+   "n_signals_train": 2402,
+   "n_train": 168,
+   "power_verdict": "trece (consumă OOS)",
+   "projected_oos_n": 672.0,
+   "projection_ratio": 1.1586206896551725,
+   "sd": 1.2886020151402677,
+   "sd_source": "bloc antrenare",
+   "suppressed_train": {
+    "bad_geometry": 2169,
+    "cost": 4,
+    "filter": 2169,
+    "no_fill": 61
+   }
+  },
+  "PB6 main (referință: ieșire canal invers 10)": {
+   "n_needed_for_verdict": 1286,
+   "n_req": 1286,
+   "n_train": 363,
+   "power_verdict": "trece (consumă OOS)",
+   "projected_oos_n": 1452.0,
+   "projection_ratio": 1.1290824261275272,
+   "sd": 1.9194553474661724,
+   "sd_source": "bloc antrenare"
+  }
+ },
+ "rule": "consumă OOS dacă proiecție >= 0.8 × max(100, n_req); n_req = ((z.975+z.80)·σ/0,15)²",
+ "what": "Preview de putere lot 8 (decizia lui Mihai, 16 dec 2026). DOAR blocul de antrenare al ferestrei lotului 6; doar n_train, σ, n necesar, proiecție OOS și raport. Nicio cifră de performanță, nicio cifră OOS. Nimic înregistrat în registru.",
+ "window": {
+  "bounds": [
+   1702512000000,
+   1721450880000,
+   1740389760000,
+   1759328640000,
+   1778267520000,
+   1797206400000
+  ],
+  "data_fingerprint_equals_lot6": true,
+  "end_ms": 1797206400000,
+  "funding_note": "funding MEXC curent (fereastră mobilă), ca în verificările lotului 7",
+  "oos_days": 876.8,
+  "start_ms": 1702512000000,
+  "train_days": 219.2
+ }
+}
