@@ -247,9 +247,24 @@ def dca_events(bars1h, bars4h):
 # per monedă. Refresh-ul universului cere decizia lui Mihai.
 DCA1HX_SYMBOLS = list(PB6X_SYMBOLS)
 
+# Lane DW3 (exploratoriu, pe hârtie): câștigătorul lotului 8 SEARCH — aceeași
+# scară ca DCA-1H (aceleași niveluri 0,5/0,618/0,786, aceeași armare la 0,786,
+# același builder, aceleași 12 monede), doar ponderile diferă: 1/2/5 în loc de
+# 1/2/3. Ponderile intră în R (medie ponderată pe risc) și în poarta de cost
+# (prețul mediu ponderat) — fidel regulii testate în backtest (motorul SEARCH
+# estimează intrarea pentru porți tot pe media ponderată a scării declarate).
+DW3_SYMBOLS = list(DCA_SYMBOLS)
+DW3_WEIGHTS = (1, 2, 5)
+DW3_LADDER_LEVELS = ((0.5, 1), (0.618, 2), (0.786, 5))
+DW3_PARAMS = dict(DCA_PARAMS, ladder_levels=[list(x) for x in DW3_LADDER_LEVELS])
 
-def dca_signal_from_event(symbol, ev, playbook="DCA1H"):
+
+def dca_signal_from_event(symbol, ev, playbook="DCA1H", weights=None):
     """Semnal DCA dintr-un eveniment ladder al builderului (None dacă nu e ladder activ).
+
+    `weights` (opțional, ex. DW3_WEIGHTS): înlocuiește ponderile scării pe
+    aceleași niveluri de preț; None = ponderile evenimentului (DCA-1H, 1/2/3),
+    comportament neschimbat.
 
     Motivele de suprimare ale detectorului stau în context["suppress"]
     (stop_too_tight, cost_gate pe geometria medie ponderată — identic cu
@@ -259,6 +274,10 @@ def dca_signal_from_event(symbol, ev, playbook="DCA1H"):
         return None
     d = ev["dir"]
     ladder = [(float(px), int(w)) for px, w in ev["ladder"]]
+    if weights is not None:
+        if len(weights) != len(ladder):
+            raise ValueError(f"ponderi {weights} incompatibile cu scara de {len(ladder)} niveluri")
+        ladder = [(px, int(w)) for (px, _w), w in zip(ladder, weights)]
     avg = sum(w * px for px, w in ladder) / sum(w for _, w in ladder)
     stop = float(ev["stop_px"])
     sl_pct = abs(avg - stop) / avg

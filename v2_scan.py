@@ -345,7 +345,7 @@ def _resolve_cycle(state):
         post = posteriors.get(lane) or measure.PlaybookPosterior()
         _pb6_send_exit_alerts(state, resolved, post, measure.promotion_status(post),
                               lane=lane, prefix=prefix)
-    for lane, prefix in (("DCA1H", "dca"), ("DCA1HX", "dcax")):
+    for lane, prefix in (("DCA1H", "dca"), ("DCA1HX", "dcax"), ("DW3", "dw3")):
         dca_post = posteriors.get(lane) or measure.PlaybookPosterior()
         _dca_send_exit_alerts(state, resolved, dca_post, measure.promotion_status(dca_post),
                               playbook=lane, prefix=prefix)
@@ -859,12 +859,41 @@ def _dcax_charts_enabled():
     return os.environ.get("V2_DCAX_CHARTS", "1") == "1"
 
 
+# Lane DW3: aceeași scară ca DCA1H pe aceleași 12 monede, ponderi 1/2/5
+# (câștigătorul lotului 8 pe date suprapuse) — exploratoriu, pe hârtie.
+def _dw3_enabled():
+    return os.environ.get("V2_DW3", "1") == "1"
+
+
+def _dw3_symbols():
+    raw = os.environ.get("V2_DW3_SYMBOLS")
+    if raw:
+        return [s.strip().upper() for s in raw.split(",") if s.strip()]
+    return list(playbooks.DW3_SYMBOLS)
+
+
+def _dw3_alerts_enabled():
+    return _alerts_enabled() and os.environ.get("V2_DW3_ALERTS", "1") == "1"
+
+
+def _dw3_charts_enabled():
+    return os.environ.get("V2_DW3_CHARTS", "1") == "1"
+
+
 def _dca_lane_alerts_enabled(playbook):
+    if playbook == "DW3":
+        return _dw3_alerts_enabled()
     return _dcax_alerts_enabled() if playbook == "DCA1HX" else _dca_alerts_enabled()
 
 
 def _dca_lane_charts_enabled(playbook):
+    if playbook == "DW3":
+        return _dw3_charts_enabled()
     return _dcax_charts_enabled() if playbook == "DCA1HX" else _dca_charts_enabled()
+
+
+DW3_LABEL = ("DW3 EXPLORATORIU — ponderi 1/2/5, câștigător lot 8 pe date suprapuse, "
+             "neconfirmat forward; sizing 0")
 
 
 def _dca_stats_line(posterior, status, playbook="DCA1H"):
@@ -879,8 +908,12 @@ def build_dca_armed_message(row, posterior, status, playbook="DCA1H"):
     arrow = "🟢 LONG" if row["dir"] == 1 else "🔴 SHORT"
     ctx = row.get("context") or {}
     ladder = ctx.get("ladder") or []
-    names = ["E1 · 0,5 (1u)", "E2 · 0,618 (2u)", "E3 · 0,786 (3u)"]
-    if playbook == "DCA1HX":
+    from chart import dca_level_names
+    names = dca_level_names(ladder)
+    if playbook == "DW3":
+        head = f"📋 <b>DW3 EXPLORATORIU — scară Fibonacci 1h, ponderi 1/2/5</b> · {row['sym']} {arrow}"
+        warn = f"⚠️ {DW3_LABEL} — pe hârtie, fără sugestie de risc."
+    elif playbook == "DCA1HX":
         head = f"📋 <b>DCA1HX EXPLORATORIU — scară Fibonacci 1h (univers extins)</b> · {row['sym']} {arrow}"
         warn = ("⚠️ Regulă câștigătoare pe cele 12 monede de bază, NETESTATĂ pe acest univers — "
                 "pe hârtie (sizing 0), fără sugestie de risc.")
@@ -925,11 +958,13 @@ def build_dca_exit_message(row, posterior, status, playbook="DCA1H"):
     arrow = "🟢 LONG" if row["dir"] == 1 else "🔴 SHORT"
     r = row.get("rMultiple") or 0.0
     icon = "✅" if r > 0 else "❌"
-    fills = (row.get("context") or {}).get("fills") or []
+    ctx = row.get("context") or {}
+    fills = ctx.get("fills") or []
     units = sum(x[3] for x in fills)
+    total = sum(int(w) for _px, w in (ctx.get("ladder") or [])) or 6
     return "\n".join([
         f"📋 <b>{playbook} EXPLORATORIU — ieșire</b> · {row['sym']} {arrow} {icon}",
-        f"Rezultat pe hârtie: <b>{r:+.3f}R</b> · motiv: {row.get('exitReason')} · {units}u umplute din 6u",
+        f"Rezultat pe hârtie: <b>{r:+.3f}R</b> · motiv: {row.get('exitReason')} · {units}u umplute din {total}u",
         f"Preț mediu {fmt_price(row.get('entryExec') or row['entryRef'])} → ieșire {fmt_price(row.get('exitPx'))}",
         _dca_stats_line(posterior, status, playbook),
     ])
@@ -1099,8 +1134,12 @@ def _dca_open_until_ts(rows_sym, bars1h, bars4h):
     return until
 
 
-def _scan_dca_lane(state, now_ms, posteriors, playbook, symbols, prefix):
-    """Scanează barele 1h noi pentru un lane DCA: jurnalizează scările, trimite alerte."""
+def _scan_dca_lane(state, now_ms, posteriors, playbook, symbols, prefix, weights=None):
+    """Scanează barele 1h noi pentru un lane DCA: jurnalizează scările, trimite alerte.
+
+    `weights`: ponderile scării (None = cele ale builderului, 1/2/3); DW3
+    trece (1, 2, 5) — armările sunt identice cu DCA1H, diferă doar R-ul.
+    """
     post = posteriors.get(playbook) or measure.PlaybookPosterior()
     status = measure.promotion_status(post)
     _dca_status_alert(state, post, playbook=playbook, prefix=prefix)
@@ -1148,7 +1187,7 @@ def _scan_dca_lane(state, now_ms, posteriors, playbook, symbols, prefix):
             ev = next((e for e in events if e["i"] == i and e.get("ladder") and not e.get("fails")), None)
             if ev is None:
                 continue
-            sig = playbooks.dca_signal_from_event(sym, ev, playbook=playbook)
+            sig = playbooks.dca_signal_from_event(sym, ev, playbook=playbook, weights=weights)
             if sig is None:
                 continue
             suppress = list(sig["context"]["suppress"])
@@ -1187,6 +1226,11 @@ def _scan_dcax(state, now_ms, posteriors):
     return _scan_dca_lane(state, now_ms, posteriors, "DCA1HX", _dcax_symbols(), "dcax")
 
 
+def _scan_dw3(state, now_ms, posteriors):
+    return _scan_dca_lane(state, now_ms, posteriors, "DW3", _dw3_symbols(), "dw3",
+                          weights=playbooks.DW3_WEIGHTS)
+
+
 def loop_iteration(state, now_ms, windows_mode="utc"):
     """O iterație de buclă: context 4h → rezolvare → scanare PB1 → salvare stare."""
     _prune(state, now_ms)
@@ -1201,6 +1245,8 @@ def loop_iteration(state, now_ms, windows_mode="utc"):
         n_new += _scan_dca(state, now_ms, posteriors)
     if _dcax_enabled():
         n_new += _scan_dcax(state, now_ms, posteriors)
+    if _dw3_enabled():
+        n_new += _scan_dw3(state, now_ms, posteriors)
     # Golire coadă chiar și fără semnale noi (livrări rămase din iterații trecute).
     if state.get("pending_rows"):
         journal2.push_rows([], state)
@@ -1223,7 +1269,7 @@ def run_loop(now_fn=None, sleep_fn=None, max_iters=None):
         max_iters = _env_int("V2_LOOP_MAX_ITERS", 0)
     windows_mode = os.environ.get("V2_WINDOWS", "utc")
     state = journal2.load_state(_state_path())
-    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} DCA1HX={len(_dcax_symbols()) if _dcax_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
+    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} DCA1HX={len(_dcax_symbols()) if _dcax_enabled() else 'oprit'} DW3={len(_dw3_symbols()) if _dw3_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
              f"PB6X={len(_pb6x_symbols()) if _pb6x_enabled() else 'oprit'} context={_symbols()} "
              f"interval={interval}s ferestre={windows_mode} "
              f"jurnal={'cloud' if journal2.journal_configured() else 'uscat (local)'} "

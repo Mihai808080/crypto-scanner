@@ -14,10 +14,14 @@
   Porți de promovare per lane: n≥50 forward + P(edge>0)≥0,90 + expectancy>0
   → decizia lui Mihai pentru sizing ≤0,5%. Pauză: P<0,6 la n≥30.
 - **Lane-uri live:** PB1 (doar jurnal, fără alerte), PB6 (12 monede core),
-  PB6X (38 extinse), DCA1H (12 core), DCA1HX (38 extinse). DCA-1H e singurul
+  PB6X (38 extinse), DCA1H (12 core), DCA1HX (38 extinse); după merge-ul
+  PR-ului DW3 și pornirea rulării v2 (decizia lui Mihai): DW3 (12 core,
+  aceleași armări ca DCA1H, ponderi 1/2/5). DCA-1H e singurul
   câștigător de backtest (lot 6 SEARCH: n=1002, +0,120R, CI [0,030; 0,211]),
   confirmat doar la corecția per-lot — eticheta rămâne „câștigător backtest,
-  neconfirmat forward". DCA1HX e netestată pe universul extins.
+  neconfirmat forward". DCA1HX e netestată pe universul extins. DW3 e
+  câștigătorul lotului 8 pe date suprapuse cu lotul 6 (nu trece corecția
+  cumulativă m=78) — etichetă „neconfirmat forward; sizing 0".
 - **Alerte:** Telegram, informative, cu grafic PNG. Armarea (atingerea zonei
   Fibonacci) ≠ semnalul MSS ≠ intrarea. Alerta de armare pleacă la MSS
   (închidere 1h dincolo de pivotul confirmat), umplerile la atingerea
@@ -30,6 +34,37 @@
   doar ca secrete GitHub/Netlify — nu se cer niciodată în chat).
 
 ## Schimbări
+
+### 2026-12-16 — Lane DW3 exploratoriu (PR în revizuire, brief `docs/briefs/DW3-lane.md`)
+Câștigătorul lotului 8 SEARCH (DW3: scara DCA 0,5/0,618/0,786 cu ponderi
+1/2/5; OOS +0,162R [0,068; 0,257], n=994, Holm m=3 da, m=78 nu; singura
+variantă care bate DCA-1H pe criteriul pre-înregistrat, agregat și în toate
+cele 4 fold-uri — pe ferestre suprapuse cu lotul 6) rulează pe hârtie în
+paralel cu DCA1H:
+- **Armări identice cu DCA1H:** același builder (`mss_retrace`, niveluri
+  standard, armare 0,786), aceleași 12 monede core, aceeași scanare orară.
+  Ponderile 1/2/5 intră doar în R (medie ponderată pe risc) și în poarta de
+  cost/stop pe prețul mediu ponderat — fidel regulii testate în backtest.
+  Paritatea DW3 = DCA1H e verificată mecanic (test + 30 de zile reale,
+  `docs/search/dw3-parity-30d.json`).
+- **Jurnal separat:** `playbook=DW3`, id `DW3-<SYM>-<barTs>`, stare
+  `dw3_seen/retry/status/alerted`, rezolvat de același resolver stateless
+  (ponderile din `context.ladder`). Suprimările se jurnalizează ca la DCA1H.
+- **Alerte informative** (armare, umpleri, ieșire, grafic) cu eticheta „DW3
+  EXPLORATORIU — ponderi 1/2/5, câștigător lot 8 pe date suprapuse,
+  neconfirmat forward; sizing 0"; unitățile E1/E2/E3 = 1u/2u/5u, ieșirea
+  „din 8u". Dedupe după trimitere reușită, blackout de știri, alerte de
+  armare >8h sărite. Comutatoare `V2_DW3`, `V2_DW3_SYMBOLS`,
+  `V2_DW3_ALERTS`, `V2_DW3_CHARTS` (implicit pornite).
+- **Era începe la deploy, fără backfill.**
+- **Porți identice:** raport la n=30 (pauză dacă P(edge>0)<0,6) și la n=50;
+  candidat la sizing ≤0,5% doar cu n≥50 + P(edge>0)≥0,90 + expectancy>0 +
+  decizia lui Mihai. La n=50: comparația forward DW3 vs DCA1H pe aceleași
+  setup-uri.
+- **Atenție la citire:** DW3 și DCA1H tranzacționează aceleași setup-uri —
+  nu sunt dovezi independente; o scară câștigătoare apare în ambele jurnale.
+- Lane-urile existente (PB6, PB6X, DCA1H, DCA1HX) neschimbate (teste de
+  regresie la octet pe rânduri și mesaje).
 
 ### 2026-12-16 — Refresh univers X (PR #38, merge b64b5c7)
 Decizia lui Mihai. Verificarea de igienă a găsit 10 simboluri
@@ -81,5 +116,5 @@ simbolurile); jurnalizarea continuă la sizing 0.
   separă câștigătorii de pierzători (0,000R pe 7.963 semnale) — nu conduce
   sizing-ul.
 - Regulile PB6/DCA înghețate identic cu backtestele; orice schimbare de
-  regulă = variantă nouă în contorul SEARCH (72 după lotul 6).
+  regulă = variantă nouă în contorul SEARCH (78 după lotul 8).
 - Merge-uri și porniri manuale de workflow: doar la instrucțiunea lui Mihai.
