@@ -47,6 +47,18 @@ Producție: v2-scan #8 pornită manual 08:23 CET pe b64b5c7 (gol GitHub
 E1 4,766 / E2 4,814 / E3 4,884, origine 4,973, țintă 4,558): E1+E2 umplute,
 E3 neumplută, deschisă.
 
+**Verificare finală (16 dec, 09:06 CET):** logul v2-scan #8 arată la
+închiderea 09:00 CET `DCA1HX scan orar: 38 monede cu bară nouă`
+(08:01:14 UTC) — cele 10 monede noi au intrat în numărătoare; DCA1H
+12/12 (4 + 8 în două treceri). Fără avertismente „indisponibile", fără
+erori. Prima scară pe universul reîmprospătat: ZROUSDT long DCA1HX
+armată la bara 07:00 UTC (E1 0,6155 / E2 0,6081 / E3 0,5975, stop
+0,5827, țintă 0,647); PB6X a semnalat deja pe monede noi (JST
+tranzacționat la sizing 0, TRX suprimat `ema_filter`). INJUSDT short:
+E1+E2 umplute, E3 neumplută (maxim 4,835 < 4,884), fără ieșire —
+deschisă, ~+0,15R brut nerealizat la închiderea 4,770 (replay local cu
+detectorul de producție). Totul pe hârtie, sizing 0.
+
 ### 2026-12-15 — PR #36 + prima armare DCA
 Fix SyntaxWarning scanner.py:2033 (calea TEST_PING) + linii de log
 „scan orar" per lane DCA (observabilitate). Verificat live în rularea #6.
