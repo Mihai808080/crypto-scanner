@@ -197,6 +197,27 @@ class TestRegistruLot7(unittest.TestCase):
                 self.assertEqual(disk[h["id"]][k], json.loads(json.dumps(v)), (h["id"], k))
             self.assertEqual(disk[h["id"]]["lot"], 7)
 
+    def test_oos_citeste_fereastra_lotului(self):
+        # etapa oos a unui lot >= 2 folosește end_ms din secțiunea lotului, nu de la nivelul de sus (lotul 1)
+        import json, tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            reg = os.path.join(d, "registry.json")
+            with open(reg, "w") as f:
+                json.dump({}, f)
+            with open(os.path.join(d, "SEARCH-mde.json"), "w") as f:
+                json.dump({"end_ms": 111, "lot7": {"end_ms": 222}}, f)
+            seen = {}
+
+            def fake_load(end_ms, *a, **k):
+                seen["end"] = end_ms
+                raise SystemExit("stop")
+            with mock.patch.object(run, "registry_path", return_value=reg), mock.patch.object(run, "DOCS", d), \
+                    mock.patch.object(run, "load_all", fake_load):
+                with self.assertRaises(SystemExit):
+                    run.main(["--stage", "oos", "--lot", "7", "--out", d])
+            self.assertEqual(seen["end"], 222)
+
     def test_pb6_main_inghetat(self):
         self.assertEqual({k: v for k, v in signals._pb6_main().items() if k != "desc"},
                          {"n_entry": 20, "n_exit": 10, "ema_filter": True})
