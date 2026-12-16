@@ -375,7 +375,10 @@ def main(argv=None):
 
     end_ms = a.end_ms
     if end_ms is None and "mde" not in stages and os.path.exists(mde_file):
-        end_ms = read_json(mde_file)["end_ms"]  # reproducere exactă a perioadei înghețate
+        mde_all = read_json(mde_file)  # reproducere exactă a perioadei înghețate
+        # loturile >= 2 au propria fereastră în secțiunea lor (nivelul de sus = lotul 1)
+        end_ms = (mde_all.get(f"lot{a.lot}") or {}).get("end_ms") if a.lot >= 2 else None
+        end_ms = end_ms or mde_all["end_ms"]
     if a.synthetic:
         end_ms = None
     else:
