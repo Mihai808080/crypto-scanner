@@ -12,6 +12,10 @@ Muse sau Claude Code. Regulile de mai jos nu sunt sugestii: sunt condițiile
 
 ## Flux de lucru
 
+0. **Înainte de orice lucru care atinge alertele, jurnalul sau universul
+   de monede, citește `docs/briefs/CRYPTO-INTEL-SYNC.md`** — fișierul de
+   sincronizare cu proiectul Crypto Intel al lui Mihai (schimbări recente,
+   stare de producție, decizii). Muse îl actualizează la fiecare schimbare.
 1. Lucrul pornește dintr-un brief în `docs/briefs/` (vezi
    `docs/briefs/README.md` pentru convenție).
 2. Implementarea se face pe branch separat, livrată ca PR (stacked peste
