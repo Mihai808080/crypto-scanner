@@ -35,7 +35,7 @@
 
 ## Schimbări
 
-### 2026-12-16 — Lane DW3 exploratoriu (PR în revizuire, brief `docs/briefs/DW3-lane.md`)
+### 2026-12-16 — Lane DW3 exploratoriu (PR #45, în revizuire; brief `docs/briefs/DW3-lane.md`)
 Câștigătorul lotului 8 SEARCH (DW3: scara DCA 0,5/0,618/0,786 cu ponderi
 1/2/5; OOS +0,162R [0,068; 0,257], n=994, Holm m=3 da, m=78 nu; singura
 variantă care bate DCA-1H pe criteriul pre-înregistrat, agregat și în toate
