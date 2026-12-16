@@ -27,7 +27,7 @@ lane-ul începe măsurarea forward la deploy.
 - `docs/briefs/CRYPTO-INTEL-SYNC.md`: intrarea lane-ului DW3 (reguli,
   etichetă, porți, avertismentul că DW3 și DCA1H nu sunt dovezi independente).
 
-## Decizie de interpretare (de confirmat de Muse)
+## Decizie de interpretare (confirmată de Muse, 2026-12-16)
 
 Brief-ul spune „singura diferență: ponderile în R". În codul live, poarta
 de stop/cost (`stop_too_tight`, `cost_gate`) se calculează pe prețul mediu
@@ -38,8 +38,10 @@ un setup nesuprimat în DCA1H poate fi suprimat (`cost_gate`) în DW3, pentru
 că media 1/2/5 e mai aproape de stop. În backtest diferența a fost de 1
 tranzacție din 250 (antrenare lot 8: DW3 249 vs DCA-1H 250). Pe cele 30 de
 zile reale de mai jos: 0 suprimări în oricare lane, deci 0 diferențe.
-Alternativa (poarta pe media 1/2/3, armări garantat identice) e o linie de
-cod, dacă Muse o preferă — dar s-ar abate de la regula testată.
+**Decizie (Muse, 2026-12-16):** poarta de stop/cost rămâne pe media 1/2/5,
+exact ca în lotul 8 — lane-ul testează forward regula câștigătoare, nu o
+variantă netestată; suprimarea rară (1 din 250 în backtest) face parte din
+regula testată. Alternativa (poarta pe media 1/2/3) e respinsă.
 
 ## Verificări
 

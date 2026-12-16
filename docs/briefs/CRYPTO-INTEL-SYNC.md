@@ -45,6 +45,9 @@ paralel cu DCA1H:
   standard, armare 0,786), aceleași 12 monede core, aceeași scanare orară.
   Ponderile 1/2/5 intră doar în R (medie ponderată pe risc) și în poarta de
   cost/stop pe prețul mediu ponderat — fidel regulii testate în backtest.
+  Decizie Muse 2026-12-16: poarta rămâne pe media 1/2/5 (regula testată în
+  lotul 8); suprimarea rară în DW3 dar nu în DCA1H (1/250 în backtest) e
+  parte din regulă, nu o divergență de corectat.
   Paritatea DW3 = DCA1H e verificată mecanic (test + 30 de zile reale,
   `docs/search/dw3-parity-30d.json`).
 - **Jurnal separat:** `playbook=DW3`, id `DW3-<SYM>-<barTs>`, stare
