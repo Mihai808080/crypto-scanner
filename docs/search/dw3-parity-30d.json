@@ -1,0 +1,556 @@
+{
+ "n_dca1h": 52,
+ "n_dw3": 52,
+ "pairs": 52,
+ "only_dca1h": [],
+ "only_dw3": [],
+ "mismatches": [],
+ "rows": [
+  {
+   "sym": "ADAUSDT",
+   "barTs": 1795122000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 0.9459735785861002,
+   "r_dw3": 0.9459735785861002
+  },
+  {
+   "sym": "ADAUSDT",
+   "barTs": 1795395600000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "STOP",
+   "r_dca1h": -1.0716704939621962,
+   "r_dw3": -1.0776131155735205
+  },
+  {
+   "sym": "ADAUSDT",
+   "barTs": 1795438800000,
+   "dir": 1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "ADAUSDT",
+   "barTs": 1795838400000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "ADAUSDT",
+   "barTs": 1796076000000,
+   "dir": 1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "ADAUSDT",
+   "barTs": 1796817600000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 0.8794677915996639,
+   "r_dw3": 0.8794677915996639
+  },
+  {
+   "sym": "ADAUSDT",
+   "barTs": 1797213600000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "SUPERSEDED",
+   "r_dca1h": -0.5244309712523788,
+   "r_dw3": -0.48595119902007083
+  },
+  {
+   "sym": "ARBUSDT",
+   "barTs": 1795834800000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "SUPERSEDED",
+   "r_dca1h": -0.36150389705775476,
+   "r_dw3": -0.30792438714399223
+  },
+  {
+   "sym": "ARBUSDT",
+   "barTs": 1796914800000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 0.9470584715493618,
+   "r_dw3": 0.9470584715493618
+  },
+  {
+   "sym": "ARBUSDT",
+   "barTs": 1797098400000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "SUPERSEDED",
+   "r_dca1h": 0.498967453853984,
+   "r_dw3": 0.6269670630948886
+  },
+  {
+   "sym": "AVAXUSDT",
+   "barTs": 1794927600000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 1.929273110655824,
+   "r_dw3": 2.164273932770428
+  },
+  {
+   "sym": "AVAXUSDT",
+   "barTs": 1795395600000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "STOP",
+   "r_dca1h": -1.0828334148430032,
+   "r_dw3": -1.0873832821517775
+  },
+  {
+   "sym": "AVAXUSDT",
+   "barTs": 1795842000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "AVAXUSDT",
+   "barTs": 1796817600000,
+   "dir": 1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "BTCUSDT",
+   "barTs": 1794902400000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 1.938358943310583,
+   "r_dw3": 2.1773516286706296
+  },
+  {
+   "sym": "BTCUSDT",
+   "barTs": 1795852800000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 1.320305641898883,
+   "r_dw3": 1.320305641898883
+  },
+  {
+   "sym": "DOGEUSDT",
+   "barTs": 1794909600000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 1.9359125237247299,
+   "r_dw3": 2.1733982300403483
+  },
+  {
+   "sym": "DOGEUSDT",
+   "barTs": 1795060800000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "SUPERSEDED",
+   "r_dca1h": -0.12440159750939203,
+   "r_dw3": -0.12440159750939203
+  },
+  {
+   "sym": "DOGEUSDT",
+   "barTs": 1795100400000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 0.9430303591135382,
+   "r_dw3": 0.9430303591135382
+  },
+  {
+   "sym": "DOGEUSDT",
+   "barTs": 1795395600000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "STOP",
+   "r_dca1h": -1.083590736943257,
+   "r_dw3": -1.0883471415726338
+  },
+  {
+   "sym": "DOGEUSDT",
+   "barTs": 1796245200000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "DOTUSDT",
+   "barTs": 1794884400000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "STOP",
+   "r_dca1h": -1.064871072835975,
+   "r_dw3": -1.0700201467681627
+  },
+  {
+   "sym": "DOTUSDT",
+   "barTs": 1795838400000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "DOTUSDT",
+   "barTs": 1796817600000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 1.3100966912760883,
+   "r_dw3": 1.3100966912760883
+  },
+  {
+   "sym": "DOTUSDT",
+   "barTs": 1797375600000,
+   "dir": -1,
+   "suppress": [],
+   "filled": null,
+   "exit": null,
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "ETHUSDT",
+   "barTs": 1794906000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 0.9420202418321441,
+   "r_dw3": 0.9420202418321441
+  },
+  {
+   "sym": "ETHUSDT",
+   "barTs": 1794949200000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "SUPERSEDED",
+   "r_dca1h": -0.19995057643367078,
+   "r_dw3": -0.1514582464089407
+  },
+  {
+   "sym": "ETHUSDT",
+   "barTs": 1795122000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "ETHUSDT",
+   "barTs": 1796090400000,
+   "dir": 1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "ETHUSDT",
+   "barTs": 1797037200000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "SUPERSEDED",
+   "r_dca1h": 0.2411905359081916,
+   "r_dw3": 0.2411905359081916
+  },
+  {
+   "sym": "LINKUSDT",
+   "barTs": 1794909600000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "STOP",
+   "r_dca1h": -1.0690736261566591,
+   "r_dw3": -1.074785854555892
+  },
+  {
+   "sym": "LINKUSDT",
+   "barTs": 1797264000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "LTCUSDT",
+   "barTs": 1794996000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 0.9261785802711608,
+   "r_dw3": 0.9261785802711608
+  },
+  {
+   "sym": "LTCUSDT",
+   "barTs": 1795870800000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 1.2905369553726913,
+   "r_dw3": 1.2905369553726913
+  },
+  {
+   "sym": "LTCUSDT",
+   "barTs": 1796130000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 0.9496104303304529,
+   "r_dw3": 0.9496104303304529
+  },
+  {
+   "sym": "LTCUSDT",
+   "barTs": 1797224400000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 0.9103844497905812,
+   "r_dw3": 0.9103844497905812
+  },
+  {
+   "sym": "NEARUSDT",
+   "barTs": 1795057200000,
+   "dir": 1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "NEARUSDT",
+   "barTs": 1795788000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "SUPERSEDED",
+   "r_dca1h": -0.12639399006312296,
+   "r_dw3": -0.12639399006312296
+  },
+  {
+   "sym": "NEARUSDT",
+   "barTs": 1795860000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "NEARUSDT",
+   "barTs": 1796076000000,
+   "dir": 1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "NEARUSDT",
+   "barTs": 1796274000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "STOP",
+   "r_dca1h": -1.0285509543369482,
+   "r_dw3": -1.030951273209775
+  },
+  {
+   "sym": "NEARUSDT",
+   "barTs": 1796302800000,
+   "dir": 1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "NEARUSDT",
+   "barTs": 1796882400000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "STOP",
+   "r_dca1h": -1.0353986774438406,
+   "r_dw3": -1.03488436222113
+  },
+  {
+   "sym": "SOLUSDT",
+   "barTs": 1795122000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "SOLUSDT",
+   "barTs": 1795842000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 1.3050882584416423,
+   "r_dw3": 1.3050882584416423
+  },
+  {
+   "sym": "SOLUSDT",
+   "barTs": 1796076000000,
+   "dir": 1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "SOLUSDT",
+   "barTs": 1796799600000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "STOP",
+   "r_dca1h": -1.0601365227861883,
+   "r_dw3": -1.0649544541967917
+  },
+  {
+   "sym": "XRPUSDT",
+   "barTs": 1794884400000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 1.2547504987323368,
+   "r_dw3": 1.2547504987323368
+  },
+  {
+   "sym": "XRPUSDT",
+   "barTs": 1795122000000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "XRPUSDT",
+   "barTs": 1795438800000,
+   "dir": 1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "XRPUSDT",
+   "barTs": 1795852800000,
+   "dir": -1,
+   "suppress": [],
+   "filled": false,
+   "exit": "NO_FILL",
+   "r_dca1h": null,
+   "r_dw3": null
+  },
+  {
+   "sym": "XRPUSDT",
+   "barTs": 1796076000000,
+   "dir": 1,
+   "suppress": [],
+   "filled": true,
+   "exit": "TP",
+   "r_dca1h": 0.9395422451792611,
+   "r_dw3": 0.9395422451792611
+  }
+ ],
+ "window": {
+  "start_ms": 1794823200000,
+  "end_ms": 1797415200000,
+  "days": 30,
+  "step": "1h",
+  "source": "data-api.binance.vision (spot, bare închise)"
+ },
+ "symbols": [
+  "BTCUSDT",
+  "ETHUSDT",
+  "SOLUSDT",
+  "DOGEUSDT",
+  "XRPUSDT",
+  "ADAUSDT",
+  "LINKUSDT",
+  "AVAXUSDT",
+  "DOTUSDT",
+  "NEARUSDT",
+  "ARBUSDT",
+  "LTCUSDT"
+ ],
+ "armed_alerts": {
+  "DCA1H": 52,
+  "DW3": 52
+ },
+ "note": "Verificare mecanică de paritate (aceleași armări, doar R-ul diferă). R-urile sunt pe hârtie, pe o fereastră scurtă — nu sunt dovadă de performanță."
+}

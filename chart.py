@@ -111,6 +111,19 @@ def render_pb6_chart(bars, row, kind="entry"):
         return None
 
 
+DCA_LEVEL_LABELS = ("0,5", "0,618", "0,786")
+
+
+def dca_level_names(ladder):
+    """Etichetele nivelurilor scării, cu unitățile luate din ponderile rândului.
+
+    Pentru DCA1H/DCA1HX (1/2/3) rezultatul e identic cu etichetele fixe
+    anterioare; pentru DW3 (1/2/5) arată ponderile reale.
+    """
+    return [f"E{n + 1} · {DCA_LEVEL_LABELS[n] if n < len(DCA_LEVEL_LABELS) else '?'} ({int(w)}u)"
+            for n, (_px, w) in enumerate(ladder)]
+
+
 def render_dca_chart(bars, row, kind="armed", fills=None):
     """Grafic 1h pentru alerta DCA1H: lumânări, nivelurile scării, umpleri, SL/TP.
 
@@ -152,7 +165,7 @@ def render_dca_chart(bars, row, kind="armed", fills=None):
         d = row["dir"]
         hline(row["tp1"], "#ffd54f", f"TP {_fmt(row['tp1'])}", ls="-")
         cols = ["#4fc3f7", "#29b6f6", "#0288d1"]
-        names = ["E1 · 0,5 (1u)", "E2 · 0,618 (2u)", "E3 · 0,786 (3u)"]
+        names = dca_level_names(ladder)
         for n, (px, w) in enumerate(ladder):
             hline(px, cols[n % 3], f"{names[n]} {_fmt(px)}")
         if ctx.get("leg_origin") is not None:

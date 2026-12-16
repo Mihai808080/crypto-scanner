@@ -1,0 +1,151 @@
+{
+ "DCA1H": {
+  "armed": "📋 <b>DCA1H EXPLORATORIU — scară Fibonacci 1h</b> · BTCUSDT 🟢 LONG\n⚠️ Câștigător în backtest (+0,120R), NEconfirmat forward — pe hârtie (sizing 0), fără sugestie de risc.\nMSS 1h confirmat — scara e armată, intrările se umplu la întoarcerea prețului:\n• E1 · 0,5 (1u): <b>100</b>\n• E2 · 0,618 (2u): <b>97.522</b>\n• E3 · 0,786 (3u): <b>93.994</b>\nSL: <b>89.4063</b> (dincolo de originea piciorului) · TP: <b>110.5</b> (extremul piciorului 4h)\nForward DCA1H: n=2, expectancy +0.100R, P(edge&gt;0)=0.53 · status: exploratory\nDacă tranzacționezi discreționar, verifică graficul — dovada forward e cea de mai sus.",
+  "exit": "📋 <b>DCA1H EXPLORATORIU — ieșire</b> · BTCUSDT 🟢 LONG ✅\nRezultat pe hârtie: <b>+2.511R</b> · motiv: TP · 6u umplute din 6u\nPreț mediu 95.397 → ieșire 110.5\nForward DCA1H: n=2, expectancy +0.100R, P(edge&gt;0)=0.53 · status: exploratory",
+  "fill": "📋 <b>DCA1H EXPLORATORIU — umplere E1</b> · BTCUSDT 🟢 LONG\nE1 umplut la <b>96.8</b> (1u) · total 1u · preț mediu <b>96.8</b>\nSL: <b>89.4063</b> · TP: <b>110.5</b>\nForward DCA1H: n=2, expectancy +0.100R, P(edge&gt;0)=0.53 · status: exploratory",
+  "status": "⏸️ <b>DCA1H — PAUZĂ</b>: dovada forward e slabă\nForward DCA1H: n=2, expectancy +0.100R, P(edge&gt;0)=0.53 · status: pause\nSizing rămâne 0 — promovarea la bani reali cere decizia lui Mihai."
+ },
+ "DCA1HX": {
+  "armed": "📋 <b>DCA1HX EXPLORATORIU — scară Fibonacci 1h (univers extins)</b> · BTCUSDT 🟢 LONG\n⚠️ Regulă câștigătoare pe cele 12 monede de bază, NETESTATĂ pe acest univers — pe hârtie (sizing 0), fără sugestie de risc.\nMSS 1h confirmat — scara e armată, intrările se umplu la întoarcerea prețului:\n• E1 · 0,5 (1u): <b>100</b>\n• E2 · 0,618 (2u): <b>97.522</b>\n• E3 · 0,786 (3u): <b>93.994</b>\nSL: <b>89.4063</b> (dincolo de originea piciorului) · TP: <b>110.5</b> (extremul piciorului 4h)\nForward DCA1HX: n=2, expectancy +0.100R, P(edge&gt;0)=0.53 · status: exploratory\nDacă tranzacționezi discreționar, verifică graficul — dovada forward e cea de mai sus.",
+  "exit": "📋 <b>DCA1HX EXPLORATORIU — ieșire</b> · BTCUSDT 🟢 LONG ✅\nRezultat pe hârtie: <b>+2.511R</b> · motiv: TP · 6u umplute din 6u\nPreț mediu 95.397 → ieșire 110.5\nForward DCA1HX: n=2, expectancy +0.100R, P(edge&gt;0)=0.53 · status: exploratory",
+  "fill": "📋 <b>DCA1HX EXPLORATORIU — umplere E1</b> · BTCUSDT 🟢 LONG\nE1 umplut la <b>96.8</b> (1u) · total 1u · preț mediu <b>96.8</b>\nSL: <b>89.4063</b> · TP: <b>110.5</b>\nForward DCA1HX: n=2, expectancy +0.100R, P(edge&gt;0)=0.53 · status: exploratory",
+  "status": "⏸️ <b>DCA1HX — PAUZĂ</b>: dovada forward e slabă\nForward DCA1HX: n=2, expectancy +0.100R, P(edge&gt;0)=0.53 · status: pause\nSizing rămâne 0 — promovarea la bani reali cere decizia lui Mihai."
+ },
+ "resolved": {
+  "band": "exploratory",
+  "barTs": 1705334400000,
+  "context": {
+   "alert_gates": [],
+   "cost_r": 0.012794923813098963,
+   "fills": [
+    [
+     1705338000000,
+     96.8,
+     "marketable",
+     1,
+     0
+    ],
+    [
+     1705338000000,
+     96.8,
+     "marketable",
+     2,
+     1
+    ],
+    [
+     1705420800000,
+     93.994,
+     "maker",
+     3,
+     2
+    ]
+   ],
+   "ladder": [
+    [
+     100.0,
+     1
+    ],
+    [
+     97.522,
+     2
+    ],
+    [
+     93.994,
+     3
+    ]
+   ],
+   "leg_extreme": 110.5,
+   "leg_origin": 89.5,
+   "mss_swing": 96.0,
+   "regime": null,
+   "retr_extreme": 93.8,
+   "sl_pct_ref": 0.07034039539013227,
+   "suppress": []
+  },
+  "dir": 1,
+  "entryExec": 95.39699999999999,
+  "entryRef": 96.17099999999999,
+  "entryScan": 96.8,
+  "entrySignal": 96.8,
+  "exitPx": 110.5,
+  "exitReason": "TP",
+  "exitTs": 1705557600000,
+  "filled": true,
+  "fundingEst": true,
+  "fundingR": 0.0,
+  "gates": {
+   "allowed": true,
+   "reasons": []
+  },
+  "id": "DCA1H-BTCUSDT-1705334400000",
+  "invalidare": 89.40629383493558,
+  "maeR": -0.23653304985369436,
+  "mfeR": 2.576157063085422,
+  "playbook": "DCA1H",
+  "rMultiple": 2.5106624804453705,
+  "rPrice": 2.521071737431409,
+  "sizingPct": 0.0,
+  "slPct": 0.07034039539013227,
+  "sym": "BTCUSDT",
+  "tp1": 110.5,
+  "tp2": null,
+  "v": 2
+ },
+ "row": {
+  "band": "exploratory",
+  "barTs": 1705334400000,
+  "context": {
+   "alert_gates": [],
+   "cost_r": 0.012794923813098963,
+   "ladder": [
+    [
+     100.0,
+     1
+    ],
+    [
+     97.522,
+     2
+    ],
+    [
+     93.994,
+     3
+    ]
+   ],
+   "leg_extreme": 110.5,
+   "leg_origin": 89.5,
+   "mss_swing": 96.0,
+   "regime": null,
+   "retr_extreme": 93.8,
+   "sl_pct_ref": 0.07034039539013227,
+   "suppress": []
+  },
+  "dir": 1,
+  "entryExec": null,
+  "entryRef": 96.17099999999999,
+  "entryScan": 96.8,
+  "entrySignal": 96.8,
+  "exitPx": null,
+  "exitReason": null,
+  "exitTs": null,
+  "filled": null,
+  "fundingEst": null,
+  "fundingR": null,
+  "gates": {
+   "allowed": true,
+   "reasons": []
+  },
+  "id": "DCA1H-BTCUSDT-1705334400000",
+  "invalidare": 89.40629383493558,
+  "maeR": null,
+  "mfeR": null,
+  "playbook": "DCA1H",
+  "rMultiple": null,
+  "rPrice": null,
+  "sizingPct": 0.0,
+  "slPct": 0.07034039539013227,
+  "sym": "BTCUSDT",
+  "tp1": 110.5,
+  "tp2": null,
+  "v": 2
+ }
+}
