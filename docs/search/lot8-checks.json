@@ -1,0 +1,71 @@
+{
+ "a_regression": {
+  "committed_lot6": {
+   "n_req": 428,
+   "n_signals_train": 2403,
+   "n_train": 250,
+   "sd": 1.1063772431427843
+  },
+  "log_identical": true,
+  "n_req": 428,
+  "n_signals_train": 2403,
+  "n_train": 250,
+  "pass": true,
+  "sd_current_funding": 1.1065825023023934,
+  "sd_note": "σ cu funding-ul MEXC curent (fereastră mobilă ~1.620 settle-uri); trade-urile și jurnalul identice (acceptat la lotul 7, nu e criteriu).",
+  "trades_identical": true
+ },
+ "b_truncation": {
+  "cases": {},
+  "cuts_ms": [
+   1721450880000,
+   1740389760000,
+   1759328640000,
+   1778267520000
+  ],
+  "events_compared": 86901,
+  "pass": true,
+  "series_mismatches": 0
+ },
+ "c_preview": {
+  "pass": true,
+  "per_variant": {
+   "DW1": {
+    "consume_oos": true,
+    "equal_to_preview": true,
+    "n_needed_for_verdict": 253,
+    "n_train": 458,
+    "preview_n_train": 458,
+    "preview_sd": 0.85122223487346,
+    "projection_ratio": 7.241106719367588,
+    "sd": 0.85122223487346
+   },
+   "DW2": {
+    "consume_oos": true,
+    "equal_to_preview": true,
+    "n_needed_for_verdict": 580,
+    "n_train": 168,
+    "preview_n_train": 168,
+    "preview_sd": 1.2886020151402677,
+    "projection_ratio": 1.1586206896551725,
+    "sd": 1.2886020151402677
+   },
+   "DW3": {
+    "consume_oos": true,
+    "equal_to_preview": true,
+    "n_needed_for_verdict": 456,
+    "n_train": 249,
+    "preview_n_train": 249,
+    "preview_sd": 1.1429558646072693,
+    "projection_ratio": 2.1842105263157894,
+    "sd": 1.1429558646072693
+   }
+  }
+ },
+ "data_fingerprint_equals_lot6": {
+  "1h": true,
+  "4h": true
+ },
+ "end_ms": 1797206400000,
+ "pass": true
+}

@@ -107,12 +107,16 @@ LOTS = {2: (H.HYPOTHESES_LOT2, H.BY_ID_LOT2, H.COUNTER_START_LOT2, H.N_LOT2, H.C
         4: (H.HYPOTHESES_LOT4, H.BY_ID_LOT4, H.COUNTER_START_LOT4, H.N_LOT4, H.COUNTER_END_LOT4),
         5: (H.HYPOTHESES_LOT5, H.BY_ID_LOT5, H.COUNTER_START_LOT5, H.N_LOT5, H.COUNTER_END_LOT5),
         6: (H.HYPOTHESES_LOT6, H.BY_ID_LOT6, H.COUNTER_START_LOT6, H.N_LOT6, H.COUNTER_END_LOT6),
-        7: (H.HYPOTHESES_LOT7, H.BY_ID_LOT7, H.COUNTER_START_LOT7, H.N_LOT7, H.COUNTER_END_LOT7)}
+        7: (H.HYPOTHESES_LOT7, H.BY_ID_LOT7, H.COUNTER_START_LOT7, H.N_LOT7, H.COUNTER_END_LOT7),
+        8: (H.HYPOTHESES_LOT8, H.BY_ID_LOT8, H.COUNTER_START_LOT8, H.N_LOT8, H.COUNTER_END_LOT8)}
 
 # Referința lotului 7: DCA-1H singur (lotul 6, fără poartă), simulat pe ACEEAȘI fereastră și ACELEAȘI fold-uri.
 # Nu e o variantă nouă (nu intră în contor, Holm sau verdict) — doar comparația decisivă cerută de brief.
-LOT_REFERENCE = {7: "DCA-1H"}
-LOT_TITLES = {7: "Confluență PB6 × DCA-1H (16 decembrie 2026)"}
+LOT_REFERENCE = {7: "DCA-1H", 8: "DCA-1H"}
+LOT_CRITERION = {8: ("o variantă e „mai bună decât DCA-1H” doar dacă expectancy depășește referința ȘI ΣR/lună nu scade "
+                     "sub referință (regula lotului 7); ambele condiții raportate explicit, agregat și pe fold-uri.")}
+LOT_TITLES = {7: "Confluență PB6 × DCA-1H (16 decembrie 2026)",
+              8: "Variante de scară DCA: niveluri și ponderi (16 decembrie 2026)"}
 
 
 def write_registry_lot(lot):
@@ -176,6 +180,26 @@ def write_registry_lot(lot):
             "următoare = prețul la T (cunoscut la T, nu informație din viitor) — artefact de graniță al tăierii; semantica CF1 "
             "nu se schimbă. Protecție: etapa OOS verifică check_train_parity (MDE ⊆ rularea completă) și refuză la orice "
             "diferență neexplicată.")
+    if lot == 8:
+        reg["decision_rules"]["lot8_source"] = (
+            "Mihai a dat libertate lui Muse să propună variante de parametri ai scării (inclusiv 0,886); candidații au "
+            "fost selectați DOAR pe putere și mecanism din preview-ul de putere pe blocul de antrenare "
+            "(docs/search/lot8-preview.json: n_train, σ, raport de proiecție — nicio cifră de performanță). Brief: "
+            "docs/briefs/lot8-scari-dca.md. Candidații preview-ului rămași în afara lotului (CF1-lărgit 0,72×, scara "
+            "0,618/0,786/0,886 0,75×, ponderi 1/1/1, PB6 trailing) NU sunt înregistrați și nu intră în contor.")
+        reg["decision_rules"]["lot8_comparison"] = (
+            "Raportul compară fiecare variantă consumată cu DCA-1H singur pe ACELEAȘI fold-uri OOS: expectancy, ΣR total, "
+            "R/lună, maxDD, n. O variantă e „mai bună decât DCA-1H” doar dacă expectancy depășește referința ȘI ΣR/lună nu "
+            "scade sub referință (regula lotului 7); ambele condiții se raportează explicit, pe fold-uri. Câștigătorul "
+            "formal intră doar într-un lane exploratoriu nou pe hârtie, la decizia separată a lui Mihai; nicio propunere "
+            "de sizing; nu se amestecă în verdictul DCA1H.")
+        reg["decision_rules"]["lot8_pre_mde_checks"] = (
+            "docs/search/lot8-checks.json (fereastra lotului 6, end 2026-12-14; amprente 1h/4h = lotul 6). (a) Scara "
+            "standard declarată explicit (`ladder_levels` 0,5/0,618/0,786, 1/2/3): jurnal și trade-uri identice cu DCA-1H "
+            "lotul 6, n_train=250, n_signals=2403, n necesar 428; σ 1,1065825 cu funding-ul MEXC curent (fereastră "
+            "mobilă; 1,1063772 comis) — notat, nu criteriu, ca la lotul 7. (b) Trunchiere builder de scară pe date "
+            "reale (DW1–DW3, 12 simboluri, tăieri la cele 4 granițe de fold): 0 serii cu diferențe, 86.901 evenimente "
+            "comparate. (c) n_train și σ ale DW1–DW3 = preview-ul de putere (458/0,851; 168/1,289; 249/1,143).")
     if lot == 5:
         reg["decision_rules"]["lot5_source"] = (
             "Designul lui Mihai (14 decembrie 2026): armare la 0,786; MSS declanșează setup-ul; intrarea doar când "
@@ -288,7 +312,8 @@ def run_reference(lot, ds, fund, windows, hyps):
     ctx_by = {s: data.to_bars(d["rows"]) for s, d in ds[ref["ctx_tf"]].items()}
     lg, tr = run_hyp(ref, bars, fund, st, None, ctx_by_sym=ctx_by)
     print(f"    referință {ref['id']} (fără poartă): {len(lg)} semnale, {len(tr)} trade-uri", flush=True)
-    return {"id": ref["id"], "log": lg, "trades": tr, "bounds": b, "start": st, "end": en}
+    crit = LOT_CRITERION.get(lot)
+    return {"id": ref["id"], "log": lg, "trades": tr, "bounds": b, "start": st, "end": en, "criterion": crit}
 
 
 def signal_log_sha256(rows):
@@ -347,7 +372,7 @@ def main(argv=None):
     ap.add_argument("--end-ms", type=int)
     ap.add_argument("--cache", default=CACHE)
     ap.add_argument("--out", default=None, help="director de ieșire (implicit docs/search)")
-    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3, 4, 5, 6, 7])
+    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3, 4, 5, 6, 7, 8])
     a = ap.parse_args(argv)
     if a.synthetic:
         out_docs = a.out or os.path.join(ROOT, "backtests", "search", "out_dry")
