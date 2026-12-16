@@ -407,3 +407,51 @@ HYPOTHESES_LOT7 = [
         "CF3 — poartă de eveniment, 7 zile: ca CF2, cu fereastra (T − 7 zile, T] (ultimele 42 de bare 4h închise)."),
 ]
 BY_ID_LOT7 = {h["id"]: h for h in HYPOTHESES_LOT7}
+
+
+# -------------------------------------------------------------------------------------------------- lotul 8
+# Variante de scară DCA (brief docs/briefs/lot8-scari-dca.md, 16 decembrie 2026): Mihai a dat libertate lui Muse să
+# propună niveluri/ponderi (inclusiv 0,886); candidații au fost selectați DOAR pe putere și mecanism (preview de putere
+# pe blocul de antrenare, docs/search/lot8-preview.json — fără cifre de performanță). Componentele DCA-1H rămân
+# înghețate; se schimbă doar nivelurile și/sau ponderile scării (+ armarea la cel mai adânc nivel al scării).
+COUNTER_START_LOT8 = 75
+N_LOT8 = 3
+COUNTER_END_LOT8 = COUNTER_START_LOT8 + N_LOT8
+
+DW_MECH = ("Același mecanism ca DCA-1H (retragerea Fibonacci după MSS reia direcția piciorului; plătesc vânzătorii "
+           "retragerii forțați să acopere la reluare). Întrebarea e geometria: unde se distribuie unitățile pe retragere. "
+           "Scară mai puțin adâncă = mai multe umpleri (armare mai ușoară, umplere mai probabilă), dar preț mediu mai "
+           "departe de stop; scară mai adâncă / ponderi grele la adâncime = preț mediu mai bun și R mai mare la TP, cu "
+           "mai puține umpleri. Contrapartea: aceiași vânzători ai retragerii.")
+DW_RULES_COMMON = (
+    "Restul regulilor DCA-1H identice (lotul 6): picior 4h pivot k=3, înălțime ≥ 1,0×ATR14(4h); MSS 1h pivot k=2 după "
+    "minimul retragerii declanșează scara (nu intră); fiecare nivel se umple o dată la întoarcerea prețului prin el "
+    "(trecere strictă; marketable dacă open-ul e dincolo); stop comun = originea piciorului ∓0,1×ATR14(1h); țintă comună "
+    "= extremul piciorului; fără expirare/time-stop; INVALID (close dincolo de origine → ieșire la open-ul următor) și "
+    "SUPERSEDED (setup nou → close-ul barei) ca în lotul 6; R = medie ponderată pe risc; costuri maker per umplere "
+    "(TP maker; stop taker + slippage); poartă cost 0,25, stop minim 0,15%, o poziție per simbol. Builder = "
+    "`mss_retrace` existent, cu `ladder_levels` = scara variantei și `retrace` = cel mai adânc nivel al scării.")
+
+
+def _dw(hid, name, levels, rule):
+    params = {"retrace": max(r for r, _ in levels), "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
+              "stop_buf_atr": 0.1, "expiry_bars": 1000000, "min_idx": 300,
+              "entry_mode": "ladder786", "limit_bars": 1000000, "ladder_levels": [list(x) for x in levels]}
+    return _h(hid, name, "smc_mss", "1h", "mss_retrace", params,
+              stop_mult=0.0, max_bars=0, cost_model="maker", ctx_tf="4h", prior_sl_pct=0.008,
+              mechanism=DW_MECH, rules=rule + " " + DW_RULES_COMMON,
+              exit_text="TP comun la extremul piciorului / stop comun dincolo de origine / fără time-stop")
+
+
+HYPOTHESES_LOT8 = [
+    _dw("DW1", "Scară DCA 1h mai puțin adâncă: 0,382/0,5/0,618 (1/2/3), armare 0,618",
+        ((0.382, 1), (0.5, 2), (0.618, 3)),
+        "DW1 — armare: retragerea 1h atinge 0,618 din picior; scară limit 0,382 (1 unitate), 0,5 (2), 0,618 (3)."),
+    _dw("DW2", "Scară DCA 1h cu patru niveluri: 0,5/0,618/0,786/0,886 (1/2/3/4), armare 0,886",
+        ((0.5, 1), (0.618, 2), (0.786, 3), (0.886, 4)),
+        "DW2 — armare: retragerea 1h atinge 0,886 din picior; scară limit 0,5 (1), 0,618 (2), 0,786 (3), 0,886 (4)."),
+    _dw("DW3", "Scară DCA 1h cu ponderi grele la adâncime: 0,5/0,618/0,786 (1/2/5), armare 0,786",
+        ((0.5, 1), (0.618, 2), (0.786, 5)),
+        "DW3 — armare: retragerea 1h atinge 0,786 din picior (ca DCA-1H); scară limit 0,5 (1), 0,618 (2), 0,786 (5)."),
+]
+BY_ID_LOT8 = {h["id"]: h for h in HYPOTHESES_LOT8}

@@ -9,7 +9,7 @@
   "slip_per_market_leg": 0.0002,
   "structural_cost_r": 0.35
  },
- "counter_end": 75,
+ "counter_end": 78,
  "counter_start": 21,
  "datasets": {
   "15m": {
@@ -55,6 +55,10 @@
   "lot7_multiplicity": "CÂȘTIGĂTOR lotul 7 = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului 7 (m = 3); sensibilitate raportată la m = 75 (contor cumulativ). Aceleași porți ca lotul 1.",
   "lot7_pre_mde_checks": "docs/search/lot7-checks.json (fereastra lotului 6, end 2026-12-14). (a) Poarta dezactivată: jurnal și trade-uri identice cu DCA-1H lotul 6, n_train=250, n_signals=2403, n necesar 428; σ recalculat 1,1065825 vs 1,1063772 comis — cauza: API-ul de funding MEXC păstrează doar ~1.620 de settle-uri (acum de la 2025-06-24), mediana funding-ului estimat din antrenare s-a mișcat; nu e o schimbare de definiție (acceptat, decizia Muse/Mihai). (b) Paritate stare PB6 vs logica live, 30 zile: 174 = 174 evenimente ema_ok, 54 = 54 poziții, 0/51.840 nepotriviri de stare. (c) Trunchiere pe date reale: 0 nepotriviri în 518.678 comparații; excepție documentată 18/518.760, toate CF1: semnal PB6 pe ultima bară 4h a seriei tăiate, a cărui poziție se decide cu porțile înghețate PB6 pe open-ul barei următoare = prețul la T (cunoscut la T, nu informație din viitor) — artefact de graniță al tăierii; semantica CF1 nu se schimbă. Protecție: etapa OOS verifică check_train_parity (MDE ⊆ rularea completă) și refuză la orice diferență neexplicată.",
   "lot7_source": "Ideea lui Mihai (16 decembrie 2026): „când amândouă [PB6 și DCA-1H] dau semnal de short sau long, atunci să se ia trade-ul”. Brief: docs/briefs/lot7-confluenta-pb6-dca.md (pre-înregistrat, preview MDE doar pe n/σ).",
+  "lot8_comparison": "Raportul compară fiecare variantă consumată cu DCA-1H singur pe ACELEAȘI fold-uri OOS: expectancy, ΣR total, R/lună, maxDD, n. O variantă e „mai bună decât DCA-1H” doar dacă expectancy depășește referința ȘI ΣR/lună nu scade sub referință (regula lotului 7); ambele condiții se raportează explicit, pe fold-uri. Câștigătorul formal intră doar într-un lane exploratoriu nou pe hârtie, la decizia separată a lui Mihai; nicio propunere de sizing; nu se amestecă în verdictul DCA1H.",
+  "lot8_multiplicity": "CÂȘTIGĂTOR lotul 8 = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului 8 (m = 3); sensibilitate raportată la m = 78 (contor cumulativ). Aceleași porți ca lotul 1.",
+  "lot8_pre_mde_checks": "docs/search/lot8-checks.json (fereastra lotului 6, end 2026-12-14; amprente 1h/4h = lotul 6). (a) Scara standard declarată explicit (`ladder_levels` 0,5/0,618/0,786, 1/2/3): jurnal și trade-uri identice cu DCA-1H lotul 6, n_train=250, n_signals=2403, n necesar 428; σ 1,1065825 cu funding-ul MEXC curent (fereastră mobilă; 1,1063772 comis) — notat, nu criteriu, ca la lotul 7. (b) Trunchiere builder de scară pe date reale (DW1–DW3, 12 simboluri, tăieri la cele 4 granițe de fold): 0 serii cu diferențe, 86.901 evenimente comparate. (c) n_train și σ ale DW1–DW3 = preview-ul de putere (458/0,851; 168/1,289; 249/1,143).",
+  "lot8_source": "Mihai a dat libertate lui Muse să propună variante de parametri ai scării (inclusiv 0,886); candidații au fost selectați DOAR pe putere și mecanism din preview-ul de putere pe blocul de antrenare (docs/search/lot8-preview.json: n_train, σ, raport de proiecție — nicio cifră de performanță). Brief: docs/briefs/lot8-scari-dca.md. Candidații preview-ului rămași în afara lotului (CF1-lărgit 0,72×, scara 0,618/0,786/0,886 0,75×, ponderi 1/1/1, PB6 trailing) NU sunt înregistrați și nu intră în contor.",
   "multiplicity": "CÂȘTIGĂTOR = ACCEPTAT + respins de Holm–Bonferroni pe familia lotului (m = 24, FWER 0,05, p-valori bilaterale din SE cluster-robust pe zi, df=G−1; ipotezele fără OOS au p=1). Se raportează și sensibilitatea la m = 45 (contor cumulativ). Fals-pozitive așteptate raportate.",
   "structural_flag": "mediana cost_R complet (scenariu pesimist de ieșire) pe TOATE semnalele loggate în antrenare > 0.35; estimarea a priori de mai jos e o presupunere de volatilitate, cea măsurată e în SEARCH-mde.json",
   "verdict": "ca PB2–PB6 (stats.decide): SUB-POWERED dacă n_OOS < max(100, n necesar); ACCEPTAT dacă mean>0 ȘI CI95 jos (cluster-zi)>0 ȘI mean > MDE_R(n); altfel RESPINS"
@@ -1664,9 +1668,160 @@
    "step": 3600000,
    "stop_mult": 0.0,
    "tf": "1h"
+  },
+  {
+   "cost_model": "maker",
+   "ctx_tf": "4h",
+   "exit_text": "TP comun la extremul piciorului / stop comun dincolo de origine / fără time-stop",
+   "family": "smc_mss",
+   "id": "DW1",
+   "label": "maker",
+   "lot": 8,
+   "max_bars": 0,
+   "mechanism": "Același mecanism ca DCA-1H (retragerea Fibonacci după MSS reia direcția piciorului; plătesc vânzătorii retragerii forțați să acopere la reluare). Întrebarea e geometria: unde se distribuie unitățile pe retragere. Scară mai puțin adâncă = mai multe umpleri (armare mai ușoară, umplere mai probabilă), dar preț mediu mai departe de stop; scară mai adâncă / ponderi grele la adâncime = preț mediu mai bun și R mai mare la TP, cu mai puține umpleri. Contrapartea: aceiași vânzători ai retragerii.",
+   "months": 36,
+   "name": "Scară DCA 1h mai puțin adâncă: 0,382/0,5/0,618 (1/2/3), armare 0,618",
+   "needs_funding": false,
+   "params": {
+    "entry_mode": "ladder786",
+    "expiry_bars": 1000000,
+    "ladder_levels": [
+     [
+      0.382,
+      1
+     ],
+     [
+      0.5,
+      2
+     ],
+     [
+      0.618,
+      3
+     ]
+    ],
+    "limit_bars": 1000000,
+    "min_idx": 300,
+    "min_leg_atr": 1.0,
+    "pivot_k_ctx": 3,
+    "pivot_k_trig": 2,
+    "retrace": 0.618,
+    "stop_buf_atr": 0.1
+   },
+   "prior_atr_pct": 0.006,
+   "prior_cost_r_true": 0.11249999999999999,
+   "prior_sl_pct": 0.008,
+   "prior_structural": false,
+   "reenter_at_exit_open": false,
+   "rules": "DW1 — armare: retragerea 1h atinge 0,618 din picior; scară limit 0,382 (1 unitate), 0,5 (2), 0,618 (3). Restul regulilor DCA-1H identice (lotul 6): picior 4h pivot k=3, înălțime ≥ 1,0×ATR14(4h); MSS 1h pivot k=2 după minimul retragerii declanșează scara (nu intră); fiecare nivel se umple o dată la întoarcerea prețului prin el (trecere strictă; marketable dacă open-ul e dincolo); stop comun = originea piciorului ∓0,1×ATR14(1h); țintă comună = extremul piciorului; fără expirare/time-stop; INVALID (close dincolo de origine → ieșire la open-ul următor) și SUPERSEDED (setup nou → close-ul barei) ca în lotul 6; R = medie ponderată pe risc; costuri maker per umplere (TP maker; stop taker + slippage); poartă cost 0,25, stop minim 0,15%, o poziție per simbol. Builder = `mss_retrace` existent, cu `ladder_levels` = scara variantei și `retrace` = cel mai adânc nivel al scării.",
+   "signal": "mss_retrace",
+   "step": 3600000,
+   "stop_mult": 0.0,
+   "tf": "1h"
+  },
+  {
+   "cost_model": "maker",
+   "ctx_tf": "4h",
+   "exit_text": "TP comun la extremul piciorului / stop comun dincolo de origine / fără time-stop",
+   "family": "smc_mss",
+   "id": "DW2",
+   "label": "maker",
+   "lot": 8,
+   "max_bars": 0,
+   "mechanism": "Același mecanism ca DCA-1H (retragerea Fibonacci după MSS reia direcția piciorului; plătesc vânzătorii retragerii forțați să acopere la reluare). Întrebarea e geometria: unde se distribuie unitățile pe retragere. Scară mai puțin adâncă = mai multe umpleri (armare mai ușoară, umplere mai probabilă), dar preț mediu mai departe de stop; scară mai adâncă / ponderi grele la adâncime = preț mediu mai bun și R mai mare la TP, cu mai puține umpleri. Contrapartea: aceiași vânzători ai retragerii.",
+   "months": 36,
+   "name": "Scară DCA 1h cu patru niveluri: 0,5/0,618/0,786/0,886 (1/2/3/4), armare 0,886",
+   "needs_funding": false,
+   "params": {
+    "entry_mode": "ladder786",
+    "expiry_bars": 1000000,
+    "ladder_levels": [
+     [
+      0.5,
+      1
+     ],
+     [
+      0.618,
+      2
+     ],
+     [
+      0.786,
+      3
+     ],
+     [
+      0.886,
+      4
+     ]
+    ],
+    "limit_bars": 1000000,
+    "min_idx": 300,
+    "min_leg_atr": 1.0,
+    "pivot_k_ctx": 3,
+    "pivot_k_trig": 2,
+    "retrace": 0.886,
+    "stop_buf_atr": 0.1
+   },
+   "prior_atr_pct": 0.006,
+   "prior_cost_r_true": 0.11249999999999999,
+   "prior_sl_pct": 0.008,
+   "prior_structural": false,
+   "reenter_at_exit_open": false,
+   "rules": "DW2 — armare: retragerea 1h atinge 0,886 din picior; scară limit 0,5 (1), 0,618 (2), 0,786 (3), 0,886 (4). Restul regulilor DCA-1H identice (lotul 6): picior 4h pivot k=3, înălțime ≥ 1,0×ATR14(4h); MSS 1h pivot k=2 după minimul retragerii declanșează scara (nu intră); fiecare nivel se umple o dată la întoarcerea prețului prin el (trecere strictă; marketable dacă open-ul e dincolo); stop comun = originea piciorului ∓0,1×ATR14(1h); țintă comună = extremul piciorului; fără expirare/time-stop; INVALID (close dincolo de origine → ieșire la open-ul următor) și SUPERSEDED (setup nou → close-ul barei) ca în lotul 6; R = medie ponderată pe risc; costuri maker per umplere (TP maker; stop taker + slippage); poartă cost 0,25, stop minim 0,15%, o poziție per simbol. Builder = `mss_retrace` existent, cu `ladder_levels` = scara variantei și `retrace` = cel mai adânc nivel al scării.",
+   "signal": "mss_retrace",
+   "step": 3600000,
+   "stop_mult": 0.0,
+   "tf": "1h"
+  },
+  {
+   "cost_model": "maker",
+   "ctx_tf": "4h",
+   "exit_text": "TP comun la extremul piciorului / stop comun dincolo de origine / fără time-stop",
+   "family": "smc_mss",
+   "id": "DW3",
+   "label": "maker",
+   "lot": 8,
+   "max_bars": 0,
+   "mechanism": "Același mecanism ca DCA-1H (retragerea Fibonacci după MSS reia direcția piciorului; plătesc vânzătorii retragerii forțați să acopere la reluare). Întrebarea e geometria: unde se distribuie unitățile pe retragere. Scară mai puțin adâncă = mai multe umpleri (armare mai ușoară, umplere mai probabilă), dar preț mediu mai departe de stop; scară mai adâncă / ponderi grele la adâncime = preț mediu mai bun și R mai mare la TP, cu mai puține umpleri. Contrapartea: aceiași vânzători ai retragerii.",
+   "months": 36,
+   "name": "Scară DCA 1h cu ponderi grele la adâncime: 0,5/0,618/0,786 (1/2/5), armare 0,786",
+   "needs_funding": false,
+   "params": {
+    "entry_mode": "ladder786",
+    "expiry_bars": 1000000,
+    "ladder_levels": [
+     [
+      0.5,
+      1
+     ],
+     [
+      0.618,
+      2
+     ],
+     [
+      0.786,
+      5
+     ]
+    ],
+    "limit_bars": 1000000,
+    "min_idx": 300,
+    "min_leg_atr": 1.0,
+    "pivot_k_ctx": 3,
+    "pivot_k_trig": 2,
+    "retrace": 0.786,
+    "stop_buf_atr": 0.1
+   },
+   "prior_atr_pct": 0.006,
+   "prior_cost_r_true": 0.11249999999999999,
+   "prior_sl_pct": 0.008,
+   "prior_structural": false,
+   "reenter_at_exit_open": false,
+   "rules": "DW3 — armare: retragerea 1h atinge 0,786 din picior (ca DCA-1H); scară limit 0,5 (1), 0,618 (2), 0,786 (5). Restul regulilor DCA-1H identice (lotul 6): picior 4h pivot k=3, înălțime ≥ 1,0×ATR14(4h); MSS 1h pivot k=2 după minimul retragerii declanșează scara (nu intră); fiecare nivel se umple o dată la întoarcerea prețului prin el (trecere strictă; marketable dacă open-ul e dincolo); stop comun = originea piciorului ∓0,1×ATR14(1h); țintă comună = extremul piciorului; fără expirare/time-stop; INVALID (close dincolo de origine → ieșire la open-ul următor) și SUPERSEDED (setup nou → close-ul barei) ca în lotul 6; R = medie ponderată pe risc; costuri maker per umplere (TP maker; stop taker + slippage); poartă cost 0,25, stop minim 0,15%, o poziție per simbol. Builder = `mss_retrace` existent, cu `ladder_levels` = scara variantei și `retrace` = cel mai adânc nivel al scării.",
+   "signal": "mss_retrace",
+   "step": 3600000,
+   "stop_mult": 0.0,
+   "tf": "1h"
   }
  ],
- "lot": "1 + mining-1 + 2 + 3 + 4 + 5 + 6 + 7",
+ "lot": "1 + mining-1 + 2 + 3 + 4 + 5 + 6 + 7 + 8",
  "mining": {
   "counter_after_own_lot": 38,
   "counter_before": 21,
@@ -1839,7 +1994,7 @@
   ],
   "spec_sha256": "5d5a2f1de98ce69f"
  },
- "n_lot": 54,
+ "n_lot": 57,
  "program": "SEARCH",
  "symbols": [
   "BTCUSDT",

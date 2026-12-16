@@ -125,7 +125,7 @@ def compare_row(label, trades, log_oos, oos_days):
             f"{_f(rate, pct=True) if rate is not None else 'n/a'} |")
 
 
-def comparison_md(per, order, reference, iso):
+def comparison_md(per, order, reference, iso, criterion=None):
     """Comparația decisivă a lotului 7: fiecare variantă consumată vs DCA-1H singur pe aceleași fold-uri OOS."""
     L = []
     w = L.append
@@ -138,8 +138,9 @@ def comparison_md(per, order, reference, iso):
     w("")
     w(f"Referința = {reference['id']} cu regulile lotului 6 (fără poartă), simulată pe aceeași fereastră și aceleași "
       f"granițe de fold ({iso(b[1])[:10]} → {iso(b[-1])[:10]}, {oos_days:.0f} zile OOS). Nu e o variantă nouă: nu intră "
-      "în contor, Holm sau verdict. Criteriu (scris înainte): îmbunătățire reală = expectancy peste referință fără "
-      "prăbușirea ΣR/lună; doar media mai mare cu ΣR/lună mult mai mic = filtru care taie ocazii, nu edge adăugat.")
+      "în contor, Holm sau verdict. Criteriu (scris înainte): " + (criterion or
+      "îmbunătățire reală = expectancy peste referință fără prăbușirea ΣR/lună; doar media mai mare cu ΣR/lună mult "
+      "mai mic = filtru care taie ocazii, nu edge adăugat."))
     w("")
     w("| set | n | expectancy R net | CI95 cluster-zi | ΣR total | R/lună | maxDD (R) | armări OOS | suprimate de poartă | rata suprimării |")
     w("|---|---|---|---|---|---|---|---|---|---|")
@@ -163,6 +164,27 @@ def comparison_md(per, order, reference, iso):
             cells.append(f"{len(ts)} / {_f(m)} / {_f(sum(t['r_net'] for t in ts), 2)}")
         w(f"| {f} ({iso(b[f])[:10]} → {iso(b[f + 1])[:10]}) | " + " | ".join(cells) + " |")
     w("")
+    if criterion and tested:
+        # ambele condiții ale criteriului, explicit, agregat și pe fold-uri (R/lună = ΣR / lunile fold-ului)
+        def cond(ts_v, ts_r, days):
+            mv = sum(t["r_net"] for t in ts_v) / len(ts_v) if ts_v else None
+            mr = sum(t["r_net"] for t in ts_r) / len(ts_r) if ts_r else None
+            rv = sum(t["r_net"] for t in ts_v) / (days / MONTH_DAYS)
+            rr = sum(t["r_net"] for t in ts_r) / (days / MONTH_DAYS)
+            c1 = mv is not None and mr is not None and mv > mr
+            c2 = rv >= rr
+            return (f"{_f(mv)} vs {_f(mr)}: {'DA' if c1 else 'nu'} | {_f(rv, 2)} vs {_f(rr, 2)}: {'DA' if c2 else 'nu'} | "
+                    f"{'DA' if c1 and c2 else 'nu'}")
+        w("Condițiile criteriului (variantă vs referință): (1) expectancy peste referință; (2) R/lună nu sub referință; "
+          "„mai bună” = ambele.")
+        w("")
+        w("| variantă | set | (1) expectancy > ref | (2) R/lună ≥ ref | ambele |")
+        w("|---|---|---|---|---|")
+        for hid in tested:
+            w(f"| {hid} | OOS agregat | " + cond(per[hid]["oos"], ref_oos, oos_days) + " |")
+            for f in (1, 2, 3, 4):
+                w(f"| {hid} | fold {f} | " + cond(per[hid]["folds"][f], rf[f], (b[f + 1] - b[f]) / stats.DAY_MS) + " |")
+        w("")
     return L
 
 
@@ -336,7 +358,7 @@ def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic, m_lot
             for sym in H.SYMBOLS for ts in [[t for t in p["oos"] if t["sym"] == sym]] if ts) + ".")
         w("")
     if reference is not None:
-        L.extend(comparison_md(per, order, reference, iso))
+        L.extend(comparison_md(per, order, reference, iso, criterion=reference.get("criterion")))
     w("## Multiplicitate")
     w("")
     w(f"- N lot = {n_lot}; N cumulativ = {n_cum}. Familia Holm = lotul ({n_lot}); ipotezele fără OOS au p = 1.")

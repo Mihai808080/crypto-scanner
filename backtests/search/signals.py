@@ -359,6 +359,9 @@ def _legs(bars_ctx, k, min_leg_atr, atr_ctx):
     return legs
 
 
+LADDER_DCA1H = ((0.5, 1), (0.618, 2), (0.786, 3))  # scara înghețată a lotului 6 (DCA-1H)
+
+
 def mss_retrace(bars, p, ctx):
     """MSS după retragere (lotul 2): picior 4h -> retragere la `retrace` -> MSS 15m -> entry la open următor.
 
@@ -441,7 +444,9 @@ def mss_retrace(bars, p, ctx):
             if p.get("entry_mode") == "ladder786":
                 # Scară DCA (designul lui Mihai): MSS declanșează; intrări la întoarcere prin 0,5 / 0,618 / 0,786,
                 # sume crescătoare 1/2/3; stop dincolo de origine; țintă extremul piciorului.
-                ladder = [(leg["extreme"] - d * r * height, w) for r, w in ((0.5, 1), (0.618, 2), (0.786, 3))]
+                # niveluri/ponderi: implicit scara DCA-1H (lotul 6); lotul 8 le declară în parametri (`ladder_levels`)
+                levels = p.get("ladder_levels") or LADDER_DCA1H
+                ladder = [(leg["extreme"] - d * r * height, w) for r, w in levels]
                 stop_px = leg["origin"] - d * p["stop_buf_atr"] * atr[i]
                 events.append(_ev(i, bars, d, atr, [],
                                   {"leg_origin": leg["origin"], "leg_extreme": leg["extreme"],
