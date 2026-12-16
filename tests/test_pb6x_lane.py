@@ -49,6 +49,17 @@ class TestPb6xLane(unittest.TestCase):
         self.assertEqual(len(playbooks.PB6X_SYMBOLS), 38)
         self.assertFalse(set(playbooks.PB6X_SYMBOLS) & set(playbooks.PB6_SYMBOLS))
 
+    def test_refresh_2026_12_16_fara_simboluri_moarte(self):
+        # Refresh la decizia lui Mihai (2026-12-16): cele 10 simboluri
+        # delistate/redenumite nu mai au voie în univers; înlocuirile da.
+        moarte = {"FTMUSDT", "EOSUSDT", "OMNIUSDT", "DARUSDT", "LOKAUSDT",
+                  "RENUSDT", "BLZUSDT", "BAKEUSDT", "ELFUSDT", "OMUSDT"}
+        self.assertFalse(set(playbooks.PB6X_SYMBOLS) & moarte)
+        inlocuiri = {"BNBUSDT", "TRXUSDT", "FETUSDT", "MMTUSDT", "QNTUSDT",
+                     "INITUSDT", "NIGHTUSDT", "APTUSDT", "PENGUUSDT", "JSTUSDT"}
+        self.assertTrue(inlocuiri <= set(playbooks.PB6X_SYMBOLS))
+        self.assertEqual(len(set(playbooks.PB6X_SYMBOLS)), 38)
+
     def test_semnal_pb6x_jurnalizat_separat(self):
         state = journal2.default_state()
         state["pb6x_seen"]["ZECUSDT"] = self.bars[-2]["t"]

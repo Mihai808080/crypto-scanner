@@ -100,6 +100,14 @@ rămână curat:
   după volumul cotat median pe 30 de zile (Binance spot, 1d), istoric
   ≥90 zile, stablecoins și duplicate wrapped excluse. Lista se schimbă
   doar la decizia lui Mihai.
+- **Refresh 2026-12-16 (decizia lui Mihai):** verificarea de igienă a
+  găsit 10 simboluri delistate/redenumite (FTM, EOS, OMNI, DAR, LOKA, REN,
+  BLZ, BAKE, ELF, OM — ultimele bare 2024-12 → 2026-03; producția scana
+  28/38). Înlocuite după aceeași metodologie, cu excluderi explicite
+  suplimentare (acțiuni tokenizate Binance, aur tokenizat, perechi fiat):
+  BNB, TRX, FET, MMT, QNT, INIT, NIGHT, APT, PENGU, JST. Monedele noi
+  pornesc la deploy fără backfill; istoricul celor scoase rămâne în jurnal.
+  DCA1HX urmează automat aceeași listă (`DCA1HX_SYMBOLS = list(PB6X_SYMBOLS)`).
 - **Reguli:** identice cu PB6 (Donchian 20/10 4h, EMA200, stop 2×ATR,
   poartă de cost 0,25R — monedele nelichide se suprimă singure prin cost).
 - **Măsurare:** posterior propriu PB6X; porți de lane identice (pauză
