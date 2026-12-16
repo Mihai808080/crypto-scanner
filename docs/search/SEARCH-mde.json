@@ -5375,6 +5375,325 @@
   "registry_sha256": "00bc8a2bdedab50d332865887653cba130360b03e75d832b1087f681eab15731",
   "synthetic": false
  },
+ "lot8": {
+  "end_ms": 1797379200000,
+  "fingerprint": {
+   "1h": {
+    "ADAUSDT": {
+     "first_t": 1699804800000,
+     "hash": "0d47013dcb799624",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "ARBUSDT": {
+     "first_t": 1699804800000,
+     "hash": "41f8a8ca1bf4aeb1",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "AVAXUSDT": {
+     "first_t": 1699804800000,
+     "hash": "2fb34129b8e41a6a",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "BTCUSDT": {
+     "first_t": 1699804800000,
+     "hash": "ddfaae600ff2b375",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "DOGEUSDT": {
+     "first_t": 1699804800000,
+     "hash": "30ec9f6541ff09ba",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "DOTUSDT": {
+     "first_t": 1699804800000,
+     "hash": "370d5cf89a2e95e1",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "ETHUSDT": {
+     "first_t": 1699804800000,
+     "hash": "6fc8a4fb57ed9f5d",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "LINKUSDT": {
+     "first_t": 1699804800000,
+     "hash": "4a2357bd81bf38f4",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "LTCUSDT": {
+     "first_t": 1699804800000,
+     "hash": "7e67c8d31af0a6ff",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "NEARUSDT": {
+     "first_t": 1699804800000,
+     "hash": "937c56dc743e8e61",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "SOLUSDT": {
+     "first_t": 1699804800000,
+     "hash": "e3d0d18a0fdca018",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    },
+    "XRPUSDT": {
+     "first_t": 1699804800000,
+     "hash": "f7e2b2bb9a48bcc0",
+     "last_t": 1797375600000,
+     "n": 27104,
+     "src": "binance_spot"
+    }
+   },
+   "4h": {
+    "ADAUSDT": {
+     "first_t": 1691164800000,
+     "hash": "e2b0588eb6f1d099",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "ARBUSDT": {
+     "first_t": 1691164800000,
+     "hash": "1c45c7d6f97a1260",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "AVAXUSDT": {
+     "first_t": 1691164800000,
+     "hash": "95f78e84ecb9416a",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "BTCUSDT": {
+     "first_t": 1691164800000,
+     "hash": "d16e94454fd5d012",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "DOGEUSDT": {
+     "first_t": 1691164800000,
+     "hash": "257a1e35f20e69f3",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "DOTUSDT": {
+     "first_t": 1691164800000,
+     "hash": "8769ec05d60be139",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "ETHUSDT": {
+     "first_t": 1691164800000,
+     "hash": "90c420d8623f4aac",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "LINKUSDT": {
+     "first_t": 1691164800000,
+     "hash": "e52d97f6b1841759",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "LTCUSDT": {
+     "first_t": 1691164800000,
+     "hash": "819a874f3a422ad7",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "NEARUSDT": {
+     "first_t": 1691164800000,
+     "hash": "77f14fb207cd61b6",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "SOLUSDT": {
+     "first_t": 1691164800000,
+     "hash": "50b6b40648b606e7",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    },
+    "XRPUSDT": {
+     "first_t": 1691164800000,
+     "hash": "3f28511e6100c120",
+     "last_t": 1797364800000,
+     "n": 7376,
+     "src": "binance_spot"
+    }
+   }
+  },
+  "gaps": {
+   "1h": {
+    "ADAUSDT": 0,
+    "ARBUSDT": 0,
+    "AVAXUSDT": 0,
+    "BTCUSDT": 0,
+    "DOGEUSDT": 0,
+    "DOTUSDT": 0,
+    "ETHUSDT": 0,
+    "LINKUSDT": 0,
+    "LTCUSDT": 0,
+    "NEARUSDT": 0,
+    "SOLUSDT": 0,
+    "XRPUSDT": 0
+   },
+   "4h": {
+    "ADAUSDT": 0,
+    "ARBUSDT": 0,
+    "AVAXUSDT": 0,
+    "BTCUSDT": 0,
+    "DOGEUSDT": 0,
+    "DOTUSDT": 0,
+    "ETHUSDT": 0,
+    "LINKUSDT": 0,
+    "LTCUSDT": 0,
+    "NEARUSDT": 0,
+    "SOLUSDT": 0,
+    "XRPUSDT": 0
+   }
+  },
+  "hypotheses": {
+   "DW1": {
+    "bounds": [
+     1702684800000,
+     1721623680000,
+     1740562560000,
+     1759501440000,
+     1778440320000,
+     1797379200000
+    ],
+    "consume_oos": true,
+    "cost_r_gate_median_train": 0.03052637299080903,
+    "cost_r_true_median_train": 0.03052637299080903,
+    "end_ms": 1797379200000,
+    "mde_r_at_projected_n": 0.055746857475470306,
+    "n_needed_for_verdict": 254,
+    "n_req": 254,
+    "n_signals_train": 2394,
+    "n_traded_train_raw": 459,
+    "n_train": 459,
+    "projected_oos_n": 1835.9999999999998,
+    "projection_ratio": 7.228346456692912,
+    "sd": 0.85261484862931,
+    "sd_source": "bloc antrenare",
+    "start_ms": 1702684800000,
+    "structural_flag": false,
+    "suppressed_train": {
+     "bad_geometry": 1811,
+     "filter": 1811,
+     "no_fill": 124
+    },
+    "train_rate_per_day": 2.093978102189781
+   },
+   "DW2": {
+    "bounds": [
+     1702684800000,
+     1721623680000,
+     1740562560000,
+     1759501440000,
+     1778440320000,
+     1797379200000
+    ],
+    "consume_oos": true,
+    "cost_r_gate_median_train": 0.0668234626596455,
+    "cost_r_true_median_train": 0.0668234626596455,
+    "end_ms": 1797379200000,
+    "mde_r_at_projected_n": 0.13786432298184376,
+    "n_needed_for_verdict": 575,
+    "n_req": 575,
+    "n_signals_train": 2396,
+    "n_traded_train_raw": 170,
+    "n_train": 170,
+    "projected_oos_n": 680.0,
+    "projection_ratio": 1.182608695652174,
+    "sd": 1.2832241120692975,
+    "sd_source": "bloc antrenare",
+    "start_ms": 1702684800000,
+    "structural_flag": false,
+    "suppressed_train": {
+     "bad_geometry": 2162,
+     "cost": 4,
+     "filter": 2162,
+     "no_fill": 60
+    },
+    "train_rate_per_day": 0.7755474452554745
+   },
+   "DW3": {
+    "bounds": [
+     1702684800000,
+     1721623680000,
+     1740562560000,
+     1759501440000,
+     1778440320000,
+     1797379200000
+    ],
+    "consume_oos": true,
+    "cost_r_gate_median_train": 0.0523108960102486,
+    "cost_r_true_median_train": 0.0523108960102486,
+    "end_ms": 1797379200000,
+    "mde_r_at_projected_n": 0.09965426104656085,
+    "n_needed_for_verdict": 449,
+    "n_req": 449,
+    "n_signals_train": 2396,
+    "n_traded_train_raw": 254,
+    "n_train": 254,
+    "projected_oos_n": 1016.0000000000001,
+    "projection_ratio": 2.2628062360801784,
+    "sd": 1.1338063626137944,
+    "sd_source": "bloc antrenare",
+    "start_ms": 1702684800000,
+    "structural_flag": false,
+    "suppressed_train": {
+     "bad_geometry": 2033,
+     "cost": 2,
+     "filter": 2033,
+     "no_fill": 107
+    },
+    "train_rate_per_day": 1.1587591240875914
+   }
+  },
+  "lot": 8,
+  "params": {
+   "alpha": 0.05,
+   "consume_ratio": 0.8,
+   "power": 0.8,
+   "sd_fallback": 1.2,
+   "structural_cost_r": 0.35,
+   "target_r": 0.15
+  },
+  "program": "SEARCH",
+  "registry_sha256": "4f6cc78f395199a6c7ed2104834d67868931c717516db892804cb116b54099f7",
+  "synthetic": false
+ },
  "mining": {
   "bounds": [
    1702512000000,
