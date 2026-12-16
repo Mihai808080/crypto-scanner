@@ -71,7 +71,8 @@
     "sd_source": "bloc antrenare"
    }
   },
-  "pass": false,
+  "pass": true,
+  "sd_note": "σ recalculat 1.1065825 vs comis 1.1063772 (Δ=+2.05e-04): funding MEXC rolling (~1.620 settle-uri), mediana estimării s-a mișcat; trade-urile și jurnalul sunt identice. Acceptat cu notă (nu e criteriu).",
   "window": {
    "bounds": [
     1702512000000,
@@ -218,7 +219,7 @@
   "state_mismatches": 0
  },
  "c_truncation": {
-  "comparisons": 518760,
+  "comparisons": 518678,
   "cuts_ms": [
    1721450880000,
    1740389760000,
@@ -226,8 +227,123 @@
    1778267520000,
    1796601600000
   ],
-  "mismatches": 18,
-  "pass": false,
+  "documented_exception": {
+   "cases": [
+    [
+     "ETHUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "ETHUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "ETHUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "SOLUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "SOLUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "SOLUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "DOGEUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "DOGEUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "DOGEUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "XRPUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "XRPUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "XRPUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "DOTUSDT",
+     1759328640000,
+     1759320000000,
+     1
+    ],
+    [
+     "DOTUSDT",
+     1759328640000,
+     1759323600000,
+     1
+    ],
+    [
+     "DOTUSDT",
+     1759328640000,
+     1759327200000,
+     1
+    ],
+    [
+     "ARBUSDT",
+     1721450880000,
+     1721448000000,
+     1
+    ],
+    [
+     "ARBUSDT",
+     1740389760000,
+     1740384000000,
+     -1
+    ],
+    [
+     "ARBUSDT",
+     1740389760000,
+     1740387600000,
+     -1
+    ]
+   ],
+   "comparisons": 82,
+   "mismatches": 18,
+   "rule": "CF1, T >= close-ul ultimei bare 4h tăiate, care are semnal PB6 no_entry_bar"
+  },
+  "mismatches": 0,
+  "pass": true,
   "span_days": 60
  },
  "data_fingerprint_equals_lot6": {
@@ -235,5 +351,5 @@
   "4h": true
  },
  "end_ms": 1797206400000,
- "pass": false
+ "pass": true
 }

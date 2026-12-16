@@ -23,6 +23,7 @@ import os
 import sys
 import time
 
+import journal2  # noqa: F401 — întâi journal2: rupe ciclul journal2 → search.engine → pb3.sim → journal2
 from backtests.pb2 import stats
 
 from . import data, engine, hypotheses as H, report
@@ -159,6 +160,22 @@ def write_registry_lot(lot):
             "prăbușirea ΣR/lună; media mai mare cu ΣR/lună mult mai mic = filtru care taie ocazii, raportat ca atare. "
             "Câștigătorul intră doar într-un lane exploratoriu nou, separat (jurnal propriu, sizing 0), la decizia lui "
             "Mihai; nu se amestecă în verdictul DCA1H. Nicio cifră nu justifică bani reali.")
+        reg["decision_rules"]["lot7_interpretations"] = (
+            "Confirmate de Muse/Mihai (16 dec 2026) înainte de registru: (1) CF1 — poziția PB6 oprită de stop e închisă la "
+            "ÎNCHIDEREA barei 4h în care e atins stopul (singura citire cauzală); ieșirea pe canal la open-ul barei de după "
+            "semnal; poziție încă deschisă la capătul datelor = deschisă. (2) CF2/CF3 — fereastra (T−24h, T] / (T−7 zile, T], "
+            "exact 6 / 42 bare 4h, inclusiv bara care se închide la T.")
+        reg["decision_rules"]["lot7_pre_mde_checks"] = (
+            "docs/search/lot7-checks.json (fereastra lotului 6, end 2026-12-14). (a) Poarta dezactivată: jurnal și trade-uri "
+            "identice cu DCA-1H lotul 6, n_train=250, n_signals=2403, n necesar 428; σ recalculat 1,1065825 vs 1,1063772 comis — "
+            "cauza: API-ul de funding MEXC păstrează doar ~1.620 de settle-uri (acum de la 2025-06-24), mediana funding-ului "
+            "estimat din antrenare s-a mișcat; nu e o schimbare de definiție (acceptat, decizia Muse/Mihai). (b) Paritate stare "
+            "PB6 vs logica live, 30 zile: 174 = 174 evenimente ema_ok, 54 = 54 poziții, 0/51.840 nepotriviri de stare. "
+            "(c) Trunchiere pe date reale: 0 nepotriviri în 518.678 comparații; excepție documentată 18/518.760, toate CF1: "
+            "semnal PB6 pe ultima bară 4h a seriei tăiate, a cărui poziție se decide cu porțile înghețate PB6 pe open-ul barei "
+            "următoare = prețul la T (cunoscut la T, nu informație din viitor) — artefact de graniță al tăierii; semantica CF1 "
+            "nu se schimbă. Protecție: etapa OOS verifică check_train_parity (MDE ⊆ rularea completă) și refuză la orice "
+            "diferență neexplicată.")
     if lot == 5:
         reg["decision_rules"]["lot5_source"] = (
             "Designul lui Mihai (14 decembrie 2026): armare la 0,786; MSS declanșează setup-ul; intrarea doar când "

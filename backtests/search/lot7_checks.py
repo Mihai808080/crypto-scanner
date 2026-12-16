@@ -3,13 +3,20 @@
   python3 -m backtests.search.lot7_checks [--end-ms 1797206400000] [--out docs/search/lot7-checks.json]
 
 (a) Regresie: cu poarta dezactivată, builder-ul lotului 7 (`mss_retrace_cf`) reproduce jurnalul DCA-1H al lotului 6 pe
-    blocul de antrenare (fereastra lotului 6): aceleași rânduri de jurnal, aceleași trade-uri, același n_train,
-    n_signals și σ ca în `SEARCH-mde.json` (lot6, DCA-1H). Se raportează și n/σ de antrenare pentru CF1–CF3 (DOAR
+    blocul de antrenare (fereastra lotului 6): aceleași rânduri de jurnal, aceleași trade-uri, același n_train și
+    n_signals ca în `SEARCH-mde.json` (lot6, DCA-1H). σ se raportează, dar NU e criteriu (decizia Muse/Mihai,
+    16 dec 2026): API-ul de funding MEXC păstrează doar ultimele ~1.620 de settle-uri, deci mediana funding-ului
+    estimat (antrenarea e integral înainte de istoricul real) se mișcă de la o descărcare la alta. Se raportează și n/σ de antrenare pentru CF1–CF3 (DOAR
     cantitățile etapei MDE, nicio cifră de performanță) — verificare încrucișată cu preview-ul din brief.
 (b) Paritate: starea PB6 a builder-ului (poziții + evenimente `ema_ok`) vs logica LIVE (`v2_scan.pb6_replay` =
     playbooks.pb6_donchian + journal2.pb6_position_open + journal2.resolve_pb6_row) pe ultimele 30 de zile, pe același
     set de bare 4h; comparate la fiecare close 1h T, pentru ambele direcții și cele trei porți.
-(c) Trunchiere pe date reale: starea PB6 calculată pe seria 4h tăiată = starea pe seria completă la orice T <= tăiere.
+(c) Trunchiere pe date reale: starea PB6 calculată pe seria 4h tăiată = starea pe seria completă la orice T <= tăiere,
+    cu o singură excepție documentată (decizia Muse/Mihai, 16 dec 2026: regula PB6 rămâne neschimbată): dacă ultima bară
+    4h a seriei tăiate are un semnal PB6 fără bară de intrare (`no_entry_bar`), poziția lui se decide cu porțile
+    înghețate PB6 (cost / stop minim) pe open-ul barei următoare = prețul la T; seria tăiată nu are acel open, deci
+    pentru T >= close-ul ultimei bare comparația CF1 se raportează separat (excepție), nu ca eșec. Orice altă
+    diferență = eșec.
 
 Fără credențiale; rețea doar pentru date (mirror Binance spot + funding MEXC), din cache dacă există.
 Nicio cifră OOS și nicio medie de performanță nu se calculează aici.
@@ -65,9 +72,13 @@ def check_regression(ds, fund, end_ms):
         per[hid] = {"log_identical": _strip(lg) == _strip(lg_ref), "trades_identical": tr == tr_ref,
                     "n_train": m["n_train"], "n_signals_train": m["n_signals_train"], "sd": m["sd"]}
     out["gate_disabled"] = per
-    out["pass"] = out["dca1h_matches_committed"] and all(
+    rec, com = out["dca1h_lot6_recomputed"], out["dca1h_lot6_committed"]
+    out["sd_note"] = (f"σ recalculat {rec['sd']:.7f} vs comis {com['sd']:.7f} (Δ={rec['sd'] - com['sd']:+.2e}): funding MEXC "
+                      "rolling (~1.620 settle-uri), mediana estimării s-a mișcat; trade-urile și jurnalul sunt identice. "
+                      "Acceptat cu notă (nu e criteriu).")
+    out["pass"] = (rec["n_train"] == com["n_train"] and rec["n_signals_train"] == com["n_signals_train"] and all(
         v["log_identical"] and v["trades_identical"] and v["n_train"] == m6["n_train"]
-        and v["n_signals_train"] == m6["n_signals_train"] and v["sd"] == m6["sd"] for v in per.values())
+        and v["n_signals_train"] == m6["n_signals_train"] and v["sd"] == rec["sd"] for v in per.values()))
     # cantitățile etapei MDE pentru CF1–CF3 (n, σ, proiecție) — fără nicio medie de performanță
     pre = {}
     for h in H.HYPOTHESES_LOT7:
@@ -151,12 +162,17 @@ def check_truncation(ds, end_ms, span_days=60):
     ref = H.BY_ID_LOT6["DCA-1H"]
     _, b = run.hyp_window(ref, end_ms)
     cuts = list(b[1:-1]) + [end_ms - 7 * stats.DAY_MS]
-    mis = n_cmp = 0
+    from backtests.pb6 import sim as pb6sim
+    mis = n_cmp = exc_cmp = exc_mis = 0
+    exceptions = []
     for sym, d in ds["4h"].items():
         full = data.to_bars(d["rows"])
         s_full = signals.pb6_state(full)
         for cut in cuts:
             cb = [x for x in full if x["t"] + 4 * signals.HOUR_MS <= cut]
+            last_close = cb[-1]["t"] + 4 * signals.HOUR_MS
+            lg, _ = pb6sim.process(sym, cb, [], signals._pb6_main(), 0, None)
+            pending = any(r["t"] == cb[-1]["t"] and "no_entry_bar" in r["reasons"] for r in lg)
             lo = (cut - span_days * stats.DAY_MS) // signals.HOUR_MS * signals.HOUR_MS
             s_cut = _trim(signals.pb6_state(cb), lo, cut)
             s_ful = _trim(s_full, lo, cut)
@@ -164,11 +180,21 @@ def check_truncation(ds, end_ms, span_days=60):
             while T <= cut:
                 for dd in (1, -1):
                     for _, gate, wh in GATES:
-                        n_cmp += 1
-                        mis += (signals.pb6_gate_ok(s_ful, gate, dd, T, (wh or 0) * signals.HOUR_MS)
+                        diff = (signals.pb6_gate_ok(s_ful, gate, dd, T, (wh or 0) * signals.HOUR_MS)
                                 != signals.pb6_gate_ok(s_cut, gate, dd, T, (wh or 0) * signals.HOUR_MS))
+                        if pending and gate == "pb6_position" and T >= last_close:
+                            exc_cmp += 1
+                            exc_mis += diff
+                            if diff:
+                                exceptions.append([sym, cut, T, dd])
+                        else:
+                            n_cmp += 1
+                            mis += diff
                 T += signals.HOUR_MS
-    return {"cuts_ms": cuts, "span_days": span_days, "comparisons": n_cmp, "mismatches": mis, "pass": mis == 0}
+    return {"cuts_ms": cuts, "span_days": span_days, "comparisons": n_cmp, "mismatches": mis,
+            "documented_exception": {"rule": "CF1, T >= close-ul ultimei bare 4h tăiate, care are semnal PB6 no_entry_bar",
+                                     "comparisons": exc_cmp, "mismatches": exc_mis, "cases": exceptions},
+            "pass": mis == 0}
 
 
 def main(argv=None):

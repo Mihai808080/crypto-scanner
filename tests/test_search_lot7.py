@@ -188,6 +188,15 @@ class TestRegistruLot7(unittest.TestCase):
         self.assertIn(7, run.LOTS)
         self.assertEqual(run.LOT_REFERENCE[7], "DCA-1H")
 
+    def test_registru_lot7_corespunde_codului(self):
+        import json
+        with open(run.registry_path()) as f:
+            disk = {h["id"]: h for h in json.load(f)["hypotheses"]}
+        for h in H.HYPOTHESES_LOT7:
+            for k, v in h.items():
+                self.assertEqual(disk[h["id"]][k], json.loads(json.dumps(v)), (h["id"], k))
+            self.assertEqual(disk[h["id"]]["lot"], 7)
+
     def test_pb6_main_inghetat(self):
         self.assertEqual({k: v for k, v in signals._pb6_main().items() if k != "desc"},
                          {"n_entry": 20, "n_exit": 10, "ema_filter": True})
