@@ -137,7 +137,15 @@ PB6_COST_GATE_R = 0.25      # poartă de cost (cost_R > 0,25 → suprimat)
 # spot, lumânări 1d), istoric ≥90 zile, stablecoins și duplicate wrapped
 # excluse. Lista se reîmprospătează doar la decizia lui Mihai — schimbarea
 # universului nu e o decizie tăcută a codului.
-PB6X_SYMBOLS = ['ZECUSDT', 'FTMUSDT', 'PEPEUSDT', 'UNIUSDT', 'ENAUSDT', 'EOSUSDT', 'SUIUSDT', 'TAOUSDT', 'AAVEUSDT', 'PUMPUSDT', 'WLDUSDT', 'INJUSDT', 'ZROUSDT', 'TRUMPUSDT', 'BCHUSDT', 'XLMUSDT', 'GRAMUSDT', 'WLFIUSDT', 'HBARUSDT', 'ASTERUSDT', 'OMNIUSDT', 'XPLUSDT', 'ONDOUSDT', 'STRKUSDT', 'DARUSDT', 'FILUSDT', 'LOKAUSDT', 'ICPUSDT', 'RENUSDT', 'BLZUSDT', 'MARSCOINUSDT', 'TIAUSDT', 'SKYUSDT', 'BAKEUSDT', 'RENDERUSDT', 'ELFUSDT', 'OMUSDT', 'DASHUSDT']
+# Refresh 2026-12-16 (decizia lui Mihai): 10 simboluri delistate/redenumite
+# (FTM, EOS, OMNI, DAR, LOKA, REN, BLZ, BAKE, ELF, OM — ultimele bare
+# 2024-12 → 2026-03, producția scana 28/38) înlocuite după aceeași
+# metodologie, cu excluderi explicite suplimentare: acțiuni tokenizate
+# Binance (ex. NVDA-B), aur tokenizat (XAUT), perechi fiat (EUR).
+# Înlocuiri: BNB, TRX, FET, MMT, QNT, INIT, NIGHT, APT, PENGU, JST.
+# Monedele noi pornesc la deploy fără backfill (seen = ultima bară);
+# rândurile istorice ale simbolurilor scoase rămân în jurnal.
+PB6X_SYMBOLS = ['ZECUSDT', 'PEPEUSDT', 'UNIUSDT', 'ENAUSDT', 'SUIUSDT', 'TAOUSDT', 'AAVEUSDT', 'PUMPUSDT', 'WLDUSDT', 'INJUSDT', 'ZROUSDT', 'TRUMPUSDT', 'BCHUSDT', 'XLMUSDT', 'GRAMUSDT', 'WLFIUSDT', 'HBARUSDT', 'ASTERUSDT', 'XPLUSDT', 'ONDOUSDT', 'STRKUSDT', 'FILUSDT', 'ICPUSDT', 'MARSCOINUSDT', 'TIAUSDT', 'SKYUSDT', 'RENDERUSDT', 'DASHUSDT', 'BNBUSDT', 'TRXUSDT', 'FETUSDT', 'MMTUSDT', 'QNTUSDT', 'INITUSDT', 'NIGHTUSDT', 'APTUSDT', 'PENGUUSDT', 'JSTUSDT']
 PB6_FEE = 0.0005            # per leg, ca în backtest
 PB6_SLIP = 0.0002           # per leg, ca în backtest (poarta de cost)
 PB6_MIN_BARS = pb6_signals.MIN_BARS
