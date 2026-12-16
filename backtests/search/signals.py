@@ -469,7 +469,89 @@ def mss_retrace(bars, p, ctx):
     return events, None
 
 
+# -------------------------------------------------------------------------------------------------- lotul 7
+# Confluență PB6 × DCA-1H (brief lot 7, 16 decembrie 2026): builder-ul DCA-1H (`mss_retrace`, neschimbat) +
+# o poartă pe starea PB6 (`backtests.pb6.signals.detect` / `backtests.pb6.sim.process`, refolosite, nu rescrise).
+
+INF_MS = float("inf")
+
+
+def _pb6_main():
+    """Varianta PB6 principală înghețată (canale 20/10, filtru EMA200) — import leneș (evită ciclul de importuri)."""
+    from backtests.pb6.run import VARIANTS
+    return VARIANTS["main"]
+
+
+def pb6_state(bars_ctx):
+    """Seria de stare PB6 pe bare 4h închise (cauzală): {"positions": [(dir, entry_ts, exit_ts)], "events": [(dir, close_ts)]}.
+
+    - `positions`: trade-urile PB6 principale (`backtests.pb6.sim.process`, evaluare de la prima bară a seriei,
+      poziție goală la start). Interval [entry_ts, exit_ts): entry_ts = open-ul barei de după semnal (= close-ul
+      barei de semnal, cunoscut atunci); exit_ts = închiderea barei 4h în care stopul e atins (stopul intrabar e
+      cunoscut abia la închiderea barei) sau open-ul barei de după semnalul de canal. O poziție încă deschisă la
+      capătul datelor (`period_end` fără semnal de ieșire pe ultima bară) are exit_ts = +inf: la orice T din date
+      ea e deschisă — exact ce se vede pe seria completă.
+    - `events`: breakout-uri brute `detect` care trec filtrul EMA200 (`ema_ok`), indiferent de poziția PB6;
+      close_ts = t + 4h (momentul în care evenimentul e cunoscut).
+    Nicio informație după T nu intră în starea la T: fiecare element e cunoscut la timestamp-ul lui (test de
+    trunchiere în tests/test_search_lot7.py).
+    """
+    from backtests.pb6 import signals as pb6s, sim as pb6sim
+    v = _pb6_main()
+    step = pb6s.H4_MS
+    _, trades = pb6sim.process("PB6", bars_ctx, [], v, 0, None)
+    positions = []
+    for t in trades:
+        ex = t["exit_ts"]
+        if t["period_end"] and not pb6s.exit_signal(bars_ctx, len(bars_ctx) - 1, t["dir"], v["n_exit"]):
+            ex = INF_MS
+        positions.append((t["dir"], t["entry_ts"], ex))
+    ema, atr = pb6s.indicators(bars_ctx)
+    events = [(e["dir"], e["t"] + step) for e in pb6s.detect(bars_ctx, v["n_entry"], ema, atr) if e["ema_ok"]]
+    return {"positions": positions, "events": events}
+
+
+def pb6_gate_ok(state, gate, d, T, window_ms=None):
+    """Poarta de confluență la momentul T (close-ul barei 1h de MSS) pentru direcția d.
+
+    "pb6_position" (CF1): o poziție PB6 de direcție d cu entry_ts <= T < exit_ts.
+    "pb6_event" (CF2/CF3): un eveniment brut PB6 `ema_ok` de direcție d închis în (T − fereastră, T]
+    (24h = 6 bare 4h; 7 zile = 42 bare 4h; bara care se închide exact la T contează).
+    """
+    if gate == "pb6_position":
+        return any(pd == d and en <= T < ex for pd, en, ex in state["positions"])
+    if gate == "pb6_event":
+        return any(ed == d and T - window_ms < ct <= T for ed, ct in state["events"])
+    raise ValueError(f"poartă necunoscută: {gate}")
+
+
+def mss_retrace_cf(bars, p, ctx):
+    """DCA-1H (`mss_retrace`, identic cu lotul 6) + poarta de confluență PB6 pe evenimentele de armare.
+
+    Doar evenimentele de armare (scară, fără `fails`) trec prin poartă; setup-urile moarte rămân ca în lotul 6.
+    O armare respinsă primește `gated=True` (motorul o jurnalizează `confluence_gate`; nu înființează scară,
+    nu blochează poziția, nu înlocuiește scara vie). Cu `cf_gate` absent/None builder-ul e exact `mss_retrace`.
+    """
+    events, exit_fn = mss_retrace(bars, p, ctx)
+    gate = p.get("cf_gate")
+    if not gate:
+        return events, exit_fn
+    state = pb6_state(ctx["ctx_bars"])
+    window_ms = p.get("cf_window_h", 0) * HOUR_MS
+    for ev in events:
+        if not ev.get("ladder") or ev["fails"]:
+            continue
+        T = ev["t"] + ctx["step"]
+        ok = pb6_gate_ok(state, gate, ev["dir"], T, window_ms)
+        ev["info"]["cf_gate"] = gate
+        ev["info"]["cf_ok"] = ok
+        if not ok:
+            ev["gated"] = True
+    return events, exit_fn
+
+
 BUILDERS = {
+    "mss_retrace_cf": mss_retrace_cf,
     "donchian": donchian, "ma_cross": ma_cross, "tsmom": tsmom, "squeeze": squeeze,
     "atr_expansion": atr_expansion, "rsi_reversal": rsi_reversal, "bb_reversion": bb_reversion,
     "vwap_reversion": vwap_reversion, "funding_extreme": funding_extreme, "mss_retrace": mss_retrace,

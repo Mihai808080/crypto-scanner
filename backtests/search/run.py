@@ -105,7 +105,13 @@ LOTS = {2: (H.HYPOTHESES_LOT2, H.BY_ID_LOT2, H.COUNTER_START_LOT2, H.N_LOT2, H.C
         3: (H.HYPOTHESES_LOT3, H.BY_ID_LOT3, H.COUNTER_START_LOT3, H.N_LOT3, H.COUNTER_END_LOT3),
         4: (H.HYPOTHESES_LOT4, H.BY_ID_LOT4, H.COUNTER_START_LOT4, H.N_LOT4, H.COUNTER_END_LOT4),
         5: (H.HYPOTHESES_LOT5, H.BY_ID_LOT5, H.COUNTER_START_LOT5, H.N_LOT5, H.COUNTER_END_LOT5),
-        6: (H.HYPOTHESES_LOT6, H.BY_ID_LOT6, H.COUNTER_START_LOT6, H.N_LOT6, H.COUNTER_END_LOT6)}
+        6: (H.HYPOTHESES_LOT6, H.BY_ID_LOT6, H.COUNTER_START_LOT6, H.N_LOT6, H.COUNTER_END_LOT6),
+        7: (H.HYPOTHESES_LOT7, H.BY_ID_LOT7, H.COUNTER_START_LOT7, H.N_LOT7, H.COUNTER_END_LOT7)}
+
+# Referința lotului 7: DCA-1H singur (lotul 6, fără poartă), simulat pe ACEEAȘI fereastră și ACELEAȘI fold-uri.
+# Nu e o variantă nouă (nu intră în contor, Holm sau verdict) — doar comparația decisivă cerută de brief.
+LOT_REFERENCE = {7: "DCA-1H"}
+LOT_TITLES = {7: "Confluență PB6 × DCA-1H (16 decembrie 2026)"}
 
 
 def write_registry_lot(lot):
@@ -143,6 +149,16 @@ def write_registry_lot(lot):
         reg["decision_rules"]["lot6_source"] = (
             "Designul lui Mihai (14 decembrie 2026, confirmat pe imagine): scară DCA 0,5 (1u) / 0,618 (2u) / "
             "0,786 (3u) după MSS, armare 0,786, stop dincolo de origine, fără expirare/time-stop.")
+    if lot == 7:
+        reg["decision_rules"]["lot7_source"] = (
+            "Ideea lui Mihai (16 decembrie 2026): „când amândouă [PB6 și DCA-1H] dau semnal de short sau long, atunci să "
+            "se ia trade-ul”. Brief: docs/briefs/lot7-confluenta-pb6-dca.md (pre-înregistrat, preview MDE doar pe n/σ).")
+        reg["decision_rules"]["lot7_comparison"] = (
+            "Raportul compară fiecare variantă consumată cu DCA-1H singur pe ACELEAȘI fold-uri OOS: expectancy/trade, ΣR "
+            "total, R/lună, maxDD, n, rata armărilor suprimate de poartă. Îmbunătățire reală = expectancy peste DCA-1H fără "
+            "prăbușirea ΣR/lună; media mai mare cu ΣR/lună mult mai mic = filtru care taie ocazii, raportat ca atare. "
+            "Câștigătorul intră doar într-un lane exploratoriu nou, separat (jurnal propriu, sizing 0), la decizia lui "
+            "Mihai; nu se amestecă în verdictul DCA1H. Nicio cifră nu justifică bani reali.")
     if lot == 5:
         reg["decision_rules"]["lot5_source"] = (
             "Designul lui Mihai (14 decembrie 2026): armare la 0,786; MSS declanșează setup-ul; intrarea doar când "
@@ -152,11 +168,16 @@ def write_registry_lot(lot):
         json.dump(reg, f, indent=1, ensure_ascii=False, sort_keys=True)
         f.write("\n")
     with open(os.path.join(DOCS, "registry.md"), "a") as f:
-        f.write(f"\n\n---\n\n## Lotul {lot} — MSS + retragere (14 decembrie 2026)\n\n")
+        f.write(f"\n\n---\n\n## Lotul {lot} — {LOT_TITLES.get(lot, 'MSS + retragere (14 decembrie 2026)')}\n\n")
         f.write(f"Contor: {c_start} → {c_end}. Reguli înghețate mai jos; detaliile complete în `registry.json`.\n\n")
+        if lot in LOT_REFERENCE:
+            f.write(f"- **Comparație decisivă:** {reg['decision_rules'][f'lot{lot}_comparison']}\n\n")
         for h in hyps_lot:
+            costs = ("maker (fee 0,02%/leg presupus, slippage 0,02% doar pe leg-urile market), stop structural, "
+                     "poartă cost_R > 0,25" if h["cost_model"] == "maker"
+                     else "taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25")
             f.write(f"### {h['id']} — {h['name']}\n\n- **Mecanism:** {h['mechanism']}\n- **Reguli:** {h['rules']}\n"
-                    f"- **Costuri:** taker (0,05% + 0,02% slippage per leg), stop structural, poartă cost_R > 0,25.\n\n")
+                    f"- **Costuri:** {costs}.\n\n")
     print(f"Registru lotul {lot} scris: contor {c_start}→{c_end}")
 
 
@@ -242,10 +263,32 @@ def check_train_parity(h, full_trades, bars, fund, window, n_mde, ctx_by_sym=Non
     return len(kf) - len(kc)
 
 
+def run_reference(lot, ds, fund, windows, hyps):
+    """Referința lotului (DCA-1H singur, regulile lotului 6) pe fereastra și fold-urile primei ipoteze a lotului."""
+    ref = H.BY_ID_LOT6[LOT_REFERENCE[lot]]
+    st, en, b = windows[hyps[0]["id"]]
+    bars = {s: data.to_bars(d["rows"]) for s, d in ds[ref["tf"]].items()}
+    ctx_by = {s: data.to_bars(d["rows"]) for s, d in ds[ref["ctx_tf"]].items()}
+    lg, tr = run_hyp(ref, bars, fund, st, None, ctx_by_sym=ctx_by)
+    print(f"    referință {ref['id']} (fără poartă): {len(lg)} semnale, {len(tr)} trade-uri", flush=True)
+    return {"id": ref["id"], "log": lg, "trades": tr, "bounds": b, "start": st, "end": en}
+
+
+def signal_log_sha256(rows):
+    """sha256 pe conținutul CSV necomprimat al jurnalului de semnale (antet + rânduri) — independent de gzip."""
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(report.SIGNAL_HEADER)
+    w.writerows(rows)
+    return hashlib.sha256(buf.getvalue().encode("utf-8")).hexdigest()
+
+
 # ----------------------------------------------------------------------------------------------- date
 
-def load_all(end_ms, cache, synthetic):
-    """({tf: {sym: {src, rows}}}, funding, parity, synth_info)."""
+def load_all(end_ms, cache, synthetic, tfs=None):
+    """({tf: {sym: {src, rows}}}, funding, parity, synth_info). `tfs`: doar aceste timeframe-uri (lotul 7: 1h + 4h;
+    fără 15m nu se măsoară paritatea spot–perp pe M15 — limitare raportată)."""
     if synthetic:
         sizes = {"1d": 1500, "4h": 4000, "1h": 5000, "15m": 9000, "5m": 6000, "1m": 4000}
         ds, info = {}, {}
@@ -263,11 +306,13 @@ def load_all(end_ms, cache, synthetic):
         return ds, fund, {}, info
     ds = {}
     for tf in H.DATASETS:
+        if tfs is not None and tf not in tfs:
+            continue
         ds[tf] = data.load_tf(tf, end_ms, cache)
         print(f"  date {tf}: {sum(len(d['rows']) for d in ds[tf].values())} bare, "
               f"surse {sorted({d['src'] for d in ds[tf].values()})}", flush=True)
     fund = data.load_funding(end_ms, cache)
-    par = data.load_parity(end_ms, cache, ds["15m"])
+    par = data.load_parity(end_ms, cache, ds["15m"]) if "15m" in ds else {}
     return ds, fund, par, None
 
 
@@ -285,7 +330,7 @@ def main(argv=None):
     ap.add_argument("--end-ms", type=int)
     ap.add_argument("--cache", default=CACHE)
     ap.add_argument("--out", default=None, help="director de ieșire (implicit docs/search)")
-    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3, 4, 5, 6])
+    ap.add_argument("--lot", type=int, default=1, choices=[1, 2, 3, 4, 5, 6, 7])
     a = ap.parse_args(argv)
     if a.synthetic:
         out_docs = a.out or os.path.join(ROOT, "backtests", "search", "out_dry")
@@ -322,7 +367,10 @@ def main(argv=None):
             sys.exit("REFUZ: lipsește SEARCH-mde.json — rulează întâi --stage mde și comite-l (brief SEARCH, Faza B).")
 
     print(f"Încarc date (end {iso(end_ms) if end_ms else 'sintetic'})...", flush=True)
-    ds, fund, par, sinfo = load_all(end_ms, a.cache, a.synthetic)
+    tfs = None
+    if a.lot >= 7:  # doar timeframe-urile de care au nevoie ipotezele lotului (+ context)
+        tfs = {h["tf"] for h in LOTS[a.lot][0]} | {h["ctx_tf"] for h in LOTS[a.lot][0] if h.get("ctx_tf")}
+    ds, fund, par, sinfo = load_all(end_ms, a.cache, a.synthetic, tfs=tfs)
     if "fetch" in stages:
         print(f"Cache complet pentru end_ms={end_ms}: " + ", ".join(f"{tf}={sum(len(d['rows']) for d in v.values())}" for tf, v in ds.items()))
         for ev in data.ACCESS_LOG:
@@ -424,19 +472,26 @@ def main(argv=None):
                         ctx_by = {s: data.to_bars(d["rows"]) for s, d in ds[by_id[hid]["ctx_tf"]].items()}
                     check_train_parity(by_id[hid], tr, bars_by_tf[tf], fund, windows[hid], mde["hypotheses"][hid]["n_train"], ctx_by_sym=ctx_by)
                 results[hid] = {"log": lg, "trades": tr, "consumed": cons, "bounds": b, "start": st, "end": en}
+        reference = None
+        if a.lot in LOT_REFERENCE and any(r["consumed"] for r in results.values()):
+            reference = run_reference(a.lot, ds, fund, windows, hyps)
         md, sig_files = report.build(results, mde, reg=read_json(reg_file), fp=fp, gaps=gaps, parity=par,
                                      access_log=data.ACCESS_LOG, iso=iso, synthetic=a.synthetic,
                                      m_lot=(LOTS[a.lot][3] if a.lot >= 2 else None), lot_label=a.lot,
-                                     order_ids=[h["id"] for h in hyps])
+                                     order_ids=[h["id"] for h in hyps], reference=reference)
         res_dir = os.path.join(out_docs, "results")
         os.makedirs(os.path.join(res_dir, "signals"), exist_ok=True)
         with open(os.path.join(res_dir, f"lot-{a.lot}.md"), "w") as f:
             f.write(md)
+        hashes = {}
         for hid, rows in sig_files.items():
             with gzip.open(os.path.join(res_dir, "signals", f"{hid}.csv.gz"), "wt", newline="") as f:
                 w = csv.writer(f)
                 w.writerow(report.SIGNAL_HEADER)
                 w.writerows(rows)
+            hashes[hid] = signal_log_sha256(rows)
+        for hid, hx in hashes.items():
+            print(f"  jurnal semnale {hid}: sha256(conținut CSV) = {hx}")
         print(f"Raport: {os.path.join(res_dir, f'lot-{a.lot}.md')} + jurnale în {os.path.join(res_dir, 'signals')}")
 
 

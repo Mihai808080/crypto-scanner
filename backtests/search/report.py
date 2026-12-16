@@ -105,7 +105,69 @@ def _ci_dict(s):
     return {"mean": s["mean"], "se": s["se"], "clusters": s["clusters"]}
 
 
-def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic, m_lot=None, lot_label=1, order_ids=None):
+MONTH_DAYS = 30.4375
+
+
+def armings(log):
+    """Rândurile de armare (scară DCA declanșată de MSS) — setup-urile moarte nu sunt armări."""
+    return [x for x in log if "ladder" in x["info"]]
+
+
+def compare_row(label, trades, log_oos, oos_days):
+    """Rând de comparație: n, expectancy, ΣR, R/lună, maxDD, armări OOS, rata suprimării de poartă."""
+    s = stats.summarize(trades)
+    tot = sum(t["r_net"] for t in trades)
+    arm = armings(log_oos)
+    gated = sum(1 for x in arm if "confluence_gate" in x["reasons"])
+    rate = gated / len(arm) if arm else None
+    return (f"| {label} | {s['n']} | {_f(s['mean'])} | [{_f(s['ci_lo'])}; {_f(s['ci_hi'])}] | {_f(tot, 2)} | "
+            f"{_f(tot / (oos_days / MONTH_DAYS), 2)} | {_f(s['max_dd'], 2)} | {len(arm)} | {gated} | "
+            f"{_f(rate, pct=True) if rate is not None else 'n/a'} |")
+
+
+def comparison_md(per, order, reference, iso):
+    """Comparația decisivă a lotului 7: fiecare variantă consumată vs DCA-1H singur pe aceleași fold-uri OOS."""
+    L = []
+    w = L.append
+    b = reference["bounds"]
+    oos_days = (b[-1] - b[1]) / stats.DAY_MS
+    rf, _ = stats.assign_folds(reference["trades"], b)
+    ref_oos = [t for f in (1, 2, 3, 4) for t in rf[f]]
+    ref_log = [x for x in reference["log"] if x["t"] >= b[1]]
+    w(f"## Comparație decisivă vs {reference['id']} singur (aceleași fold-uri OOS)")
+    w("")
+    w(f"Referința = {reference['id']} cu regulile lotului 6 (fără poartă), simulată pe aceeași fereastră și aceleași "
+      f"granițe de fold ({iso(b[1])[:10]} → {iso(b[-1])[:10]}, {oos_days:.0f} zile OOS). Nu e o variantă nouă: nu intră "
+      "în contor, Holm sau verdict. Criteriu (scris înainte): îmbunătățire reală = expectancy peste referință fără "
+      "prăbușirea ΣR/lună; doar media mai mare cu ΣR/lună mult mai mic = filtru care taie ocazii, nu edge adăugat.")
+    w("")
+    w("| set | n | expectancy R net | CI95 cluster-zi | ΣR total | R/lună | maxDD (R) | armări OOS | suprimate de poartă | rata suprimării |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    w(compare_row(f"{reference['id']} singur (referință)", ref_oos, ref_log, oos_days))
+    for hid in order:
+        p = per[hid]
+        if p["consumed"]:
+            w(compare_row(hid, p["oos"], p["sig_oos"], oos_days))
+        else:
+            w(f"| {hid} | — | SUB-POWERED ANTICIPAT: nicio cifră OOS calculată | — | — | — | — | — | — | — |")
+    w("")
+    w("Pe fold-uri (n / expectancy / ΣR):")
+    w("")
+    tested = [hid for hid in order if per[hid]["consumed"]]
+    w("| fold | " + " | ".join([reference["id"]] + tested) + " |")
+    w("|---|" + "---|" * (1 + len(tested)))
+    for f in (1, 2, 3, 4):
+        cells = []
+        for ts in [rf[f]] + [per[hid]["folds"][f] for hid in tested]:
+            m = sum(t["r_net"] for t in ts) / len(ts) if ts else None
+            cells.append(f"{len(ts)} / {_f(m)} / {_f(sum(t['r_net'] for t in ts), 2)}")
+        w(f"| {f} ({iso(b[f])[:10]} → {iso(b[f + 1])[:10]}) | " + " | ".join(cells) + " |")
+    w("")
+    return L
+
+
+def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic, m_lot=None, lot_label=1, order_ids=None,
+          reference=None):
     hyps = {h["id"]: h for h in reg["hypotheses"]}
     order = order_ids or [h["id"] for h in H.HYPOTHESES if h["id"] in results]
     per, sig_files = {}, {}
@@ -273,6 +335,8 @@ def build(results, mde, reg, fp, gaps, parity, access_log, iso, synthetic, m_lot
             f"{sym[:-4]} {len(ts)}/{_f(sum(t['r_net'] for t in ts) / len(ts), 2)}"
             for sym in H.SYMBOLS for ts in [[t for t in p["oos"] if t["sym"] == sym]] if ts) + ".")
         w("")
+    if reference is not None:
+        L.extend(comparison_md(per, order, reference, iso))
     w("## Multiplicitate")
     w("")
     w(f"- N lot = {n_lot}; N cumulativ = {n_cum}. Familia Holm = lotul ({n_lot}); ipotezele fără OOS au p = 1.")

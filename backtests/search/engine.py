@@ -21,6 +21,10 @@ Convenții (identice cu PB2–PB6 unde există; restul scrise în registru înai
 - Porți (toate se acumulează în jurnal): filtrele evenimentului (`filter:<nume>`), `no_entry_bar`,
   `stop_too_tight` (< 0,15%), `cost` (cost_R de poartă > 0,25), `bad_geometry` (țintă de partea greșită),
   `position_open`, `no_fill`.
+- Poarta de confluență (lotul 7): un eveniment de armare cu `gated=True` primește motivul `confluence_gate`
+  ÎNAINTE de logica de poziție — nu se verifică `position_open` pentru el, nu înființează scară/limit și nu
+  contează ca „setup următor” pentru înlocuirea (SUPERSEDED) unei scări vii. Fără evenimente `gated`
+  comportamentul e identic cu loturile 1–6.
 - `reenter_at_exit_open`: dacă True, un semnal poate intra la același open la care iese poziția anterioară
   (stop-and-reverse); dacă False (ca PB6), semnalul de pe o bară < exit_idx e `position_open`.
 """
@@ -35,7 +39,8 @@ MAKER_FEE = 0.0002
 COST_GATE_R = s3.COST_GATE_R
 MIN_STOP_PCT = s3.MIN_STOP_PCT
 
-REASONS = ("filter", "no_entry_bar", "stop_too_tight", "cost", "bad_geometry", "position_open", "no_fill")
+REASONS = ("filter", "no_entry_bar", "stop_too_tight", "cost", "bad_geometry", "position_open", "no_fill",
+           "confluence_gate")
 
 
 def gate_cost_r(model, sl_pct):
@@ -191,6 +196,16 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
     model = hyp["cost_model"]
     limit_entry = model == "maker"
     log, trades, open_until = [], [], -1
+    # următorul eveniment care poate înlocui un setup viu: armările respinse de poarta de confluență nu contează
+    nxt, next_live = [None] * len(events), None
+    for k in range(len(events) - 1, -1, -1):
+        nxt[k] = next_live
+        if not events[k].get("gated"):
+            next_live = events[k]["i"]
+
+    def cap_of(ev_pos):
+        return nxt[ev_pos] if nxt[ev_pos] is not None else len(bars) - 1
+
     for ev_pos, ev in enumerate(events):
         if ev["t"] < eval_start_ms or (eval_end_ms is not None and ev["t"] >= eval_end_ms):
             continue
@@ -230,11 +245,14 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
             tp = ev.get("tp_px")
             if tp is not None and not ((tp > entry_est) if d == 1 else (tp < entry_est)):
                 reasons.append("bad_geometry")
+        if ev.get("gated"):
+            reasons.append("confluence_gate")  # poarta precede logica de poziție
+            continue
         reentry = hyp.get("reenter_at_exit_open", False)
         if (i + 1 < open_until) if reentry else (i < open_until):
             reasons.append("position_open")
         if not reasons and ev.get("ladder"):
-            cap = events[ev_pos + 1]["i"] if ev_pos + 1 < len(events) else len(bars) - 1
+            cap = cap_of(ev_pos)
             res = resolve_ladder(d, bars, e, cap, ev, hyp, funding)
             if res is None:
                 reasons.append("no_fill")
@@ -247,7 +265,7 @@ def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bar
         fill_bar = e
         if not reasons and limit_entry:
             # limit valabil până la fill, invalidare/înlocuire (următorul eveniment) sau limita declarată
-            cap = events[ev_pos + 1]["i"] if ev_pos + 1 < len(events) else len(bars) - 1
+            cap = cap_of(ev_pos)
             last = min(len(bars) - 1, e + ev.get("limit_bars", 1) - 1, cap)
             for fb in range(e, last + 1):
                 fill = entry_fill(d, bars[fb], ev["limit_px"])
