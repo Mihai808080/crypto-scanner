@@ -1,0 +1,73 @@
+# DE COPIAT MANUAL în .github/workflows/smart-money.yml (tokenul Claude n-are permisiunea Workflows).
+# Folosește aceleași secrete ca scanner-ul: TG_TOKEN, TG_CHAT_ID.
+name: smart-money
+
+# Colectorul Smart / Dumb Money (brief docs/briefs/SMART-MONEY-collector.md).
+# Același model de job lung ca v2-scan: o rulare ține ~5h45m, iterații la 10 min;
+# cron-ul doar pornește jobul, iar `concurrency` ține rulările la coadă.
+# Datele publice (smartmoney/*.json) + starea (state/*) stau pe branch-ul
+# `smartmoney-data`, rescris ca UN singur commit la fiecare iterație (fără istoric
+# care crește). main nu se atinge. Aplicația Crypto Intel citește
+# raw.githubusercontent.com/Mihai808080/crypto-scanner/smartmoney-data/smartmoney/…
+on:
+  schedule:
+    - cron: "30 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      once:
+        description: "O singură trecere (debug), nu buclă"
+        type: boolean
+        default: false
+      test_ping:
+        description: "Trimite un mesaj de test pe Telegram"
+        type: boolean
+        default: false
+      alerts:
+        description: "Alerte Telegram pornite"
+        type: boolean
+        default: true
+
+concurrency:
+  group: smart-money
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # doar pentru branch-ul de date smartmoney-data
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install requests
+
+      # Directorul de date: branch-ul smartmoney-data dacă există, altfel unul nou.
+      - name: Pregătește branch-ul de date
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if ! git clone -q --depth 1 --branch smartmoney-data "$URL" sm_data; then
+            mkdir -p sm_data && cd sm_data && git init -q && git remote add origin "$URL"
+          fi
+
+      - name: Run smart-money loop
+        env:
+          RUN_ONCE: ${{ inputs.once && '1' || '' }}
+          SM_TEST_PING: ${{ inputs.test_ping }}
+          # pe cron `inputs` e gol → alertele rămân pornite; doar o rulare manuală le poate opri
+          SM_ALERTS: ${{ (github.event_name == 'workflow_dispatch' && !inputs.alerts) && '0' || '1' }}
+          SM_DIR: sm_data
+          SM_PUBLISH: git
+          SM_LOOP_INTERVAL_SEC: "600"
+          SM_MAX_RUNTIME_SEC: "20700"   # 5h45m
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: python smart_money.py
