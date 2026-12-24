@@ -35,6 +35,42 @@
 
 ## Schimbări
 
+### 2026-12-24 — Crypto Intel: secțiunea „Strategii MSS 8h" (M1 / MM / M2), doar afișare
+Decizia lui Mihai: cele trei variante MSS 8h verificate independent de Muse
+intră în Crypto Intel ca **secțiune de context** — nu semnal, fără sizing,
+fără alerte. **Scannerul, lane-urile și alertele Telegram NU sunt atinse**;
+alertele pentru aceste strategii nu sunt aprobate.
+- **Unde:** meniul Derivatives, sub Smart Money Dumb Money (ruta `/mss-8h`;
+  în HUD: modulul „MSS 8h"). Strat opțional „Strategii MSS 8h" în Straturi
+  pe orice grafic (Terminal + HUD), oprit implicit, salvat pe aparat.
+- **Date:** lumânări 8h Binance Futures (publice, deja folosite), doar cele
+  închise, 1500 de bare; calcul local (`src/lib/mss8h.js`). Cost 0.
+- **Stări afișate separat:** Fără setup / Armat (niveluri + ponderi 30/30/40,
+  stop, țintă, distanța % până la nivelul 1, lumânări rămase din 30) / În
+  poziție pe hârtie (preț mediu, lumânări rămase din 100) / Încheiat recent (R).
+- **Etichete de onestitate** vizibile exact ca în brief (cifrele Muse: M1 PF
+  1,32 +0,245R; MM PF 1,29 +0,328R; M2 PF 1,21 +0,212R; 2022 negativ;
+  fără top 5% toate pierd, PF 0,78–0,87; stop median 6–8%).
+- **Interpretări unde brief-ul tace** (de confirmat de Muse dacă diferă de
+  implementarea lui): (1) cât timp o variantă are setup activ, MSS-urile noi
+  se ignoră, dar swing-ul străpuns se consumă; (2) într-o lumânare fără
+  umplere, întâi se verifică umplerile pe nivelurile de la deschidere, apoi
+  maximul lumânării mută vârful; (3) umplere prin gap = la deschidere; în
+  lumânarea cu stopul, nivelurile rămase se umplu întâi, stopul înaintea
+  țintei, ținta nu se verifică în lumânarea primei umpleri; (4) ieșirea pe
+  timp = închiderea lumânării a 100-a de la prima umplere; (5) R pe partea
+  umplută, față de prețul mediu.
+- **Control propriu al motorului** (aceleași 12 monede, 2020–2026, costuri
+  aproximative 0,02% intrare + 0,05% ieșire + 0,03% la stop, fără funding):
+  PF 1,52 / 1,56 / 1,42 cu R pe partea umplută; **cu R pe riscul planificat
+  (toate 3 nivelurile) PF 1,20 / 1,18 / 1,13, 2022 negativ la toate trei,
+  fără top 5% toate sub 1 (0,95 / 0,85 / 0,93)** — aceeași concluzie ca la
+  Muse, cifre apropiate dar nu identice (convenția R și costurile diferă).
+  Stop median 7,5% / 5,6% / 6,9%, p90 13–17%. Starea pe ultimele 1500 de bare
+  = starea pe tot istoricul (432/432 momente verificate).
+- **Publicare:** preview verificat (desktop + 375×812); Netlify doar pe
+  aprobarea lui Mihai.
+
 ### 2026-12-16 — Lane DW3 exploratoriu (PR #45, în revizuire; brief `docs/briefs/DW3-lane.md`)
 Câștigătorul lotului 8 SEARCH (DW3: scara DCA 0,5/0,618/0,786 cu ponderi
 1/2/5; OOS +0,162R [0,068; 0,257], n=994, Holm m=3 da, m=78 nu; singura
