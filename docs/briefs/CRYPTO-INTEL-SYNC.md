@@ -62,6 +62,24 @@ Publicat pe Netlify ca **v28** (25 dec. 2026, cu aprobarea lui Mihai): secțiune
   din Terminal încape fără tăiere și ƒx deschide lista de indicatori.
 - Nimic schimbat în scanner, lane-uri sau alerte.
 
+### 2026-12-25 — Crypto Intel v29 PUBLICAT: PB6 / PB6X scoase din afișare + axa de preț ca în TradingView
+Publicat pe Netlify ca **v29** (25 dec. 2026, cu aprobarea lui Mihai) și
+verificat live pe cryptointel-mm.netlify.app.
+Decizia lui Mihai: **PB6 și PB6X ies complet din Crypto Intel** (PB6: 18 rezolvate,
+1/17, −14,6R; PB6X: 63 rezolvate, 9/54, −43,3R). Scanner-ul le-a scos în paralel
+(PR #48 merge-uit de Mihai, vezi intrarea următoare).
+- **Aplicația:** PB6 / PB6X scoase din lista de lane-uri; jurnalul e filtrat la citire,
+  deci rândurile vechi PB6 / PB6X (deschise sau rezolvate) nu mai apar nicăieri — pagina
+  Strategii (rămân cardurile DCA1H și DCA1HX), Terminal, HUD, Alerte, insigna „urmărită de
+  scanner”, meniul („Strategii (DCA1H)”). Verificat în preview cu un jurnal de test care
+  conținea și rânduri PB6 / PB6X și live după publicare: nimic nu se rupe, nu apare
+  nicio referință PB6/PB6X.
+- **Rămân neatinse:** DCA1H, DCA1HX, DW3 (nu e afișat în aplicație) și Strategii MSS 8h.
+- **Tot aici (UI, fără legătură cu scanner-ul):** pe axa de preț a graficului (Terminal + HUD)
+  eticheta prețului live are countdown-ul până la închiderea lumânării, plus etichete H / L
+  pentru maximul / minimul lumânărilor vizibile. Verificat live desktop + 375×812.
+- Nimic schimbat în scanner, lane-uri sau alerte din partea aplicației.
+
 ### 2026-12-24 — Crypto Intel: secțiunea „Strategii MSS 8h" (M1 / MM / M2), doar afișare
 Decizia lui Mihai: cele trei variante MSS 8h verificate independent de Muse
 intră în Crypto Intel ca **secțiune de context** — nu semnal, fără sizing,
