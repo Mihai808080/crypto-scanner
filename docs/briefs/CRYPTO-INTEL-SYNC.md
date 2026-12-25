@@ -35,6 +35,19 @@
 
 ## Schimbări
 
+### 2026-12-25 — Crypto Intel v28 PUBLICAT: Strategii MSS 8h + ƒx pe mobil în Terminal
+Publicat pe Netlify ca **v28** (25 dec. 2026, cu aprobarea lui Mihai): secțiunea
+„Strategii MSS 8h" descrisă mai jos, plus o mică schimbare în Terminal pe telefon.
+- **Terminal pe mobil:** în rândul de deasupra graficului, căsuța intervalului ales
+  din afara celor 4 de bază (ex. 8H) nu mai apare pe telefon — împingea butonul
+  „ƒx" Indicatori în afara ecranului. Acum rândul e `5M 15M 1H 4H ⋯ ƒx ✎`;
+  8H (și restul) se alege din „⋯", care se colorează discret cât e ales un
+  interval de acolo. Pe PC rândul a rămas neschimbat.
+- **Verificat live:** „Strategii MSS 8h" apare în meniul Derivatives; pagina
+  `/mss-8h` arată eticheta de onestitate și cele 3 carduri; pe 375×812 rândul
+  din Terminal încape fără tăiere și ƒx deschide lista de indicatori.
+- Nimic schimbat în scanner, lane-uri sau alerte.
+
 ### 2026-12-24 — Crypto Intel: secțiunea „Strategii MSS 8h" (M1 / MM / M2), doar afișare
 Decizia lui Mihai: cele trei variante MSS 8h verificate independent de Muse
 intră în Crypto Intel ca **secțiune de context** — nu semnal, fără sizing,
