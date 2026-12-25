@@ -35,12 +35,13 @@
 
 ## Schimbări
 
-### 2026-12-25 — Verificatorul de alarme se mută pe Netlify (funcție programată la minut) — PREVIEW, nepublicat
+### 2026-12-25 — Verificatorul de alarme se mută pe Netlify (funcție programată la minut) — PUBLICAT v31
 Decizia lui Mihai (25 dec.): bucla din colectorul GitHub are goluri de
 35–60 min între rulări; Mihai acceptă maxim 1 minut întârziere. În Crypto
 Intel: funcția programată `alarms-cron` (Netlify, cron `* * * * *` UTC).
 Construită și testată local (cheie falsă, Telegram simulat pe localhost,
-prețuri MEXC reale); **nepublicată** — v31 așteaptă aprobarea lui Mihai.
+prețuri MEXC reale); **publicată v31** pe 25 dec. cu aprobarea lui Mihai.
+În logurile Netlify rulează la fiecare minut (~20–190 ms pe rulare).
 
 - Pauză 23:00–05:00 ora Europe/Stockholm (cu ora de vară): iese imediat,
   fără nicio cerere; alarma atinsă noaptea sună la prima verificare de
@@ -52,23 +53,26 @@ prețuri MEXC reale); **nepublicată** — v31 așteaptă aprobarea lui Mihai.
   de Telegram, mesaj doar la prima marcare — același mecanism ca
   `already:false`, deci **nu se dublează cu verificatorul din scanner** cât
   timp rulează amândouă.
-- Mesaj identic cu `price_alerts.py`: `🔔 SIMBOL a atins PREȚ (alarmă la
-  NIVEL, pusă 25 dec 08:22, notă: …)` (verificat cu codul Python pe 322 de
-  prețuri; data în UTC, ca în scanner). Trimis ca text simplu (fără
+- Mesaj ca în `price_alerts.py`: `🔔 SIMBOL a atins PREȚ (alarmă la
+  NIVEL, pusă 25 dec 09:22, notă: …)` (verificat cu codul Python pe 322 de
+  prețuri). **Diferență voită:** data „pusă” e pe ora Suediei
+  (Europe/Stockholm, cu ora de vară), cerută de Mihai la aprobarea v31; în
+  scanner e UTC. Trimis ca text simplu (fără
   `parse_mode`), ca o notă cu `<` sau `&` să nu strice mesajul.
 - Secrete în variabilele de mediu Netlify **`TG_BOT_TOKEN`** și
   **`TG_CHAT_ID`** (le adaugă Mihai). Dacă lipsesc: log + ieșire, fără
-  marcare (alarmele rămân active).
+  marcare (alarmele rămân active). La publicarea v31 nu erau încă în
+  Netlify: funcția loghează „lipsesc” la fiecare minut până le adaugă Mihai.
 - **Verificatorul din scanner rămâne pornit** până confirmăm live pe
   Netlify. Atenție, găsit azi: `price_alerts.py` citește lista din cheia
   `alerts`, iar `/api/alarms-check` întorcea doar `alarms` — verificatorul
   GitHub nu vedea nicio alarmă. Crypto Intel adaugă aliasul `alerts` în
-  același răspuns (intră în producție odată cu v31); scanner-ul nu trebuie
-  schimbat.
+  același răspuns (în producție din v31); scanner-ul nu trebuie schimbat.
 
-Neverificat: rularea programată în producția Netlify (doar invocări locale
-manuale), Telegram real, consumul real de credite (estimare ~1 s pe rulare
-în cele 18 ore de zi ≈ 32.400 rulări ≈ 90 credite/lună din 1.000; mai puțin fără alarme active).
+Neverificat: Telegram real (secretele lipsesc încă), aliasul `alerts` live
+(răspunsul cere cheia; verificat local), consumul real de credite (măsurat
+20–190 ms pe rulare când iese devreme; cu cerere de prețuri ~1 s; plafon
+estimat ~90 credite/lună din 1.000 pentru 32.400 rulări de zi, real mai puțin).
 
 ### 2026-12-25 — Alarme de preț Crypto Intel → Telegram: partea scanner (PR)
 Mihai, 25 dec. 2026: alarme ca în TradingView — clic/atingere pe nivelul de
