@@ -42,19 +42,19 @@ la fiecare minut, cost zero. Partea scanner (PR, merge-ul lui Mihai):
 `price_alerts.py` — verificator pe fir separat în bucla colectorului Smart
 Money (`smart_money.py`), o verificare pe minut fără a încetini iterațiile
 colectorului (10 min). Citește alarmele active de la endpoint-ul Netlify
-protejat cu `ALERTS_KEY` (header `x-ci-key`, ca jurnalul), prețuri MEXC perp
-cu fallback Binance spot mirror, declanșare above ≥ / below ≤, marcare
-`triggered` ÎNAINTE de Telegram (o singură notificare per alarmă, chiar la
-repornirea jobului). Contract alarmă: {id, symbol, price, direction, note,
-created_at, status, triggered_at, triggered_price}; mesaj „🔔 BTCUSDT a
-atins 97.500 (alarmă la 97.500, pusă 25 dec 09:20, notă: …)".
-**De confirmat după preview-ul Crypto Intel:** adresa exactă a endpoint-ului
-(implicit `https://cryptointel-mm.netlify.app/api/price-alerts/check`,
-configurabilă prin `PRICE_ALERTS_URL`) și adăugarea liniei `ALERTS_KEY` în
-mediul jobului smart-money (`.github/workflows/smart-money.yml` — copie
-actualizată în `docs/workflows/smart-money.yml`, de copiat manual de Mihai;
-fără ea verificatorul stă oprit și loghează asta). Limită: întârzieri
-posibile la repornirile GitHub Actions.
+protejat cu `ALERTS_KEY` (header `x-ci-key`, comparat cu `CI_ALERT_KEY` din
+Netlify — aceeași valoare), prețuri MEXC perp cu fallback Binance spot
+mirror, declanșare above ≥ / below ≤. Contract confirmat în preview-ul
+Crypto Intel (25 dec): GET `https://cryptointel-mm.netlify.app/api/alarms-check`
+(doar active; configurabil prin `PRICE_ALERTS_URL`), POST același endpoint
+{id, triggered_price, triggered_at} → {ok, already, alarm} — Telegram DOAR
+la `already: false` (prima declanșare); `already: true` și 404 (ștearsă
+între timp) = fără mesaj. Contract alarmă: {id, symbol, price, direction,
+note, created_at, status, triggered_at, triggered_price}; mesaj „🔔 BTCUSDT
+a atins 97.500 (alarmă la 97.500, pusă 25 dec 09:20, notă: …)". Linia
+`ALERTS_KEY` în mediul jobului smart-money a fost adăugată de Mihai în
+`.github/workflows/smart-money.yml` pe 25 dec. Limită: întârzieri posibile
+la repornirile GitHub Actions.
 
 ### 2026-12-25 — PB6 și PB6X RETRASE complet (decizia lui Mihai)
 Mihai, 25 dec. 2026: PB6/PB6X se scot din scanner, de pe Telegram și din

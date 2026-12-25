@@ -25,14 +25,15 @@ class FakeHTTP:
     """Endpoint alarme + MEXC + Binance, toate simulate."""
 
     def __init__(self, alerts, mexc=None, binance=None, fail_mark=False,
-                 fail_endpoint=False):
+                 fail_endpoint=False, already=False, mark_404=False):
         self.alerts, self.mexc = alerts, mexc or {}
         self.binance, self.fail_mark = binance or {}, fail_mark
         self.fail_endpoint = fail_endpoint
+        self.already, self.mark_404 = already, mark_404
         self.marked = []
 
     def get(self, url, headers=None, params=None, timeout=None):
-        if "price-alerts" in url:
+        if "alarms-check" in url:
             if self.fail_endpoint:
                 raise RuntimeError("rețea căzută")
             assert headers["x-ci-key"] == "test-key"
@@ -49,15 +50,21 @@ class FakeHTTP:
         raise AssertionError(url)
 
     def post(self, url, json=None, headers=None, timeout=None):
-        assert "price-alerts" in url
+        assert "alarms-check" in url
         if self.fail_mark:
             raise RuntimeError("endpoint căzut")
         self.marked.append(json)
-        # endpoint-ul marchează: alarma nu mai e activă la citirea următoare
+        if self.mark_404:
+            return FakeResp({"ok": False}, status=404)
+        # contractul Crypto Intel: prima declanșare already:false,
+        # următoarele already:true; alarma nu mai e activă la citirea următoare
+        already = self.already
         for a in self.alerts:
             if a["id"] == json["id"]:
+                if a["status"] == "triggered":
+                    already = True
                 a["status"] = "triggered"
-        return FakeResp({"ok": True})
+        return FakeResp({"ok": True, "already": already, "alarm": {}})
 
 
 def alert(**kw):
@@ -124,6 +131,28 @@ class TestCheckOnce(unittest.TestCase):
         n = pa.check_once(lambda t: sent.append(t) or True, session=http)
         self.assertEqual(n, 0)
         self.assertEqual(sent, [])
+
+    def test_already_true_nu_notifica(self):
+        # declanșată deja (alt fir/repornire): already:true → fără Telegram
+        http = FakeHTTP([alert()], mexc={"BTCUSDT": 97600}, already=True)
+        sent = []
+        n = pa.check_once(lambda t: sent.append(t) or True, session=http)
+        self.assertEqual(n, 0)
+        self.assertEqual(sent, [])
+        self.assertEqual(len(http.marked), 1)
+
+    def test_404_nu_notifica(self):
+        # ștearsă între citire și marcare: 404 → fără Telegram, fără crash
+        http = FakeHTTP([alert()], mexc={"BTCUSDT": 97600}, mark_404=True)
+        sent = []
+        n = pa.check_once(lambda t: sent.append(t) or True, session=http)
+        self.assertEqual(n, 0)
+        self.assertEqual(sent, [])
+
+    def test_url_implicit_alarms_check(self):
+        self.assertEqual(
+            pa.DEFAULT_URL,
+            "https://cryptointel-mm.netlify.app/api/alarms-check")
 
     def test_neatins_nu_declanseaza(self):
         http = FakeHTTP([alert()], mexc={"BTCUSDT": 96000})

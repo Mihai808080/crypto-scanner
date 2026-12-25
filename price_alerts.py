@@ -11,19 +11,21 @@ pe minut, fără a încetini iterațiile colectorului (10 min):
    simbolurile), fallback Binance spot mirror per simbol lipsă — același
    lanț ca restul scannerului. Sursa se loghează.
 3. Declanșare: direction "above" → preț >= nivel; "below" → preț <= nivel.
-4. La atingere: întâi marchează `triggered` la endpoint, apoi trimite
-   Telegram. Ordinea asta garantează o singură notificare per alarmă chiar
-   la repornirea jobului (statusul triggered e sursa de adevăr); prețul
-   plătit: dacă Telegram eșuează după marcare, notificarea se pierde
-   (se loghează), dar nu se dublează niciodată.
+4. La atingere: POST marcare la endpoint; Telegram se trimite DOAR dacă
+   răspunsul are `already: false` (prima declanșare). `already: true` =
+   declanșată deja (alt fir/repornire) → fără mesaj. 404 = ștearsă între
+   timp → fără mesaj, se loghează. Prețul plătit: dacă Telegram eșuează
+   după marcare, notificarea se pierde (se loghează), dar nu se dublează.
 5. Eșecurile de rețea/endpoint se loghează și se sare minutul — colectorul
    nu cade și nu se trimite spam.
 
 Contractul alarmei (fixat în brief-ul din 2026-12-25):
 {id, symbol, price, direction, note, created_at, status, triggered_at,
-triggered_price}. Endpoint-ul îl creează Crypto Intel; adresa e
-configurabilă prin PRICE_ALERTS_URL (implicit mai jos) și trebuie
-confirmată după preview-ul aplicației.
+triggered_price}. Endpoint confirmat în preview-ul Crypto Intel
+(2026-12-25): GET /api/alarms-check (doar active), POST /api/alarms-check
+{id, triggered_price, triggered_at} → {ok, already, alarm}; header
+x-ci-key comparat cu CI_ALERT_KEY din Netlify (aceeași valoare ca
+ALERTS_KEY din Actions). Adresa rămâne configurabilă prin PRICE_ALERTS_URL.
 
 Limită declarată: GitHub Actions repornește jobul la ~5h45 și uneori
 întârzie pornirea — în ferestrele alea alarma poate veni cu întârziere.
@@ -38,10 +40,10 @@ import requests
 
 log = logging.getLogger("price_alerts")
 
-# Endpoint-ul verificatorului (GET active + POST marcare declanșată).
-# DE CONFIRMAT după preview-ul Crypto Intel; se poate schimba din env
-# fără modificare de cod.
-DEFAULT_URL = "https://cryptointel-mm.netlify.app/api/price-alerts/check"
+# Endpoint-ul verificatorului (GET active + POST marcare declanșată),
+# confirmat în preview-ul Crypto Intel 2026-12-25; se poate schimba din
+# env fără modificare de cod.
+DEFAULT_URL = "https://cryptointel-mm.netlify.app/api/alarms-check"
 MEXC_TICKER_URL = "https://contract.mexc.com/api/v1/contract/ticker"
 BINANCE_MIRROR = os.environ.get("BINANCE_BASE", "https://data-api.binance.vision/api/v3")
 
@@ -170,11 +172,15 @@ def format_message(alert, price):
 
 
 def mark_triggered(alert_id, price, session=None):
-    """POST marcare declanșată. True doar dacă endpoint-ul confirmă."""
+    """POST marcare declanșată la /api/alarms-check.
+
+    True DOAR la prima declanșare (răspuns `already: false`) — doar atunci
+    se trimite Telegram. `already: true` (declanșată deja) și 404 (ștearsă
+    între timp) întorc False fără mesaj. Orice alt eșec: False, se
+    reîncearcă minutul următor."""
     http = session or requests
     payload = {
         "id": alert_id,
-        "status": "triggered",
         "triggered_price": price,
         "triggered_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -182,12 +188,25 @@ def mark_triggered(alert_id, price, session=None):
         r = http.post(_url(), json=payload,
                       headers={"x-ci-key": _key(), "Content-Type": "application/json"},
                       timeout=15)
+        if getattr(r, "status_code", None) == 404:
+            log.info("alarme: %s ștearsă între timp (404) — fără Telegram",
+                     alert_id)
+            return False
         r.raise_for_status()
-        return True
+        data = r.json()
     except Exception as e:  # noqa: BLE001
         log.warning("alarme: marcare %s eșuată (%s) — nu trimit Telegram, "
                     "reîncerc minutul următor", alert_id, type(e).__name__)
         return False
+    if isinstance(data, dict) and data.get("already") is False:
+        return True
+    if isinstance(data, dict) and data.get("already") is True:
+        log.info("alarme: %s deja declanșată (already:true) — fără Telegram",
+                 alert_id)
+        return False
+    log.warning("alarme: răspuns marcare neașteptat pentru %s — fără Telegram",
+                alert_id)
+    return False
 
 
 def check_once(send_telegram, session=None):
@@ -206,7 +225,7 @@ def check_once(send_telegram, session=None):
         if not is_triggered(alert, price):
             continue
         if not mark_triggered(alert.get("id"), price, session):
-            continue  # fără marcare confirmată nu notificăm (dedupe strict)
+            continue  # Telegram doar la already:false (dedupe strict)
         text = format_message(alert, price)
         if send_telegram(text):
             sent += 1
