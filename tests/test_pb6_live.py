@@ -355,12 +355,19 @@ class TestScanFaraAlerte(unittest.TestCase):
             v2_scan.loop_iteration(state, self.now)
         scan.assert_not_called()
 
-    def test_implicit_activ_si_12_simboluri(self):
+    def test_implicit_oprit_dupa_retragere_2026_12_25(self):
+        # PB6/PB6X retrase 2026-12-25 (decizia lui Mihai): implicit oprite,
+        # reactivare doar explicită prin V2_PB6=1 / V2_PB6X=1 (rollback).
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("V2_PB6", None)
+            os.environ.pop("V2_PB6X", None)
             os.environ.pop("V2_PB6_SYMBOLS", None)
-            self.assertTrue(v2_scan._pb6_enabled())
+            self.assertFalse(v2_scan._pb6_enabled())
+            self.assertFalse(v2_scan._pb6x_enabled())
             self.assertEqual(len(v2_scan._pb6_symbols()), 12)
+        with mock.patch.dict(os.environ, {"V2_PB6": "1", "V2_PB6X": "1"}):
+            self.assertTrue(v2_scan._pb6_enabled())
+            self.assertTrue(v2_scan._pb6x_enabled())
 
     def test_alertele_pb6_doar_prin_helperi_informativi(self):
         import inspect

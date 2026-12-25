@@ -13,8 +13,8 @@
 - **Totul e pe hârtie, sizing 0.** Nimic nu e validat pentru capital real.
   Porți de promovare per lane: n≥50 forward + P(edge>0)≥0,90 + expectancy>0
   → decizia lui Mihai pentru sizing ≤0,5%. Pauză: P<0,6 la n≥30.
-- **Lane-uri live:** PB1 (doar jurnal, fără alerte), PB6 (12 monede core),
-  PB6X (38 extinse), DCA1H (12 core), DCA1HX (38 extinse); după merge-ul
+- **Lane-uri live:** PB1 (doar jurnal, fără alerte), DCA1H (12 core),
+  DCA1HX (38 extinse) — PB6/PB6X retrase 2026-12-25 (vezi mai jos); după merge-ul
   PR-ului DW3 și pornirea rulării v2 (decizia lui Mihai): DW3 (12 core,
   aceleași armări ca DCA1H, ponderi 1/2/5). DCA-1H e singurul
   câștigător de backtest (lot 6 SEARCH: n=1002, +0,120R, CI [0,030; 0,211]),
@@ -34,6 +34,20 @@
   doar ca secrete GitHub/Netlify — nu se cer niciodată în chat).
 
 ## Schimbări
+
+### 2026-12-25 — PB6 și PB6X RETRASE complet (decizia lui Mihai)
+Mihai, 25 dec. 2026: PB6/PB6X se scot din scanner, de pe Telegram și din
+Crypto Intel („pierd extrem de mult, nu are niciun sens să le păstrăm").
+Cifre finale forward (replay local, cutoff 25 dec. ~07:40 CET): **PB6:
+18 rezolvate, 1 câștigată / 17 pierdute, ΣR −14,644**; **PB6X: 63
+rezolvate, 9 / 54, ΣR −43,309**, în pauză pre-angajată (P(edge>0)≈0).
+În scanner: `V2_PB6`/`V2_PB6X` implicit oprite — fără detector, fără
+alerte, fără rânduri noi de jurnal; istoricul jurnalului rămâne pentru
+analiză, rândurile deschise se rezolvă în continuare fără alerte.
+Rollback doar la decizia lui Mihai (`V2_PB6=1`/`V2_PB6X=1`).
+**Crypto Intel: scoate PB6/PB6X din afișare** (brief separat către
+Claude). Rămân live pe hârtie, sizing 0: DCA1H, DCA1HX, DW3 (+ PB1
+doar jurnal). Lista de monede extinsă (38) rămâne universul DCA1HX.
 
 ### 2026-12-25 — Crypto Intel v28 PUBLICAT: Strategii MSS 8h + ƒx pe mobil în Terminal
 Publicat pe Netlify ca **v28** (25 dec. 2026, cu aprobarea lui Mihai): secțiunea

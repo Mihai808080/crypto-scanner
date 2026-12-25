@@ -71,8 +71,16 @@ def _pb1_symbols():
     return [s.strip().upper() for s in raw.split(",") if s.strip()]
 
 
+# PB6/PB6X RETRASE 2026-12-25 (decizia lui Mihai: „pierd extrem de mult,
+# nu are niciun sens să le păstrăm"). Cifre finale forward: PB6 18 rezolvate
+# 1W/17L ΣR −14,644; PB6X 63 rezolvate 9W/54L ΣR −43,309 (în pauză
+# pre-angajată). Implicit OPRITE: fără detector, fără alerte Telegram, fără
+# rânduri noi de jurnal. Istoricul jurnalului rămâne neatins, iar rândurile
+# PB6/PB6X deja deschise se rezolvă în continuare în jurnal (fără alerte).
+# Rollback: V2_PB6=1 / V2_PB6X=1 în mediul workflow-ului — doar la decizia
+# lui Mihai. Lane-urile DCA1H/DCA1HX/DW3 nu sunt afectate.
 def _pb6_enabled():
-    return os.environ.get("V2_PB6", "1") == "1"
+    return os.environ.get("V2_PB6", "0") == "1"
 
 
 def _pb6_symbols():
@@ -83,7 +91,7 @@ def _pb6_symbols():
 
 
 def _pb6x_enabled():
-    return os.environ.get("V2_PB6X", "1") == "1"
+    return os.environ.get("V2_PB6X", "0") == "1"
 
 
 def _pb6x_symbols():
@@ -341,7 +349,12 @@ def _resolve_cycle(state):
             state.setdefault("local_resolved", []).extend(resolved)
             log.info(f"Resolver v2 (uscat): {len(resolved)} rânduri rezolvate local")
     posteriors = journal2.posteriors_from_rows(_journal_rows(state))
-    for lane, prefix in (("PB6", "pb6"), ("PB6X", "pb6x")):
+    # Alerte de ieșire PB6/PB6X doar dacă lane-ul e reactivat explicit
+    # (retragere 2026-12-25); rezolvarea în jurnal continuă oricum, mai sus.
+    for lane, prefix, enabled in (("PB6", "pb6", _pb6_enabled()),
+                                  ("PB6X", "pb6x", _pb6x_enabled())):
+        if not enabled:
+            continue
         post = posteriors.get(lane) or measure.PlaybookPosterior()
         _pb6_send_exit_alerts(state, resolved, post, measure.promotion_status(post),
                               lane=lane, prefix=prefix)
