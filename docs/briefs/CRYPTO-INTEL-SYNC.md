@@ -80,8 +80,30 @@ per alarmă (`a/<id>`), legat de cheie prin amprenta ei SHA-256 (cheia nu se
 salvează). Max 200 alarme per cheie; la plin pleacă cele mai vechi declanșate.
 
 Neverificat încă: drumul complet cu cheia reală (creare de pe telefon →
-apare pe PC) și capătul cu verificatorul real + Telegram (PR #50; testat
-doar cu marcări simulate prin `curl`, local).
+apare pe PC) și capătul cu verificatorul real + Telegram (verificatorul e
+merge-uit în PR #50, vezi intrarea următoare; testul real cu alarmă pe
+telefonul lui Mihai urmează).
+
+### 2026-12-25 — Alarme de preț Crypto Intel → Telegram: partea scanner (PR #50 MERGE-UIT)
+Mihai, 25 dec. 2026: alarme ca în TradingView — clic/atingere pe nivelul de
+preț în graficul Crypto Intel, notificare Telegram la atingere, verificare
+la fiecare minut, cost zero. Partea scanner (PR #50, merge-uit de Mihai pe 25 dec.):
+`price_alerts.py` — verificator pe fir separat în bucla colectorului Smart
+Money (`smart_money.py`), o verificare pe minut fără a încetini iterațiile
+colectorului (10 min). Citește alarmele active de la endpoint-ul Netlify
+protejat cu `ALERTS_KEY` (header `x-ci-key`, comparat cu `CI_ALERT_KEY` din
+Netlify — aceeași valoare), prețuri MEXC perp cu fallback Binance spot
+mirror, declanșare above ≥ / below ≤. Contract confirmat în preview-ul
+Crypto Intel (25 dec): GET `https://cryptointel-mm.netlify.app/api/alarms-check`
+(doar active; configurabil prin `PRICE_ALERTS_URL`), POST același endpoint
+{id, triggered_price, triggered_at} → {ok, already, alarm} — Telegram DOAR
+la `already: false` (prima declanșare); `already: true` și 404 (ștearsă
+între timp) = fără mesaj. Contract alarmă: {id, symbol, price, direction,
+note, created_at, status, triggered_at, triggered_price}; mesaj „🔔 BTCUSDT
+a atins 97.500 (alarmă la 97.500, pusă 25 dec 09:20, notă: …)". Linia
+`ALERTS_KEY` în mediul jobului smart-money a fost adăugată de Mihai în
+`.github/workflows/smart-money.yml` pe 25 dec. Limită: întârzieri posibile
+la repornirile GitHub Actions.
 
 ### 2026-12-25 — PB6 și PB6X RETRASE complet (decizia lui Mihai)
 Mihai, 25 dec. 2026: PB6/PB6X se scot din scanner, de pe Telegram și din

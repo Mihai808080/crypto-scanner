@@ -718,6 +718,14 @@ def main():
         ok = send_telegram("🧠 Smart / Dumb Money: test de conexiune de la colector.")
         log.info("test Telegram: %s", "OK" if ok else "EȘUAT")
         return 0
+    # Alarme de preț Crypto Intel → Telegram: fir separat, verificare la
+    # minut, fără a încetini iterațiile colectorului (vezi price_alerts.py).
+    # Pornește doar dacă ALERTS_KEY e în mediul jobului.
+    try:
+        import price_alerts
+        price_alerts.start_background(send_telegram)
+    except Exception:  # noqa: BLE001 — colectorul nu cade din cauza alarmelor
+        log.exception("verificatorul de alarme nu a pornit")
     st = load_state()
     start = time.time()
     n = 0

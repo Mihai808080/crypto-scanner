@@ -70,4 +70,6 @@ jobs:
           SM_MAX_RUNTIME_SEC: "20700"   # 5h45m
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          # alarme de preț Crypto Intel → Telegram (price_alerts.py)
+          ALERTS_KEY: ${{ secrets.ALERTS_KEY }}
         run: python smart_money.py
