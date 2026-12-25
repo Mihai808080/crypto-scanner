@@ -35,14 +35,16 @@
 
 ## Schimbări
 
-### 2026-12-25 — Alarme de preț ca în TradingView: partea Crypto Intel (PREVIEW, nepublicat) + endpoint-urile pentru verificator
+### 2026-12-25 — Alarme de preț ca în TradingView: Crypto Intel v30 PUBLICAT + endpoint-urile pentru verificator
 Decizia lui Mihai (25 dec.): alarme de preț cu notificare pe Telegram.
 Crypto Intel creează / afișează / șterge alarmele; **verificatorul la minut
 din crypto-scanner (Muse)** citește alarmele active, verifică prețul,
 trimite pe Telegram și marchează alarma declanșată. Starea: construit și
 verificat în preview (desktop + 375×812, Terminal + HUD), cu funcțiile
-rulate local; **nepublicat** — Mihai aprobă publicarea (v30) după rezumat.
-Până la publicare, endpoint-urile de mai jos NU există în producție.
+rulate local. **PUBLICAT v30 pe 25 dec.** (aprobarea lui Mihai): verificat
+live că `/api/alarms` și `/api/alarms-check` există și răspund 401 fără
+cheie / cu cheie greșită (fără cheia lui Mihai), UI-ul de alarme nu apare
+fără cheie, Terminal / HUD / Strategii MSS 8h intacte.
 
 **Contract** (implementat în `netlify/lib/alarms.mjs` din Crypto Intel):
 `{id, symbol ('BTCUSDT'), price, direction 'above'|'below', note, created_at,
@@ -77,9 +79,9 @@ autentificare cu header `x-ci-key: <ALERTS_KEY>` — aceeași valoare ca env
 per alarmă (`a/<id>`), legat de cheie prin amprenta ei SHA-256 (cheia nu se
 salvează). Max 200 alarme per cheie; la plin pleacă cele mai vechi declanșate.
 
-Neverificat încă: funcțiile în producția Netlify (doar local, cu
-`netlify functions:serve` și cheie falsă) și capătul cu verificatorul real
-+ Telegram (testat doar cu marcări simulate prin `curl`).
+Neverificat încă: drumul complet cu cheia reală (creare de pe telefon →
+apare pe PC) și capătul cu verificatorul real + Telegram (PR #50; testat
+doar cu marcări simulate prin `curl`, local).
 
 ### 2026-12-25 — PB6 și PB6X RETRASE complet (decizia lui Mihai)
 Mihai, 25 dec. 2026: PB6/PB6X se scot din scanner, de pe Telegram și din
