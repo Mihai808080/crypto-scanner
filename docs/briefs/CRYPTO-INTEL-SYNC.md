@@ -70,6 +70,55 @@ Rollback doar la decizia lui Mihai (`V2_PB6=1`/`V2_PB6X=1`).
 Claude). Rămân live pe hârtie, sizing 0: DCA1H, DCA1HX, DW3 (+ PB1
 doar jurnal). Lista de monede extinsă (38) rămâne universul DCA1HX.
 
+### 2026-12-25 — Alarme de preț ca în TradingView: Crypto Intel v30 PUBLICAT + endpoint-urile pentru verificator
+Decizia lui Mihai (25 dec.): alarme de preț cu notificare pe Telegram.
+Crypto Intel creează / afișează / șterge alarmele; **verificatorul la minut
+din crypto-scanner (Muse)** citește alarmele active, verifică prețul,
+trimite pe Telegram și marchează alarma declanșată. Starea: construit și
+verificat în preview (desktop + 375×812, Terminal + HUD), cu funcțiile
+rulate local. **PUBLICAT v30 pe 25 dec.** (aprobarea lui Mihai): verificat
+live că `/api/alarms` și `/api/alarms-check` există și răspund 401 fără
+cheie / cu cheie greșită (fără cheia lui Mihai), UI-ul de alarme nu apare
+fără cheie, Terminal / HUD / Strategii MSS 8h intacte.
+
+**Contract** (implementat în `netlify/lib/alarms.mjs` din Crypto Intel):
+`{id, symbol ('BTCUSDT'), price, direction 'above'|'below', note, created_at,
+status 'active'|'triggered', triggered_at, triggered_price}`. `direction` o
+deduce aplicația la creare față de prețul curent (`above` = alarma sună
+când prețul urcă la `price`, `below` = când coboară la `price`). `note`
+e șir (gol dacă lipsește, max 140). Datele sunt **șiruri ISO 8601 UTC**
+(ex. `2026-12-25T08:22:12.391Z`); `triggered_at`/`triggered_price` sunt
+`null` cât timp alarma e activă. Fără câmp de piață: aplicația salvează
+simbolul de pe grafic (Terminal / HUD, futures sau spot).
+
+**Endpoint-uri pentru verificator** (`https://cryptointel-mm.netlify.app`),
+autentificare cu header `x-ci-key: <ALERTS_KEY>` — aceeași valoare ca env
+`CI_ALERT_KEY` din Netlify (nu e scrisă în cod):
+- `GET /api/alarms-check` → `{alarms: [...doar active, toți utilizatorii], now}`.
+- `POST /api/alarms-check` cu `{id, triggered_price, triggered_at?}` →
+  `{ok, already, alarm}`. Prima marcare: `already:false`, alarma trece în
+  `triggered`. Orice marcare ulterioară a aceleiași alarme: `already:true`,
+  nu schimbă nimic. **Trimite pe Telegram doar la `already:false`** (o
+  singură declanșare per alarmă). `triggered_at` lipsă = ora serverului;
+  se acceptă ISO 8601, milisecunde sau secunde. Răspunsuri: 401 cheie
+  greșită, 400 `invalid id` / `invalid triggered_price`, 404 = alarma a fost
+  ștearsă între timp (sari peste ea).
+- Atenție: `@netlify/blobs` 8.2 nu are scriere condiționată, deci două
+  marcări chiar simultane ale aceleiași alarme ar putea primi ambele
+  `already:false`. Cu o singură rulare pe minut nu apare; nu rula două
+  instanțe ale verificatorului în paralel.
+
+**Endpoint-ul utilizatorului** (folosit doar de aplicație, aceeași cheie):
+`GET /api/alarms`, `POST /api/alarms` `{symbol, price, direction, note?}`,
+`DELETE /api/alarms?id=`. Stocare: Netlify Blobs `ci-price-alarms`, un blob
+per alarmă (`a/<id>`), legat de cheie prin amprenta ei SHA-256 (cheia nu se
+salvează). Max 200 alarme per cheie; la plin pleacă cele mai vechi declanșate.
+
+Neverificat încă: drumul complet cu cheia reală (creare de pe telefon →
+apare pe PC) și capătul cu verificatorul real + Telegram (verificatorul e
+merge-uit în PR #50, vezi intrarea următoare; testul real cu alarmă pe
+telefonul lui Mihai urmează).
+
 ### 2026-12-25 — Crypto Intel v28 PUBLICAT: Strategii MSS 8h + ƒx pe mobil în Terminal
 Publicat pe Netlify ca **v28** (25 dec. 2026, cu aprobarea lui Mihai): secțiunea
 „Strategii MSS 8h" descrisă mai jos, plus o mică schimbare în Terminal pe telefon.
