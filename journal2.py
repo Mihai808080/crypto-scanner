@@ -412,7 +412,7 @@ PENDING_MAX = 5000       # plafon coadă de livrare (rânduri)
 # -------------------------------------------------------------------------------------------------- DCA1H
 DCA_H1_MS = 3600 * 1000
 # Lane-urile cu scară DCA rezolvate de resolve_dca_row (ponderile vin din context.ladder)
-DCA_PLAYBOOKS = ("DCA1H", "DCA1HX", "DW3", "DCA1HT")
+DCA_PLAYBOOKS = ("DCA1H", "DCA1HX", "DW3", "DCA1HT", "DCA1HF")
 DCA_PARAMS = {"retrace": 0.786, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
               "stop_buf_atr": 0.1, "expiry_bars": 1000000, "min_idx": 300,
               "entry_mode": "ladder786", "limit_bars": 1000000}
@@ -422,6 +422,9 @@ DCA_SLIP = 0.0002
 # DCA1HT (varianta A, era 2026-12-26): jumătate la țintă + trailing pe rest.
 DCA1HT_TP_FRAC = 0.5
 DCA1HT_TRAIL_ATR_MULT = 1.0
+# DCA1HF (flip la TP, era 2026-12-26): închidere integrală la țintă +
+# deschidere inversă aceeași mărime, stop dincolo de extrem +0,1×ATR.
+DCA1HF_FLIP_STOP_ATR_MULT = 0.1
 
 
 def trailing_exit(d, bars1h, start_idx, tp, origin, trail_dist):
@@ -448,6 +451,31 @@ def trailing_exit(d, bars1h, start_idx, tp, origin, trail_dist):
                         "ts": bars1h[m + 1]["t"], "kind": "taker"}
             return None  # fără bara următoare încă: rămâne deschisă
         extreme = max(extreme, b["h"]) if d == 1 else min(extreme, b["l"])
+    return None
+
+
+def flip_exit(d, bars1h, start_idx, tp, origin, atr):
+    """Faza flip DCA1HF, exact ca în testul din 2026-12-26.
+
+    `d` = direcția ORIGINALĂ; flip-ul e invers (-d), deschis la prețul
+    țintei `tp`, activ din `start_idx` (prima bară DUPĂ bara țintei).
+    Stop flip: dincolo de extrem, tp + d*0,1×ATR14(semnal), ieșire
+    taker; țintă flip: originea piciorului, maker. SL-first pe bară.
+    Întoarce dict de ieșire sau None dacă flip-ul e încă deschis la
+    finalul barelor (live: fără PERIOD_END — rămâne deschis).
+    """
+    if origin is None or not atr:
+        return None
+    fd = -d
+    flip_stop = tp + d * DCA1HF_FLIP_STOP_ATR_MULT * float(atr)
+    for m in range(start_idx, len(bars1h)):
+        b = bars1h[m]
+        if (b["l"] <= flip_stop) if fd == 1 else (b["h"] >= flip_stop):
+            return {"reason": "TP+FLIP_STOP", "px": flip_stop, "idx": m,
+                    "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
+        if (b["h"] > origin) if fd == 1 else (b["l"] < origin):
+            return {"reason": "TP+FLIP_TP", "px": origin, "idx": m,
+                    "ts": b["t"] + DCA_H1_MS, "kind": "maker"}
     return None
 
 
@@ -493,9 +521,30 @@ def dca_replay(row, bars1h, bars4h):
     remaining = list(enumerate(levels))
     exit_info = None
     partial_exit = None
+    flip = None
     for m in range(ev["i"] + 1, last + 1):
         b = bars1h[m]
         if fills and ((b["h"] > tp) if d == 1 else (b["l"] < tp)):
+            if row.get("playbook") == "DCA1HF":
+                # DCA1HF flip la TP: originalul se închide integral la
+                # țintă (maker) și se deschide imediat invers, aceeași
+                # mărime, activ din bara următoare, fără cap SUPERSEDED
+                # după flip (ca în test). Rândul se rezolvă abia când
+                # flip-ul se închide; până atunci flip-ul e vizibil în
+                # replay (alertă distinctă de deschidere).
+                atr = ctx.get("atr") or ev.get("atr")
+                flip = {"dir": -d, "entry_px": tp, "entry_ts": b["t"] + DCA_H1_MS,
+                        "tp_idx": m,
+                        "stop_px": tp + d * DCA1HF_FLIP_STOP_ATR_MULT * float(atr) if atr else None,
+                        "target_px": origin,
+                        "qty": sum(w for (_, _, _, w, _) in fills)}
+                rest = flip_exit(d, bars1h, m + 1, tp, origin, atr)
+                if rest is not None:
+                    flip["exit"] = rest
+                    exit_info = dict(rest, flip=flip,
+                                     exits=[{"frac": 1.0, "px": tp, "idx": m,
+                                             "ts": b["t"] + DCA_H1_MS, "kind": "maker"}])
+                break
             if row.get("playbook") != "DCA1HT":
                 exit_info = {"reason": "TP", "px": tp, "idx": m, "ts": b["t"] + DCA_H1_MS, "kind": "maker"}
                 break
@@ -538,7 +587,7 @@ def dca_replay(row, bars1h, bars4h):
         else:
             exit_info = {"reason": "NO_FILL", "px": None, "idx": last, "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
     return {"fills": fills, "exit": exit_info, "sig_idx": ev["i"],
-            "partial_exit": partial_exit}
+            "partial_exit": partial_exit, "flip": flip}
 
 
 def resolve_dca_row(row, bars1h, bars4h, funding_history):
@@ -580,15 +629,47 @@ def resolve_dca_row(row, bars1h, bars4h, funding_history):
     avg_entry = sum(w * px for (_, px, _, w, _) in rep["fills"]) / sum(w for (_, _, _, w, _) in rep["fills"])
     risk_px = den / sum(w for (_, _, _, w, _) in rep["fills"])
     first_idx = next(i for i, b in enumerate(bars1h) if b["t"] == rep["fills"][0][0])
-    mfe, mae = _excursions(d, avg_entry, risk_px, bars1h[first_idx:ex["idx"] + 1])
+    # DCA1HF: contribuția flip-ului, exact ca în test — mărime = suma
+    # ponderilor umplute, intrare taker la țintă, ieșire maker la originea
+    # piciorului / taker la stop, funding pe direcția inversă; R măsurat
+    # în unitatea setup-ului original (P&L / Σ w·risc_i = den).
+    flip_ctx = None
+    flip_r = flip_gross_r = flip_funding_r = 0.0
+    exc_end = ex["idx"]
+    if ex.get("flip"):
+        fl = ex["flip"]
+        qty = sum(w for (_, _, _, w, _) in rep["fills"])
+        fd = -d
+        fee_out, slip_out = (DCA_MAKER_FEE, 0.0) if ex["kind"] == "maker" else (DCA_FEE, DCA_SLIP)
+        gross_cur = qty * fd * (ex["px"] - fl["entry_px"])
+        cost_cur = qty * ((DCA_FEE + DCA_SLIP) * fl["entry_px"]
+                          + (fee_out + slip_out) * ex["px"])
+        # funding pe direcția flip-ului: sl_pct ales ca _funding_r să dea
+        # direct contribuția în R original (notional intrare / den).
+        flip_row = dict(row, dir=fd)
+        f_r, f_est = _funding_r(flip_row, fl["entry_ts"], ex["ts"],
+                                funding_history, den / (qty * fl["entry_px"]))
+        funding_est = funding_est or f_est
+        flip_gross_r = gross_cur / den
+        flip_funding_r = f_r
+        flip_r = (gross_cur - cost_cur) / den + f_r
+        exc_end = fl["tp_idx"]
+        flip_ctx = {"dir": fd, "entry_px": fl["entry_px"], "entry_ts": fl["entry_ts"],
+                    "stop_px": fl["stop_px"], "target_px": fl["target_px"],
+                    "qty": qty, "exit_reason": ex["reason"], "exit_px": ex["px"],
+                    "exit_ts": ex["ts"], "flip_r": flip_r}
+    mfe, mae = _excursions(d, avg_entry, risk_px, bars1h[first_idx:exc_end + 1])
     out.update({
         "filled": True, "entryExec": avg_entry, "exitReason": ex["reason"], "exitPx": ex["px"],
-        "exitTs": ex["ts"], "rPrice": gnum / den, "fundingR": fnum / den, "fundingEst": funding_est,
-        "rMultiple": num / den, "mfeR": mfe, "maeR": mae,
+        "exitTs": ex["ts"], "rPrice": gnum / den + flip_gross_r,
+        "fundingR": fnum / den + flip_funding_r, "fundingEst": funding_est,
+        "rMultiple": num / den + flip_r, "mfeR": mfe, "maeR": mae,
     })
     out["context"] = dict(row.get("context") or {},
                           fills=[[ts, px, kind, w, lvl] for (ts, px, kind, w, lvl) in rep["fills"]],
                           exits=[[p["frac"], p["px"], p["ts"], p["kind"]] for p in exits])
+    if flip_ctx is not None:
+        out["context"]["flip"] = flip_ctx
     return out
 
 
@@ -877,6 +958,10 @@ def default_state():
         "dca1ht_retry": {},
         "dca1ht_status": {},
         "dca1ht_alerted": {},      # dedupe alerte DCA1HT
+        "dca1hf_seen": {},         # ca dca_seen, pentru lane-ul DCA1HF (flip la TP)
+        "dca1hf_retry": {},
+        "dca1hf_status": {},
+        "dca1hf_alerted": {},      # dedupe alerte DCA1HF (armed/fill/flip/exit)
     }
 
 
