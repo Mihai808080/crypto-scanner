@@ -358,7 +358,7 @@ def _resolve_cycle(state):
         post = posteriors.get(lane) or measure.PlaybookPosterior()
         _pb6_send_exit_alerts(state, resolved, post, measure.promotion_status(post),
                               lane=lane, prefix=prefix)
-    for lane, prefix in (("DCA1H", "dca"), ("DCA1HX", "dcax"), ("DW3", "dw3"), ("DCA1HT", "dca1ht")):
+    for lane, prefix in (("DCA1H", "dca"), ("DCA1HX", "dcax"), ("DW3", "dw3"), ("DCA1HT", "dca1ht"), ("DCA1HF", "dca1hf")):
         dca_post = posteriors.get(lane) or measure.PlaybookPosterior()
         _dca_send_exit_alerts(state, resolved, dca_post, measure.promotion_status(dca_post),
                               playbook=lane, prefix=prefix)
@@ -915,7 +915,33 @@ def _dca1ht_charts_enabled():
     return os.environ.get("V2_DCA1HT_CHARTS", "1") == "1"
 
 
+# Lane DCA1HF: aceeași scară ca DCA1H pe aceleași 12 monede, ieșire flip la
+# TP (închidere integrală la țintă + deschidere inversă aceeași mărime,
+# stop dincolo de extrem +0,1×ATR, țintă originea piciorului; test
+# 2026-12-26: +0,154R, 5,36 R/lună vs baza +0,120R / 4,19, profil loterie
+# 31/333 flip-uri câștigătoare) — exploratoriu, pe hârtie, era 2026-12-26.
+def _dca1hf_enabled():
+    return os.environ.get("V2_DCA1HF", "1") == "1"
+
+
+def _dca1hf_symbols():
+    raw = os.environ.get("V2_DCA1HF_SYMBOLS")
+    if raw:
+        return [s.strip().upper() for s in raw.split(",") if s.strip()]
+    return list(playbooks.DCA1HF_SYMBOLS)
+
+
+def _dca1hf_alerts_enabled():
+    return _alerts_enabled() and os.environ.get("V2_DCA1HF_ALERTS", "1") == "1"
+
+
+def _dca1hf_charts_enabled():
+    return os.environ.get("V2_DCA1HF_CHARTS", "1") == "1"
+
+
 def _dca_lane_alerts_enabled(playbook):
+    if playbook == "DCA1HF":
+        return _dca1hf_alerts_enabled()
     if playbook == "DCA1HT":
         return _dca1ht_alerts_enabled()
     if playbook == "DW3":
@@ -924,6 +950,8 @@ def _dca_lane_alerts_enabled(playbook):
 
 
 def _dca_lane_charts_enabled(playbook):
+    if playbook == "DCA1HF":
+        return _dca1hf_charts_enabled()
     if playbook == "DCA1HT":
         return _dca1ht_charts_enabled()
     if playbook == "DW3":
@@ -935,6 +963,9 @@ DW3_LABEL = ("DW3 EXPLORATORIU — ponderi 1/2/5, câștigător lot 8 pe date su
              "neconfirmat forward; sizing 0")
 DCA1HT_LABEL = ("DCA1HT EXPLORATORIU — jumătate la țintă + trailing 1×ATR pe rest, "
                 "test 2026-12-26 +0,141R pe date deja văzute, neconfirmat forward; sizing 0")
+DCA1HF_LABEL = ("DCA1HF EXPLORATORIU — flip la TP (închidere la țintă + invers aceeași "
+                "mărime), test 2026-12-26 +0,154R pe date deja văzute, profil loterie "
+                "31/333 flip-uri câștigătoare, neconfirmat forward; sizing 0")
 
 
 def _dca_stats_line(posterior, status, playbook="DCA1H"):
@@ -951,7 +982,10 @@ def build_dca_armed_message(row, posterior, status, playbook="DCA1H"):
     ladder = ctx.get("ladder") or []
     from chart import dca_level_names
     names = dca_level_names(ladder)
-    if playbook == "DCA1HT":
+    if playbook == "DCA1HF":
+        head = f"📋 <b>DCA1HF EXPLORATORIU — scară Fibonacci 1h + flip la TP</b> · {row['sym']} {arrow}"
+        warn = f"⚠️ {DCA1HF_LABEL} — pe hârtie, fără sugestie de risc."
+    elif playbook == "DCA1HT":
         head = f"📋 <b>DCA1HT EXPLORATORIU — scară Fibonacci 1h + trailing</b> · {row['sym']} {arrow}"
         warn = f"⚠️ {DCA1HT_LABEL} — pe hârtie, fără sugestie de risc."
     elif playbook == "DW3":
@@ -971,9 +1005,14 @@ def build_dca_armed_message(row, posterior, status, playbook="DCA1H"):
     ]
     for n, (px, w) in enumerate(ladder):
         lines.append(f"• {names[n]}: <b>{fmt_price(px)}</b>")
-    tp_txt = (f"TP: <b>{fmt_price(row['tp1'])}</b> (extremul piciorului 4h; jumătate iese aici, "
-              f"restul trailing 1×ATR)" if playbook == "DCA1HT"
-              else f"TP: <b>{fmt_price(row['tp1'])}</b> (extremul piciorului 4h)")
+    if playbook == "DCA1HT":
+        tp_txt = (f"TP: <b>{fmt_price(row['tp1'])}</b> (extremul piciorului 4h; jumătate iese aici, "
+                  f"restul trailing 1×ATR)")
+    elif playbook == "DCA1HF":
+        tp_txt = (f"TP: <b>{fmt_price(row['tp1'])}</b> (extremul piciorului 4h; aici se închide "
+                  f"tot și se deschide flip invers, aceeași mărime)")
+    else:
+        tp_txt = f"TP: <b>{fmt_price(row['tp1'])}</b> (extremul piciorului 4h)"
     lines += [
         f"SL: <b>{fmt_price(row['invalidare'])}</b> (dincolo de originea piciorului) · {tp_txt}",
         _dca_stats_line(posterior, status, playbook),
@@ -1009,12 +1048,53 @@ def build_dca_exit_message(row, posterior, status, playbook="DCA1H"):
     fills = ctx.get("fills") or []
     units = sum(x[3] for x in fills)
     total = sum(int(w) for _px, w in (ctx.get("ladder") or [])) or 6
-    return "\n".join([
+    lines = [
         f"📋 <b>{playbook} EXPLORATORIU — ieșire</b> · {row['sym']} {arrow} {icon}",
         f"Rezultat pe hârtie: <b>{r:+.3f}R</b> · motiv: {row.get('exitReason')} · {units}u umplute din {total}u",
         f"Preț mediu {fmt_price(row.get('entryExec') or row['entryRef'])} → ieșire {fmt_price(row.get('exitPx'))}",
-        _dca_stats_line(posterior, status, playbook),
+    ]
+    flip = ctx.get("flip")
+    if flip:
+        farrow = "🟢 LONG" if flip.get("dir") == 1 else "🔴 SHORT"
+        lines.append(
+            f"🔄 Flip {farrow} {flip.get('qty')}u: intrare {fmt_price(flip.get('entry_px'))} → "
+            f"ieșire {fmt_price(flip.get('exit_px'))} · contribuție flip "
+            f"<b>{(flip.get('flip_r') or 0.0):+.3f}R</b> (unitatea setup-ului original)")
+    lines.append(_dca_stats_line(posterior, status, playbook))
+    return "\n".join(lines)
+
+
+def build_dca1hf_flip_message(row, flip, posterior, status):
+    """Alertă distinctă la deschiderea flip-ului DCA1HF (ținta atinsă)."""
+    from fmt import fmt_price
+
+    farrow = "🟢 LONG" if flip.get("dir") == 1 else "🔴 SHORT"
+    return "\n".join([
+        f"🔄 <b>DCA1HF EXPLORATORIU — flip deschis</b> · {row['sym']} {farrow}",
+        f"Ținta atinsă: originalul închis integral la <b>{fmt_price(flip.get('entry_px'))}</b>; "
+        f"flip invers {flip.get('qty')}u deschis la același preț",
+        f"Stop flip: <b>{fmt_price(flip.get('stop_px'))}</b> (dincolo de extrem +0,1×ATR) · "
+        f"țintă flip: <b>{fmt_price(flip.get('target_px'))}</b> (originea piciorului)",
+        f"⚠️ {DCA1HF_LABEL} — pe hârtie, fără sugestie de risc.",
+        _dca_stats_line(posterior, status, "DCA1HF"),
     ])
+
+
+def _dca1hf_send_flip_alert(state, row, flip, posterior, status, bars=None, prefix="dca1hf"):
+    """Alerta de deschidere a flip-ului, o singură dată per rând."""
+    if not flip or not _dca1hf_alerts_enabled():
+        return False
+    if not (row.get("gates") or {}).get("allowed"):
+        return False
+    alerted = state.setdefault(f"{prefix}_alerted", {})
+    key = f"{row['id']}:flip"
+    if key in alerted:
+        return False
+    if _dca_send_with_chart(row, build_dca1hf_flip_message(row, flip, posterior, status),
+                            "fill", bars):
+        alerted[key] = flip.get("entry_ts")
+        return True
+    return False
 
 
 def build_dca_status_message(status, posterior, playbook="DCA1H"):
@@ -1225,6 +1305,9 @@ def _scan_dca_lane(state, now_ms, posteriors, playbook, symbols, prefix, weights
             rep = journal2.dca_replay(r, bars1h, bars4h)
             if rep and rep["fills"]:
                 _dca_send_fill_alerts(state, r, rep["fills"], post, status, bars=bars1h, prefix=prefix)
+                if playbook == "DCA1HF" and rep.get("flip"):
+                    _dca1hf_send_flip_alert(state, r, rep["flip"], post, status,
+                                            bars=bars1h, prefix=prefix)
         events = playbooks.dca_events(bars1h, bars4h)
         idx_by_ts = {b["t"]: i for i, b in enumerate(bars1h)}
         new_idxs = [i for i, b in enumerate(bars1h) if b["t"] > last_seen][-DCA_CATCHUP_MAX:]
@@ -1282,6 +1365,10 @@ def _scan_dca1ht(state, now_ms, posteriors):
     return _scan_dca_lane(state, now_ms, posteriors, "DCA1HT", _dca1ht_symbols(), "dca1ht")
 
 
+def _scan_dca1hf(state, now_ms, posteriors):
+    return _scan_dca_lane(state, now_ms, posteriors, "DCA1HF", _dca1hf_symbols(), "dca1hf")
+
+
 def loop_iteration(state, now_ms, windows_mode="utc"):
     """O iterație de buclă: context 4h → rezolvare → scanare PB1 → salvare stare."""
     _prune(state, now_ms)
@@ -1300,6 +1387,8 @@ def loop_iteration(state, now_ms, windows_mode="utc"):
         n_new += _scan_dw3(state, now_ms, posteriors)
     if _dca1ht_enabled():
         n_new += _scan_dca1ht(state, now_ms, posteriors)
+    if _dca1hf_enabled():
+        n_new += _scan_dca1hf(state, now_ms, posteriors)
     # Golire coadă chiar și fără semnale noi (livrări rămase din iterații trecute).
     if state.get("pending_rows"):
         journal2.push_rows([], state)
@@ -1322,7 +1411,7 @@ def run_loop(now_fn=None, sleep_fn=None, max_iters=None):
         max_iters = _env_int("V2_LOOP_MAX_ITERS", 0)
     windows_mode = os.environ.get("V2_WINDOWS", "utc")
     state = journal2.load_state(_state_path())
-    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} DCA1HX={len(_dcax_symbols()) if _dcax_enabled() else 'oprit'} DW3={len(_dw3_symbols()) if _dw3_enabled() else 'oprit'} DCA1HT={len(_dca1ht_symbols()) if _dca1ht_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
+    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} DCA1HX={len(_dcax_symbols()) if _dcax_enabled() else 'oprit'} DW3={len(_dw3_symbols()) if _dw3_enabled() else 'oprit'} DCA1HT={len(_dca1ht_symbols()) if _dca1ht_enabled() else 'oprit'} DCA1HF={len(_dca1hf_symbols()) if _dca1hf_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
              f"PB6X={len(_pb6x_symbols()) if _pb6x_enabled() else 'oprit'} context={_symbols()} "
              f"interval={interval}s ferestre={windows_mode} "
              f"jurnal={'cloud' if journal2.journal_configured() else 'uscat (local)'} "

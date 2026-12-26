@@ -270,6 +270,20 @@ DCA1HT_SYMBOLS = list(DCA_SYMBOLS)
 DCA1HT_TP_FRAC = 0.5
 DCA1HT_TRAIL_ATR_MULT = 1.0
 
+# Lane DCA1HF (exploratoriu, pe hârtie, era 2026-12-26, decizia lui Mihai):
+# aceeași scară ca DCA-1H (aceleași niveluri/ponderi 1/2/3, aceleași 12
+# monede), doar ieșirea diferă — varianta „flip la Take Profit" testată
+# 2026-12-26 pe aceleași 1002 setup-uri OOS ca baza: la țintă (extremul
+# piciorului) poziția se închide integral (maker) și se deschide imediat
+# invers, aceeași mărime (suma ponderilor umplute), intrare taker la prețul
+# țintei, activă din bara următoare; stop flip dincolo de extrem
+# +0,1×ATR14(1h la semnal), țintă flip originea piciorului, un singur flip
+# per setup, fără invalidare/cap după flip. Rezultat test: +0,154R,
+# 5,36 R/lună vs baza +0,120R / 4,19 — profil loterie: 31/333 flip-uri
+# câștigă, 302 pierd puțin la stopul strâns.
+DCA1HF_SYMBOLS = list(DCA_SYMBOLS)
+DCA1HF_FLIP_STOP_ATR_MULT = 0.1
+
 
 def dca_signal_from_event(symbol, ev, playbook="DCA1H", weights=None):
     """Semnal DCA dintr-un eveniment ladder al builderului (None dacă nu e ladder activ).

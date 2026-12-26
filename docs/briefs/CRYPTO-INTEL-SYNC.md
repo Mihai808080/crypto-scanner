@@ -35,6 +35,29 @@
 
 ## Schimbări
 
+### 2026-12-26 — Lane nou DCA1HF (flip la Take Profit) — PR deschis, merge la decizia lui Mihai
+Decizia lui Mihai (26 dec.): „Da, lane pe hârtie și pentru flip".
+Aceeași scară ca DCA1H (niveluri/ponderi 1/2/3, aceleași 12 monede core,
+aceleași armări), doar ieșirea diferă: la țintă (extremul piciorului)
+poziția se închide integral (maker) și se deschide imediat invers,
+aceeași mărime (suma ponderilor umplute), intrare taker la prețul
+țintei, activă din bara următoare; stop flip dincolo de extrem
++0,1×ATR14(1h la semnal), țintă flip originea piciorului, un singur
+flip per setup, fără invalidare/cap după flip. Motive de ieșire noi:
+`TP+FLIP_TP`, `TP+FLIP_STOP`; flip-ul e eveniment distinct în jurnal
+(`context.flip`, cu `flip_r`) și alertă Telegram separată la deschidere.
+R total = original + flip, R-ul flip-ului în unitatea setup-ului
+original (P&L / Σ w·risc_i), ca în test. Test 2026-12-26 pe aceleași
+1002 setup-uri OOS ca baza: +0,154R, 5,36 R/lună vs baza +0,120R /
+4,19 R/lună — dar profil loterie: doar 31/333 flip-uri câștigă
+(+73,3R), 302 pierd puțin la stopul strâns (−39,6R); date deja văzute,
+neconfirmat forward, sensibilitate la slippage-ul de la stop în
+breakout. Paper, sizing 0, jurnal/posterior proprii, alerte Telegram ca
+DCA1HT/DW3 (armare/umplere/flip/ieșire, etichetate EXPLORATORIU + flip),
+era începe la deploy (fără backfill), rollback `V2_DCA1HF=0`. Pentru
+afișare în Crypto Intel: lane separat `DCA1HF`, ca DCA1HT; atingerea
+țintei nu închide rândul — rândul se rezolvă la ieșirea flip-ului.
+
 ### 2026-12-26 — Lane nou DCA1HT (trailing stop, varianta A) — PR deschis, merge la decizia lui Mihai
 Decizia lui Mihai (26 dec.): „Da, lane pe hârtie pentru varianta A".
 Aceeași scară ca DCA1H (niveluri/ponderi 1/2/3, aceleași 12 monede core,
