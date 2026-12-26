@@ -35,6 +35,23 @@
 
 ## Schimbări
 
+### 2026-12-26 — Lane nou DCA1HT (trailing stop, varianta A) — PR deschis, merge la decizia lui Mihai
+Decizia lui Mihai (26 dec.): „Da, lane pe hârtie pentru varianta A".
+Aceeași scară ca DCA1H (niveluri/ponderi 1/2/3, aceleași 12 monede core,
+aceleași armări), doar ieșirea diferă: la țintă (extremul piciorului)
+iese jumătate (maker), restul rămâne cu trailing stop 1×ATR14(1h la bara
+de semnal, distanță fixă) de la extremul favorabil post-țintă, activ din
+bara următoare, urcă doar în favoare; invalidarea rămâne activă; fără
+cap SUPERSEDED după țintă. Motive de ieșire noi: `TP+TRAIL`, `TP+INVALID`.
+Test 2026-12-26 pe aceleași 1002 setup-uri OOS ca baza: +0,141R,
+4,92 R/lună vs baza DCA-1H +0,120R / 4,19 R/lună (diferență pereche
++0,021R, CI [0,004; 0,037]) — date deja văzute, neconfirmat forward.
+Paper, sizing 0, jurnal/posterior proprii, alerte Telegram ca DW3
+(armare/umplere/ieșire, etichetate EXPLORATORIU + trailing), era începe
+la deploy (fără backfill), rollback `V2_DCA1HT=0`. Pentru afișare în
+Crypto Intel: lane separat `DCA1HT`, ca DW3; ieșirea parțială la țintă
+nu închide rândul — rândul se rezolvă la ieșirea restului.
+
 ### 2026-12-25 — Verificatorul de alarme se mută pe Netlify (funcție programată la minut) — PUBLICAT v31
 Decizia lui Mihai (25 dec.): bucla din colectorul GitHub are goluri de
 35–60 min între rulări; Mihai acceptă maxim 1 minut întârziere. În Crypto

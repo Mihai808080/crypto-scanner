@@ -258,6 +258,18 @@ DW3_WEIGHTS = (1, 2, 5)
 DW3_LADDER_LEVELS = ((0.5, 1), (0.618, 2), (0.786, 5))
 DW3_PARAMS = dict(DCA_PARAMS, ladder_levels=[list(x) for x in DW3_LADDER_LEVELS])
 
+# Lane DCA1HT (exploratoriu, pe hârtie, era 2026-12-26, decizia lui Mihai):
+# aceeași scară ca DCA-1H (aceleași niveluri/ponderi 1/2/3, aceleași 12 monede),
+# doar ieșirea diferă — varianta A testată 2026-12-26 pe aceleași 1002 setup-uri
+# OOS ca baza: la țintă (extremul piciorului) iese jumătate (maker), restul
+# rămâne cu trailing stop 1×ATR14(1h la bara de semnal, distanță fixă) de la
+# extremul favorabil post-țintă, activ din bara următoare, urcă doar în
+# favoare; invalidarea rămâne activă; fără cap SUPERSEDED după țintă.
+# Rezultat test: +0,141R, 4,92 R/lună vs baza +0,120R / 4,19 R/lună.
+DCA1HT_SYMBOLS = list(DCA_SYMBOLS)
+DCA1HT_TP_FRAC = 0.5
+DCA1HT_TRAIL_ATR_MULT = 1.0
+
 
 def dca_signal_from_event(symbol, ev, playbook="DCA1H", weights=None):
     """Semnal DCA dintr-un eveniment ladder al builderului (None dacă nu e ladder activ).
@@ -308,6 +320,7 @@ def dca_signal_from_event(symbol, ev, playbook="DCA1H", weights=None):
             "leg_extreme": info.get("leg_extreme"),
             "mss_swing": info.get("mss_swing"),
             "retr_extreme": info.get("retr_extreme"),
+            "atr": ev.get("atr"),
             "suppress": suppress,
         },
     }

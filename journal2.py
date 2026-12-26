@@ -412,13 +412,43 @@ PENDING_MAX = 5000       # plafon coadă de livrare (rânduri)
 # -------------------------------------------------------------------------------------------------- DCA1H
 DCA_H1_MS = 3600 * 1000
 # Lane-urile cu scară DCA rezolvate de resolve_dca_row (ponderile vin din context.ladder)
-DCA_PLAYBOOKS = ("DCA1H", "DCA1HX", "DW3")
+DCA_PLAYBOOKS = ("DCA1H", "DCA1HX", "DW3", "DCA1HT")
 DCA_PARAMS = {"retrace": 0.786, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
               "stop_buf_atr": 0.1, "expiry_bars": 1000000, "min_idx": 300,
               "entry_mode": "ladder786", "limit_bars": 1000000}
 DCA_MAKER_FEE = 0.0002
 DCA_FEE = 0.0005
 DCA_SLIP = 0.0002
+# DCA1HT (varianta A, era 2026-12-26): jumătate la țintă + trailing pe rest.
+DCA1HT_TP_FRAC = 0.5
+DCA1HT_TRAIL_ATR_MULT = 1.0
+
+
+def trailing_exit(d, bars1h, start_idx, tp, origin, trail_dist):
+    """Faza post-țintă DCA1HT, exact ca în testul din 2026-12-26.
+
+    `start_idx` = prima bară DUPĂ bara țintei. Extremul favorabil pornește
+    de la țintă; pe fiecare bară trailing-ul (extrem ∓ trail_dist, din
+    barele anterioare) se verifică ÎNAINTE de actualizarea extremului cu
+    bara curentă (conservator); apoi invalidarea (închidere dincolo de
+    origine → ieșire la open-ul barei următoare). Urcă doar în favoare.
+    Întoarce dict de ieșire sau None dacă restul e încă deschis la finalul
+    barelor disponibile (live: fără PERIOD_END — poziția rămâne deschisă).
+    """
+    extreme = tp
+    for m in range(start_idx, len(bars1h)):
+        b = bars1h[m]
+        trail = extreme - d * trail_dist
+        if (b["l"] <= trail) if d == 1 else (b["h"] >= trail):
+            return {"reason": "TP+TRAIL", "px": trail, "idx": m,
+                    "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
+        if origin is not None and ((b["c"] < origin) if d == 1 else (b["c"] > origin)):
+            if m + 1 < len(bars1h):
+                return {"reason": "TP+INVALID", "px": bars1h[m + 1]["o"], "idx": m + 1,
+                        "ts": bars1h[m + 1]["t"], "kind": "taker"}
+            return None  # fără bara următoare încă: rămâne deschisă
+        extreme = max(extreme, b["h"]) if d == 1 else min(extreme, b["l"])
+    return None
 
 
 def make_dca_row(signal, suppress, alert_gates, entry_scan):
@@ -462,10 +492,27 @@ def dca_replay(row, bars1h, bars4h):
     fills = []
     remaining = list(enumerate(levels))
     exit_info = None
+    partial_exit = None
     for m in range(ev["i"] + 1, last + 1):
         b = bars1h[m]
         if fills and ((b["h"] > tp) if d == 1 else (b["l"] < tp)):
-            exit_info = {"reason": "TP", "px": tp, "idx": m, "ts": b["t"] + DCA_H1_MS, "kind": "maker"}
+            if row.get("playbook") != "DCA1HT":
+                exit_info = {"reason": "TP", "px": tp, "idx": m, "ts": b["t"] + DCA_H1_MS, "kind": "maker"}
+                break
+            # DCA1HT varianta A: jumătate iese la țintă (maker), restul cu
+            # trailing 1×ATR14(semnal) de la extremul favorabil, din bara
+            # următoare, fără cap SUPERSEDED după țintă (ca în test).
+            partial_exit = {"frac": DCA1HT_TP_FRAC, "px": tp, "idx": m,
+                            "ts": b["t"] + DCA_H1_MS, "kind": "maker"}
+            atr = ctx.get("atr") or ev.get("atr")
+            if atr:
+                rest = trailing_exit(d, bars1h, m + 1, tp, origin,
+                                     DCA1HT_TRAIL_ATR_MULT * float(atr))
+                if rest is not None:
+                    rest["exits"] = [partial_exit,
+                                     {"frac": 1.0 - DCA1HT_TP_FRAC, "px": rest["px"],
+                                      "idx": rest["idx"], "ts": rest["ts"], "kind": rest["kind"]}]
+                    exit_info = rest
             break
         for item in list(remaining):
             f = _dca_entry_fill(d, b, item[1][0])
@@ -490,7 +537,8 @@ def dca_replay(row, bars1h, bars4h):
             exit_info = {"reason": "SUPERSEDED", "px": b["c"], "idx": last, "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
         else:
             exit_info = {"reason": "NO_FILL", "px": None, "idx": last, "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
-    return {"fills": fills, "exit": exit_info, "sig_idx": ev["i"]}
+    return {"fills": fills, "exit": exit_info, "sig_idx": ev["i"],
+            "partial_exit": partial_exit}
 
 
 def resolve_dca_row(row, bars1h, bars4h, funding_history):
@@ -505,22 +553,29 @@ def resolve_dca_row(row, bars1h, bars4h, funding_history):
         return out
     d = row["dir"]
     stop = row["invalidare"]
-    fee_out, slip_out = (DCA_MAKER_FEE, 0.0) if ex["kind"] == "maker" else (DCA_FEE, DCA_SLIP)
+    # Ieșiri: una singură (frac=1) sau fracționate DCA1HT (jumătate la țintă
+    # maker + restul trailing taker), combinate ca în testul din 2026-12-26:
+    # fiecare fracție cu fee/slippage/funding proprii până la ieșirea ei.
+    exits = ex.get("exits") or [{"frac": 1.0, "px": ex["px"], "ts": ex["ts"], "kind": ex["kind"]}]
     num = den = gnum = fnum = 0.0
     funding_est = False
     for (ts, entry_px, kind, w, _lvl) in rep["fills"]:
         risk_i = abs(entry_px - stop)
         sl_pct = risk_i / entry_px
         fee_in, slip_in = (DCA_MAKER_FEE, 0.0) if kind == "maker" else (DCA_FEE, DCA_SLIP)
-        gross_i = d * (ex["px"] - entry_px) / risk_i
-        fee_r = (fee_in + fee_out) / sl_pct
-        slip_r = (slip_in + slip_out) / sl_pct
-        f_r, est = _funding_r(row, ts, ex["ts"], funding_history, sl_pct)
-        funding_est = funding_est or est
-        net_i = gross_i - fee_r - slip_r + f_r
+        gross_i = net_i = f_i = 0.0
+        for part in exits:
+            fee_out, slip_out = (DCA_MAKER_FEE, 0.0) if part["kind"] == "maker" else (DCA_FEE, DCA_SLIP)
+            gross = d * (part["px"] - entry_px) / risk_i
+            f_r, est = _funding_r(row, ts, part["ts"], funding_history, sl_pct)
+            funding_est = funding_est or est
+            gross_i += part["frac"] * gross
+            f_i += part["frac"] * f_r
+            net_i += part["frac"] * (gross - (fee_in + fee_out) / sl_pct
+                                     - (slip_in + slip_out) / sl_pct + f_r)
         num += w * risk_i * net_i
         gnum += w * risk_i * gross_i
-        fnum += w * risk_i * f_r
+        fnum += w * risk_i * f_i
         den += w * risk_i
     avg_entry = sum(w * px for (_, px, _, w, _) in rep["fills"]) / sum(w for (_, _, _, w, _) in rep["fills"])
     risk_px = den / sum(w for (_, _, _, w, _) in rep["fills"])
@@ -532,7 +587,8 @@ def resolve_dca_row(row, bars1h, bars4h, funding_history):
         "rMultiple": num / den, "mfeR": mfe, "maeR": mae,
     })
     out["context"] = dict(row.get("context") or {},
-                          fills=[[ts, px, kind, w, lvl] for (ts, px, kind, w, lvl) in rep["fills"]])
+                          fills=[[ts, px, kind, w, lvl] for (ts, px, kind, w, lvl) in rep["fills"]],
+                          exits=[[p["frac"], p["px"], p["ts"], p["kind"]] for p in exits])
     return out
 
 
@@ -817,6 +873,10 @@ def default_state():
         "dw3_retry": {},
         "dw3_status": {},
         "dw3_alerted": {},         # dedupe alerte DW3
+        "dca1ht_seen": {},         # ca dca_seen, pentru lane-ul DCA1HT (trailing)
+        "dca1ht_retry": {},
+        "dca1ht_status": {},
+        "dca1ht_alerted": {},      # dedupe alerte DCA1HT
     }
 
 
