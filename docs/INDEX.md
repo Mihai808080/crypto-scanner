@@ -16,8 +16,8 @@ din testul forward, pe hârtie.
 | DCA1H | Scară 0,5 / 0,618 / 0,786, ponderi 1/2/3, 12 monede | +0,120R (n=1002) | [playbook](playbooks/DCA1H-live.md) · [raport](briefs/results/SEARCH-lot6-results.md) |
 | DCA1HX | Aceeași scară, 38 de monede | netestat pe acest univers | [brief](briefs/DCA1HX-lane.md) |
 | DW3 | Aceeași scară, ponderi 1/2/5 | +0,162R (n=994) | [brief](briefs/DW3-lane.md) · [raport](search/results/lot-8.md) |
-| DCA1HT | DCA1H cu jumătate la țintă + trailing | +0,141R, pe date deja văzute | [raport](briefs/results/trailing-stop-2026-12-26.md) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
-| DCA1HF | DCA1H cu flip la țintă | +0,154R, pe date deja văzute, profil de loterie | [raport](briefs/results/flip-tp-2026-12-26.md) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
+| DCA1HT | DCA1H cu jumătate la țintă + trailing | +0,141R, pe date deja văzute | [raport](briefs/results/trailing-stop-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
+| DCA1HF | DCA1H cu flip la țintă | +0,154R, pe date deja văzute, profil de loterie | [raport](briefs/results/flip-tp-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
 | PB1 | SFP pe DOGE și SOL, doar jurnal | vezi PB1X | [raport PB1X](briefs/results/PB1X-backtest-results.md) |
 
 DCA1H, DW3, DCA1HT și DCA1HF folosesc aceleași setup-uri, deci nu sunt dovezi
@@ -38,6 +38,11 @@ Notă de contor: 81 numără variantele formale SEARCH (78) plus cele 3 de mai
 sus. Testele informale din 24–25 dec. (M1/MM/M2 + 12 variante, MSS extern ×2,
 stop-buffer ×2, SFP-pe-origine ×2 = 21) nu sunt în contorul formal; dacă s-ar
 număra tot ce s-a încercat după lotul 8, totalul ar fi 102.
+
+Reproductibilitate: scripturile și pre-înregistrările din 26 dec. sunt în
+[`backtests/exits20261226/`](../backtests/exits20261226/README.md); verificarea
+M1/MM/M2 (24 dec., PF 1,32/1,29/1,21) în
+[`backtests/m1mm2/`](../backtests/m1mm2/README.md).
 
 **Retrase:** PB6 (forward 1 din 18, −14,6R) și PB6X (9 din 63, −43,3R), pe 2026-12-25.
 
