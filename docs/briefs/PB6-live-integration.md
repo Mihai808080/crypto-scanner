@@ -1,5 +1,10 @@
 # Brief executabil — PB6 live: integrare în jurnalul exploratoriu v2
 
+> **Stare la 2026-12-27:** **RETRAS** pe 2026-12-25, prin decizia lui Mihai. Forward: PB6 1 câștigată din 18
+> (−14,6R), PB6X 9 din 63 (−43,3R). `V2_PB6` și `V2_PB6X` sunt oprite implicit; repornirea
+> cere decizia lui Mihai.
+> Textul de mai jos e cel original.
+
 Data: 14 decembrie 2026. Decizia lui Mihai (14 decembrie 2026):
 „Repornește Donchian" — PB6 intră în lane-ul exploratoriu v2
 (jurnal forward, sizing 0), deși verdictul formal de backtest a fost

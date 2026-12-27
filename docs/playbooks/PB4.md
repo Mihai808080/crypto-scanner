@@ -1,5 +1,9 @@
 # PB4 — Volatility expansion după compresie (brief pre-înregistrat)
 
+> **Stare la 2026-12-27:** testat, **RESPINS** (+0,027R).
+> Raport: [`PB4-backtest-results.md`](../briefs/results/PB4-backtest-results.md).
+> Textul de mai jos e cel original.
+
 Data pre-înregistrării: 13 decembrie 2026. Stare: ipoteză, fără cod de
 detector încă. Execuția backtestului e specificată executabil în
 [docs/briefs/PB4-backtest.md](../briefs/PB4-backtest.md).

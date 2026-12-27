@@ -188,8 +188,23 @@ class TestRegresieLaneExistente(unittest.TestCase):
         self.fills = [tuple(x) for x in self.out["context"]["fills"]]
 
     def test_rand_si_rezolvare_identice(self):
-        self.assertEqual(json.loads(json.dumps(self.row)), self.g["row"])
-        self.assertEqual(json.loads(json.dumps(self.out)), self.g["resolved"])
+        # PR #53/#54 au adăugat intenționat context.atr (trailing/flip au nevoie
+        # de ATR-ul semnalului) și context.exits (ieșiri parțiale/flip) pe toate
+        # rândurile DCA. Le declarăm și le verificăm explicit; restul rândului
+        # și rezolvarea rămân identice la octet cu golden-ul pre-DW3.
+        row = json.loads(json.dumps(self.row))
+        out = json.loads(json.dumps(self.out))
+        atr_row = row["context"].pop("atr")
+        atr_out = out["context"].pop("atr")
+        exits = out["context"].pop("exits")
+        self.assertGreater(atr_row, 0)
+        self.assertEqual(atr_out, atr_row)
+        self.assertEqual(len(exits), 1)
+        self.assertEqual(exits[0][0], 1.0)          # toată poziția iese o dată
+        self.assertEqual(exits[0][1], out["exitPx"])
+        self.assertEqual(exits[0][3], "maker")
+        self.assertEqual(row, self.g["row"])
+        self.assertEqual(out, self.g["resolved"])
 
     def test_mesaje_identice(self):
         for pb in ("DCA1H", "DCA1HX"):

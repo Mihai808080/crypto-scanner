@@ -1,5 +1,9 @@
 # PB3 — Range mean-reversion cu sweep (brief pre-înregistrat)
 
+> **Stare la 2026-12-27:** testat, formal **SUB-POWERED**, cu efect negativ clar (−0,269R); respins decizional.
+> Raport: [`PB3-backtest-results.md`](../briefs/results/PB3-backtest-results.md).
+> Textul de mai jos e cel original.
+
 Data pre-înregistrării: 13 decembrie 2026. Stare: ipoteză, fără cod de
 detector încă. Execuția backtestului e specificată executabil în
 [docs/briefs/PB3-backtest.md](../briefs/PB3-backtest.md).

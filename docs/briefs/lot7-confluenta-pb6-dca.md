@@ -1,5 +1,9 @@
 # Brief lot 7 — Confluență PB6 × DCA-1H (pre-înregistrare, draft)
 
+> **Stare la 2026-12-27:** aprobat și rulat pe 2026-12-16. CF3 **RESPINS** (+0,067R),
+> CF1 și CF2 **SUB-POWERED ANTICIPAT**. Raport: [`lot-7.md`](../search/results/lot-7.md).
+> Textul de mai jos e cel original.
+
 Data: 16 decembrie 2026. Origine: ideea lui Mihai (16 dec 2026): „combinăm
 cele două variante pe care le avem acum, iar în momentul în care amândouă
 dau semnal de short sau long, atunci să se ia trade-ul."

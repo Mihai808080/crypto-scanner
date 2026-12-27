@@ -1,5 +1,10 @@
 # PB6 — Donchian HTF breakout cu filtru de trend (brief pre-înregistrat)
 
+> **Stare la 2026-12-27:** testat, **RESPINS** (+0,182R, CI95 atinge zero). A rulat pe hârtie, retras pe 2026-12-25
+> (vezi [`PB6-live.md`](PB6-live.md)).
+> Raport: [`PB6-backtest-results.md`](../briefs/results/PB6-backtest-results.md).
+> Textul de mai jos e cel original.
+
 Data pre-înregistrării: 13 decembrie 2026. Stare: ipoteză, fără cod de
 detector încă. Execuția backtestului e specificată executabil în
 [docs/briefs/PB6-backtest.md](../briefs/PB6-backtest.md).
