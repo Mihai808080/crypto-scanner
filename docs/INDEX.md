@@ -16,12 +16,12 @@ din testul forward, pe hârtie.
 | DCA1H | Scară 0,5 / 0,618 / 0,786, ponderi 1/2/3, 12 monede | +0,120R (n=1002) | [playbook](playbooks/DCA1H-live.md) · [raport](briefs/results/SEARCH-lot6-results.md) |
 | DCA1HX | Aceeași scară, 38 de monede | netestat pe acest univers | [brief](briefs/DCA1HX-lane.md) |
 | DW3 | Aceeași scară, ponderi 1/2/5 | +0,162R (n=994) | [brief](briefs/DW3-lane.md) · [raport](search/results/lot-8.md) |
-| DCA1HT | DCA1H cu jumătate la țintă + trailing | +0,141R, pe date deja văzute | [raport](briefs/results/trailing-stop-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
-| DCA1HF | DCA1H cu flip la țintă | +0,154R, pe date deja văzute, profil de loterie | [raport](briefs/results/flip-tp-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
+| DCA1HT | DCA1H cu jumătate la țintă + trailing | +0,131R corectat 2026-12-27 (inițial +0,141R, greșit), pe date deja văzute | [raport](briefs/results/trailing-stop-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
+| DCA1HF | DCA1H cu flip la țintă — **RETRAS 2026-12-27, decizia lui Mihai** | +0,090R corectat 2026-12-27 (inițial +0,154R, greșit) — pierde față de bază (+0,120R); implicit oprit (V2_DCA1HF), fără detector/alerte/rânduri noi, istoricul păstrat, rândurile deschise se rezolvă silențios, rollback doar V2_DCA1HF=1 la decizia lui Mihai | [raport](briefs/results/flip-tp-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 27 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
 | PB1 | SFP pe DOGE și SOL, doar jurnal | vezi PB1X | [raport PB1X](briefs/results/PB1X-backtest-results.md) |
 
-DCA1H, DW3, DCA1HT și DCA1HF folosesc aceleași setup-uri, deci nu sunt dovezi
-independente.
+DCA1H, DW3 și DCA1HT folosesc aceleași setup-uri, deci nu sunt dovezi
+independente. DCA1HF (aceleași setup-uri) e retras din 2026-12-27.
 
 ## Variante de ieșire DCA-1H — 2026-12-26 (3 variante; contor 78 → 81)
 
@@ -30,9 +30,9 @@ Aceleași 1002 setup-uri OOS ca lotul 6, baza reprodusă exact (+0,120R,
 
 | Variantă | Regula de ieșire | n | R net | R/lună | Verdict | Raport |
 |---|---|---:|---:|---:|---|---|
-| A → lane DCA1HT | jumătate la țintă + trailing 1×ATR pe rest | 1002 | +0,141 | 4,92 | Mai bună ca baza pe ambele criterii; lane pe hârtie sizing 0 | [trailing](briefs/results/trailing-stop-2026-12-26.md) |
+| A → lane DCA1HT | jumătate la țintă + trailing 1×ATR pe rest | 1002 | +0,131 | 4,54 | Corectat 2026-12-27 (gap la open; inițial +0,141/4,92, greșit): diferență față de bază +0,010R, CI [−0,006; 0,026] — nedistinctă de zero; lane pe hârtie sizing 0 | [trailing](briefs/results/trailing-stop-2026-12-26.md) |
 | B | trailing 1×ATR de la intrare, fără țintă | 1002 | +0,078 | 2,70 | RESPINS (taie câștigătorii mari) | [trailing](briefs/results/trailing-stop-2026-12-26.md) |
-| Flip → lane DCA1HF | la țintă închizi și deschizi invers, stop dincolo de extrem +0,1×ATR, țintă originea | 1002 | +0,154 | 5,36 | Mai bun ca baza, profil de loterie (31/333 flip-uri câștigă); lane pe hârtie sizing 0 | [flip](briefs/results/flip-tp-2026-12-26.md) |
+| Flip → lane DCA1HF | la țintă închizi și deschizi invers, stop dincolo de extrem +0,1×ATR, țintă originea | 1002 | +0,090 | 3,13 | Corectat 2026-12-27 (stop verificat și în bara țintei; inițial +0,154/5,36, greșit): pierde față de bază (+0,120R), 5/333 flip-uri câștigă; **lane RETRAS 2026-12-27, decizia lui Mihai** (implicit oprit, rollback V2_DCA1HF=1) | [flip](briefs/results/flip-tp-2026-12-26.md) |
 
 Notă de contor: 81 numără variantele formale SEARCH (78) plus cele 3 de mai
 sus. Testele informale din 24–25 dec. (M1/MM/M2 + 12 variante, MSS extern ×2,

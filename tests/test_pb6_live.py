@@ -346,7 +346,9 @@ class TestScanFaraAlerte(unittest.TestCase):
 
     def test_comutator_V2_PB6_oprit(self):
         state = journal2.default_state()
-        with mock.patch.dict(os.environ, {"V2_PB6": "0"}), \
+        with mock.patch.dict(os.environ, {"V2_PB6": "0", "V2_PB6X": "0", "V2_DCA": "0",
+                                          "V2_DCAX": "0", "V2_DW3": "0",
+                                          "V2_DCA1HT": "0", "V2_DCA1HF": "0"}), \
                 mock.patch.object(v2_scan, "_scan_pb6") as scan, \
                 mock.patch.object(v2_scan, "_context_snapshot"), \
                 mock.patch.object(v2_scan, "_resolve_cycle", return_value={}), \

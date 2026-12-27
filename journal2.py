@@ -455,7 +455,9 @@ def trailing_exit(d, bars1h, start_idx, tp, origin, trail_dist):
 
 
 def flip_exit(d, bars1h, start_idx, tp, origin, atr):
-    """Faza flip DCA1HF, exact ca în testul din 2026-12-26.
+    """Faza flip DCA1HF — lane RETRAS 2026-12-27 (decizia lui Mihai, test
+    corectat +0,090R < baza +0,120R); cod păstrat pentru rezolvarea
+    rândurilor deja deschise și eventual rollback V2_DCA1HF=1.
 
     `d` = direcția ORIGINALĂ; flip-ul e invers (-d), deschis la prețul
     țintei `tp`, activ din `start_idx` (prima bară DUPĂ bara țintei).

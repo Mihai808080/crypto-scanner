@@ -358,7 +358,13 @@ def _resolve_cycle(state):
         post = posteriors.get(lane) or measure.PlaybookPosterior()
         _pb6_send_exit_alerts(state, resolved, post, measure.promotion_status(post),
                               lane=lane, prefix=prefix)
-    for lane, prefix in (("DCA1H", "dca"), ("DCA1HX", "dcax"), ("DW3", "dw3"), ("DCA1HT", "dca1ht"), ("DCA1HF", "dca1hf")):
+    # Alerte de ieșire DCA1HF doar dacă lane-ul e reactivat explicit
+    # (retragere 2026-12-27); rezolvarea în jurnal continuă oricum, mai sus.
+    for lane, prefix, enabled in (("DCA1H", "dca", True), ("DCA1HX", "dcax", True),
+                                  ("DW3", "dw3", True), ("DCA1HT", "dca1ht", True),
+                                  ("DCA1HF", "dca1hf", _dca1hf_enabled())):
+        if not enabled:
+            continue
         dca_post = posteriors.get(lane) or measure.PlaybookPosterior()
         _dca_send_exit_alerts(state, resolved, dca_post, measure.promotion_status(dca_post),
                               playbook=lane, prefix=prefix)
@@ -915,13 +921,21 @@ def _dca1ht_charts_enabled():
     return os.environ.get("V2_DCA1HT_CHARTS", "1") == "1"
 
 
-# Lane DCA1HF: aceeași scară ca DCA1H pe aceleași 12 monede, ieșire flip la
-# TP (închidere integrală la țintă + deschidere inversă aceeași mărime,
-# stop dincolo de extrem +0,1×ATR, țintă originea piciorului; test
-# 2026-12-26: +0,154R, 5,36 R/lună vs baza +0,120R / 4,19, profil loterie
-# 31/333 flip-uri câștigătoare) — exploratoriu, pe hârtie, era 2026-12-26.
+# Lane DCA1HF RETRAS 2026-12-27 (decizia lui Mihai: „Oprește lane-ul flip
+# DCA1HF"). Aceeași scară ca DCA1H pe aceleași 12 monede, ieșire flip la TP
+# (închidere integrală la țintă + deschidere inversă aceeași mărime, stop
+# dincolo de extrem +0,1×ATR, țintă originea piciorului). Testul inițial
+# 2026-12-26 (+0,154R) era greșit: stopul flip era verificat abia din bara
+# următoare intrării la țintă. Corectat 2026-12-27: +0,090R, 5/333 flip-uri
+# câștigătoare — pierde față de baza DCA1H (+0,120R). Implicit OPRIT: fără
+# detector, fără alerte Telegram, fără rânduri noi de jurnal. Istoricul
+# jurnalului rămâne neatins, iar rândurile DCA1HF deja deschise se rezolvă
+# în continuare în jurnal (fără alerte). Codul flip (flip_exit/dca_replay
+# din journal2.py) rămâne, marcat retras. Rollback: V2_DCA1HF=1 în mediul
+# workflow-ului — doar la decizia lui Mihai. DCA1H/DCA1HX/DW3/DCA1HT
+# neafectate. Era lane-ului: 2026-12-26 → 2026-12-27.
 def _dca1hf_enabled():
-    return os.environ.get("V2_DCA1HF", "1") == "1"
+    return os.environ.get("V2_DCA1HF", "0") == "1"
 
 
 def _dca1hf_symbols():

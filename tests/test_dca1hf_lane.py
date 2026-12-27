@@ -1,9 +1,10 @@
-"""Lane DCA1HF (flip la TP, era 2026-12-26): închidere integrală la țintă +
-deschidere inversă aceeași mărime, stop dincolo de extrem +0,1×ATR14(semnal),
-țintă originea piciorului, un singur flip — exact ca în testul din
-2026-12-26 (+0,154R, 5,36 R/lună vs baza DCA-1H +0,120R / 4,19 pe 1002
-setup-uri OOS; profil loterie 31/333 flip-uri câștigătoare).
-Paper, sizing 0, core-12, rollback V2_DCA1HF=0."""
+"""Lane DCA1HF (flip la TP, era 2026-12-26, RETRAS 2026-12-27 la decizia
+lui Mihai): închidere integrală la țintă + deschidere inversă aceeași
+mărime, stop dincolo de extrem +0,1×ATR14(semnal), țintă originea
+piciorului, un singur flip. Testul inițial 2026-12-26 (+0,154R) era
+greșit; corectat 2026-12-27: +0,090R vs baza DCA-1H +0,120R pe 1002
+setup-uri OOS, 5/333 flip-uri câștigătoare — pierde, de aceea retras.
+Paper, sizing 0, core-12, implicit oprit; rollback V2_DCA1HF=1."""
 import os
 import unittest
 from unittest import mock
@@ -88,10 +89,15 @@ class LaneWiringTest(unittest.TestCase):
         self.assertEqual(row["sizingPct"], 0.0)
 
     def test_rollback_env(self):
-        with mock.patch.dict(os.environ, {"V2_DCA1HF": "0"}):
-            self.assertFalse(v2_scan._dca1hf_enabled())
+        # DCA1HF retras 2026-12-27 (decizia lui Mihai, test corectat
+        # +0,090R < baza +0,120R): implicit oprit, reactivare doar
+        # explicită prin V2_DCA1HF=1 (rollback), ca PB6/PB6X.
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("V2_DCA1HF", None)
+            self.assertFalse(v2_scan._dca1hf_enabled())
+        with mock.patch.dict(os.environ, {"V2_DCA1HF": "0"}):
+            self.assertFalse(v2_scan._dca1hf_enabled())
+        with mock.patch.dict(os.environ, {"V2_DCA1HF": "1"}):
             self.assertTrue(v2_scan._dca1hf_enabled())
 
     def test_mesaje_etichetate_flip(self):

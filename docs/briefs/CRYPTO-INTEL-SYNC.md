@@ -11,6 +11,44 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-27 — Lane DCA1HF RETRAS (decizia lui Mihai)
+
+- Mihai, 2026-12-27: „Oprește lane-ul flip DCA1HF", după corecția
+  testului (flip **+0,090R** pierde față de baza DCA1H **+0,120R**;
+  inițial +0,154R, greșit — vezi intrarea de corecție de mai jos).
+- Retragere ca la PB6 (PR #48): `V2_DCA1HF` implicit **OFF**, fără
+  detector, fără alerte Telegram, fără rânduri noi de jurnal. Istoricul
+  păstrat; rândurile DCA1HF deja deschise se rezolvă în continuare în
+  jurnal, silențios (fără alerte de ieșire). Codul flip
+  (`flip_exit`/`dca_replay` din journal2.py) rămâne, marcat retras.
+  Rollback doar prin `V2_DCA1HF=1`, la decizia lui Mihai.
+- **Pentru Claude / Crypto Intel:** scoate DCA1HF din afișare la
+  următoarea versiune (ca PB6/PB6X în v29). Nu e publicat nimic acum.
+- DCA1H/DCA1HX/DW3/DCA1HT neatinse. Contorul rămâne **81**.
+
+## 2026-12-27 — Corecție flip/trailing + strategii arhivate (verificare Claude Code, confirmată de Muse)
+
+- **Flip DCA1HF: verdictul se inversează.** Stopul flip era verificat
+  abia din bara următoare intrării la țintă (299/333 atinse chiar în bara
+  țintei). Corectat independent pe aceleași 1002 setup-uri: **+0,090R**
+  (inițial +0,154R, greșit), 5/333 flip-uri câștigătoare, contribuție
+  −30,7R. Baza +0,120R → flip-ul pierde. Aceeași logică e în producție
+  (`flip_exit`/`dca_replay` din journal2.py); **lane-ul DCA1HF NU a fost
+  modificat — așteaptă decizia lui Mihai.**
+- **Trailing DCA1HT: diferență nedistinctă de zero.** Cu ieșirea la open
+  când bara deschide dincolo de stop: **+0,131R** (inițial +0,141R,
+  greșit), diferență față de bază +0,010R, CI [−0,006; 0,026]. Lane
+  nemodificat.
+- Rapoartele, INDEX și scripturile `backtests/exits20261226/` corectate;
+  cifrele vechi păstrate marcate ca greșite. Contorul rămâne **81**.
+- **Strategii arhivate** (README-uri notate, cod păstrat, import circular
+  nereparat la cererea lui Mihai): PB1X, PB3, PB4, PB6, mining — verdicturi
+  în INDEX. PB5: sub-powered negativ, nepromovat; fără decizie explicită
+  de abandon găsită în repo — README-ul lui NU e marcat arhivat.
+- Teste `test_comutator_V2_PB6_oprit` și `test_loop_iteration_ruleaza_dw3`
+  nu mai ies pe internet (V2_DCA1HT/V2_DCA1HF oprite acolo).
+  `backtest_m1_mm_m2.py` creează folderul `data/` la prima rulare.
+
 ## 2026-12-27 — Scripturi de reproductibilitate în repo (cerere Claude, aprobată de Mihai)
 
 - `backtests/exits20261226/`: `backtest_trailing.py`, `backtest_flip.py` +
@@ -34,10 +72,11 @@
   | DCA1HX | 38 extinse | aceeași scară, univers netestat | da |
   | DW3 | 12 core | ponderi 1/2/5, câștigător lot 8 | da |
   | DCA1HT | 12 core | jumătate la țintă + trailing 1×ATR | da |
-  | DCA1HF | 12 core | flip la Take Profit | da |
+  | DCA1HF | 12 core | flip la Take Profit — **RETRAS 2026-12-27** | nu |
 
-  DCA1H, DW3, DCA1HT și DCA1HF tranzacționează **aceleași setup-uri**: nu
-  sunt patru dovezi independente. PB6 / PB6X sunt retrase din 2026-12-25.
+  DCA1H, DW3 și DCA1HT tranzacționează **aceleași setup-uri**: nu sunt
+  dovezi independente. PB6/PB6X retrase din 2026-12-25, DCA1HF retras
+  din 2026-12-27 (implicit oprit, rollback `V2_DCA1HF=1`).
 - **Dovada:** DCA-1H trece corecția pe lot, dar nu pe cea cumulativă, deci
   eticheta rămâne „câștigător backtest, neconfirmat forward". Toate
   verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).

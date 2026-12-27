@@ -54,13 +54,19 @@ def sim_flip(d, bars, e, cap, ev, hyp, funding):
             return None
     if m_tp is None or not fills:
         return None
-    # --- flip: direcție inversă, intrare la tp, activ din bara următoare
+    # --- flip: direcție inversă, intrare la tp.
+    # CORECȚIE 2026-12-27: stopul se verifică și în bara țintei (SL-first,
+    # conservator) — varianta inițială îl verifica abia din bara următoare,
+    # ceea ce umfla rezultatul (+0,154R greșit; corectat +0,090R).
     fd = -d
     flip_stop = tp + d * 0.1 * ev["atr"]
     flip_target = origin
     entry_ts = bars[m_tp]["t"] + step
     exit_px = exit_ts = reason = None
-    for m in range(m_tp + 1, len(bars)):
+    b_tp = bars[m_tp]
+    if (b_tp["l"] <= flip_stop) if fd == 1 else (b_tp["h"] >= flip_stop):
+        exit_px, exit_ts, reason = flip_stop, b_tp["t"] + step, "FLIP_STOP"
+    for m in range(m_tp + 1, len(bars)) if reason is None else []:
         b = bars[m]
         if (b["l"] <= flip_stop) if fd == 1 else (b["h"] >= flip_stop):
             exit_px, exit_ts, reason = flip_stop, b["t"] + step, "FLIP_STOP"
