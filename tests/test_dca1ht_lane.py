@@ -103,7 +103,7 @@ class LaneWiringTest(unittest.TestCase):
                "context": {"ladder": [[104.0, 1], [103.0, 2], [102.0, 3]]}}
         msg = v2_scan.build_dca_armed_message(
             row, measure.PlaybookPosterior(), "exploratory", "DCA1HT")
-        self.assertIn("DCA1HT EXPLORATORIU", msg)
+        self.assertIn("DCA trailing (DCA1HT) EXPLORATORIU", msg)
         self.assertIn("trailing 1×ATR", msg)
         self.assertIn("sizing 0", msg)
 

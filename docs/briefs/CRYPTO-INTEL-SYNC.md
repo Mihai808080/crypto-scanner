@@ -11,6 +11,26 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-27 — Nume clare pentru lane-uri în Telegram (cererea lui Mihai)
+
+- Mihai, 2026-12-27: numele lane-urilor din alarmele Telegram să fie
+  clare, ca la primire să înțeleagă ce face fiecare strategie.
+  Redenumire doar de afișare (codul tehnic rămâne în jurnal/rapoarte,
+  în paranteze lângă numele clar); reguli/parametri neschimbați:
+  - `DCA1H` → **DCA bază (DCA1H)** — strategia de bază, țintă la
+    extremul piciorului.
+  - `DCA1HX` → **DCA 38 monede (DCA1HX)** — aceeași, univers extins,
+    netestată.
+  - `DW3` → **DCA ponderi mari (DW3)** — ponderi 1/2/5.
+  - `DCA1HT` → **DCA trailing (DCA1HT)** — jumătate la țintă, restul
+    trailing.
+- Fiecare mesaj Telegram de lane (armare/umplere/ieșire/status) și
+  titlul graficului arată numele clar + o linie scurtă ce face
+  strategia (`lane_names.py`).
+- **Pentru Claude / Crypto Intel:** folosește aceleași nume clare în
+  afișare la următoarea versiune. Nu e publicat nimic acum.
+- Contorul rămâne **81**.
+
 ## 2026-12-27 — Jurnalul PB1 OPRIT (decizia lui Mihai)
 
 - Mihai, 2026-12-27: „Oprește jurnalul PB1". Motiv: PB1X a respins
@@ -110,10 +130,10 @@
   | Lane | Monede | Ce e | Alerte |
   |---|---|---|---|
   | PB1 | DOGE, SOL | SFP — **jurnal OPRIT 2026-12-27** | nu |
-  | DCA1H | 12 core | scara de bază, câștigător lot 6 | da |
-  | DCA1HX | 38 extinse | aceeași scară, univers netestat | da |
-  | DW3 | 12 core | ponderi 1/2/5, câștigător lot 8 | da |
-  | DCA1HT | 12 core | jumătate la țintă + trailing 1×ATR | da |
+  | DCA bază (DCA1H) | 12 core | scara de bază, câștigător lot 6 | da |
+  | DCA 38 monede (DCA1HX) | 38 extinse | aceeași scară, univers netestat | da |
+  | DCA ponderi mari (DW3) | 12 core | ponderi 1/2/5, câștigător lot 8 | da |
+  | DCA trailing (DCA1HT) | 12 core | jumătate la țintă + trailing 1×ATR | da |
   | DCA1HF | 12 core | flip la Take Profit — **RETRAS 2026-12-27** | nu |
 
   DCA1H, DW3 și DCA1HT tranzacționează **aceleași setup-uri**: nu sunt

@@ -154,8 +154,8 @@ def run_real(days=30, out_path="docs/search/dw3-parity-30d.json"):
         "window": {"start_ms": start_ms, "end_ms": end_ms, "days": days, "step": "1h",
                    "source": "data-api.binance.vision (spot, bare închise)"},
         "symbols": playbooks.DW3_SYMBOLS,
-        "armed_alerts": {"DCA1H": sum(1 for t in armed if "DCA1H EXPLORATORIU" in t),
-                         "DW3": sum(1 for t in armed if "DW3 EXPLORATORIU" in t)},
+        "armed_alerts": {"DCA1H": sum(1 for t in armed if "DCA bază (DCA1H) EXPLORATORIU" in t),
+                         "DW3": sum(1 for t in armed if "DCA ponderi mari (DW3) EXPLORATORIU" in t)},
         "note": "Verificare mecanică de paritate (aceleași armări, doar R-ul diferă). "
                 "R-urile sunt pe hârtie, pe o fereastră scurtă — nu sunt dovadă de performanță.",
     })

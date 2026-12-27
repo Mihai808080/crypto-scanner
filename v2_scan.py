@@ -36,6 +36,7 @@ import time
 import data2
 import features
 import journal2
+import lane_names
 import measure
 import playbooks
 import regime
@@ -991,9 +992,9 @@ def _dca_lane_charts_enabled(playbook):
     return _dcax_charts_enabled() if playbook == "DCA1HX" else _dca_charts_enabled()
 
 
-DW3_LABEL = ("DW3 EXPLORATORIU — ponderi 1/2/5, câștigător lot 8 pe date suprapuse, "
+DW3_LABEL = ("DCA ponderi mari (DW3) EXPLORATORIU — ponderi 1/2/5, câștigător lot 8 pe date suprapuse, "
              "neconfirmat forward; sizing 0")
-DCA1HT_LABEL = ("DCA1HT EXPLORATORIU — jumătate la țintă + trailing 1×ATR pe rest, "
+DCA1HT_LABEL = ("DCA trailing (DCA1HT) EXPLORATORIU — jumătate la țintă + trailing 1×ATR pe rest, "
                 "test 2026-12-26 corectat +0,130R pe date deja văzute, neconfirmat forward; sizing 0")
 DCA1HF_LABEL = ("DCA1HF EXPLORATORIU — flip la TP (închidere la țintă + invers aceeași "
                 "mărime), test 2026-12-26 +0,154R pe date deja văzute, profil loterie "
@@ -1001,7 +1002,7 @@ DCA1HF_LABEL = ("DCA1HF EXPLORATORIU — flip la TP (închidere la țintă + inv
 
 
 def _dca_stats_line(posterior, status, playbook="DCA1H"):
-    return (f"Forward {playbook}: n={posterior.n}, expectancy {posterior.mean_r:+.3f}R, "
+    return (f"Forward {lane_names.lane_display_name(playbook)}: n={posterior.n}, expectancy {posterior.mean_r:+.3f}R, "
             f"P(edge&gt;0)={posterior.p_edge:.2f} · status: {status}")
 
 
@@ -1018,21 +1019,26 @@ def build_dca_armed_message(row, posterior, status, playbook="DCA1H"):
         head = f"📋 <b>DCA1HF EXPLORATORIU — scară Fibonacci 1h + flip la TP</b> · {row['sym']} {arrow}"
         warn = f"⚠️ {DCA1HF_LABEL} — pe hârtie, fără sugestie de risc."
     elif playbook == "DCA1HT":
-        head = f"📋 <b>DCA1HT EXPLORATORIU — scară Fibonacci 1h + trailing</b> · {row['sym']} {arrow}"
+        head = f"📋 <b>DCA trailing (DCA1HT) EXPLORATORIU — scară Fibonacci 1h + trailing</b> · {row['sym']} {arrow}"
         warn = f"⚠️ {DCA1HT_LABEL} — pe hârtie, fără sugestie de risc."
     elif playbook == "DW3":
-        head = f"📋 <b>DW3 EXPLORATORIU — scară Fibonacci 1h, ponderi 1/2/5</b> · {row['sym']} {arrow}"
+        head = f"📋 <b>DCA ponderi mari (DW3) EXPLORATORIU — scară Fibonacci 1h, ponderi 1/2/5</b> · {row['sym']} {arrow}"
         warn = f"⚠️ {DW3_LABEL} — pe hârtie, fără sugestie de risc."
     elif playbook == "DCA1HX":
-        head = f"📋 <b>DCA1HX EXPLORATORIU — scară Fibonacci 1h (univers extins)</b> · {row['sym']} {arrow}"
+        head = f"📋 <b>DCA 38 monede (DCA1HX) EXPLORATORIU — scară Fibonacci 1h (univers extins)</b> · {row['sym']} {arrow}"
         warn = ("⚠️ Regulă câștigătoare pe cele 12 monede de bază, NETESTATĂ pe acest univers — "
                 "pe hârtie (sizing 0), fără sugestie de risc.")
     else:
-        head = f"📋 <b>DCA1H EXPLORATORIU — scară Fibonacci 1h</b> · {row['sym']} {arrow}"
+        head = f"📋 <b>DCA bază (DCA1H) EXPLORATORIU — scară Fibonacci 1h</b> · {row['sym']} {arrow}"
         warn = "⚠️ Câștigător în backtest (+0,120R), NEconfirmat forward — pe hârtie (sizing 0), fără sugestie de risc."
     lines = [
         head,
         warn,
+    ]
+    desc = lane_names.lane_description(playbook)
+    if desc:
+        lines.append(lane_names.lane_desc_line(playbook))
+    lines += [
         "MSS 1h confirmat — scara e armată, intrările se umplu la întoarcerea prețului:",
     ]
     for n, (px, w) in enumerate(ladder):
@@ -1061,12 +1067,13 @@ def build_dca_fill_message(row, fill, fills_so_far, posterior, status, playbook=
     _ts, px, _kind, w, lvl = fill
     units = sum(x[3] for x in fills_so_far)
     avg = sum(x[3] * x[1] for x in fills_so_far) / units
-    return "\n".join([
-        f"📋 <b>{playbook} EXPLORATORIU — umplere E{lvl + 1}</b> · {row['sym']} {arrow}",
+    return "\n".join(x for x in [
+        f"📋 <b>{lane_names.lane_display_name(playbook)} EXPLORATORIU — umplere E{lvl + 1}</b> · {row['sym']} {arrow}",
+        lane_names.lane_desc_line(playbook),
         f"E{lvl + 1} umplut la <b>{fmt_price(px)}</b> ({w}u) · total {units}u · preț mediu <b>{fmt_price(avg)}</b>",
         f"SL: <b>{fmt_price(row['invalidare'])}</b> · TP: <b>{fmt_price(row['tp1'])}</b>",
         _dca_stats_line(posterior, status, playbook),
-    ])
+    ] if x)
 
 
 def build_dca_exit_message(row, posterior, status, playbook="DCA1H"):
@@ -1081,7 +1088,8 @@ def build_dca_exit_message(row, posterior, status, playbook="DCA1H"):
     units = sum(x[3] for x in fills)
     total = sum(int(w) for _px, w in (ctx.get("ladder") or [])) or 6
     lines = [
-        f"📋 <b>{playbook} EXPLORATORIU — ieșire</b> · {row['sym']} {arrow} {icon}",
+        f"📋 <b>{lane_names.lane_display_name(playbook)} EXPLORATORIU — ieșire</b> · {row['sym']} {arrow} {icon}",
+        lane_names.lane_desc_line(playbook),
         f"Rezultat pe hârtie: <b>{r:+.3f}R</b> · motiv: {row.get('exitReason')} · {units}u umplute din {total}u",
         f"Preț mediu {fmt_price(row.get('entryExec') or row['entryRef'])} → ieșire {fmt_price(row.get('exitPx'))}",
     ]
@@ -1093,7 +1101,7 @@ def build_dca_exit_message(row, posterior, status, playbook="DCA1H"):
             f"ieșire {fmt_price(flip.get('exit_px'))} · contribuție flip "
             f"<b>{(flip.get('flip_r') or 0.0):+.3f}R</b> (unitatea setup-ului original)")
     lines.append(_dca_stats_line(posterior, status, playbook))
-    return "\n".join(lines)
+    return "\n".join(x for x in lines if x)
 
 
 def build_dca1hf_flip_message(row, flip, posterior, status):
@@ -1131,14 +1139,15 @@ def _dca1hf_send_flip_alert(state, row, flip, posterior, status, bars=None, pref
 
 def build_dca_status_message(status, posterior, playbook="DCA1H"):
     if status == "pause":
-        head = f"⏸️ <b>{playbook} — PAUZĂ</b>: dovada forward e slabă"
+        head = f"⏸️ <b>{lane_names.lane_display_name(playbook)} — PAUZĂ</b>: dovada forward e slabă"
     else:
-        head = f"🎓 <b>{playbook} — CANDIDAT la promovare</b>: dovada forward e tare"
-    return "\n".join([
+        head = f"🎓 <b>{lane_names.lane_display_name(playbook)} — CANDIDAT la promovare</b>: dovada forward e tare"
+    return "\n".join(x for x in [
         head,
+        lane_names.lane_desc_line(playbook),
         _dca_stats_line(posterior, status, playbook),
         "Sizing rămâne 0 — promovarea la bani reali cere decizia lui Mihai.",
-    ])
+    ] if x)
 
 
 def _dca_send_with_chart(row, text, kind, bars=None, fills=None):
@@ -1255,7 +1264,7 @@ def _dcax_graduation_check(state):
         post = measure.PlaybookPosterior().update(trades)
         if post.n >= 30 and post.p_edge >= 0.90 and post.mean_r > 0:
             msg = "\n".join([
-                f"🎓 <b>DCA1HX — monedă absolventă: {sym}</b>",
+                f"🎓 <b>DCA 38 monede (DCA1HX) — monedă absolventă: {sym}</b>",
                 _dca_stats_line(post, "candidate", f"DCA1HX/{sym}"),
                 "Dovada forward per monedă e tare. Sizing rămâne 0 — "
                 "promovarea monedei cere decizia lui Mihai.",
