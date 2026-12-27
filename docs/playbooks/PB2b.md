@@ -1,5 +1,9 @@
 # PB2b — Trend continuation SMC, univers extins (brief pre-înregistrat)
 
+> **Stare la 2026-12-27:** testat, **SUB-POWERED** (+0,283R, dar n=51 din 272 necesare).
+> Raport: [`PB2b-backtest-results.md`](../briefs/results/PB2b-backtest-results.md).
+> Textul de mai jos e cel original.
+
 Data pre-înregistrării: 13 decembrie 2026. Stare: retest al PB2 cu
 univers extins. Execuția e specificată executabil în
 [docs/briefs/PB2b-backtest.md](../briefs/PB2b-backtest.md).

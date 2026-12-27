@@ -1,5 +1,9 @@
 # PB2 — Trend continuation SMC (brief pre-înregistrat)
 
+> **Stare la 2026-12-27:** testat, **SUB-POWERED** (n=21). Reluat ca PB2b.
+> Raport: [`PB2-backtest-results.md`](../briefs/results/PB2-backtest-results.md).
+> Textul de mai jos e cel original.
+
 Data pre-înregistrării: 13 decembrie 2026. Stare: ipoteză, fără cod de
 detector încă. Execuția backtestului e specificată executabil în
 [docs/briefs/PB2-backtest.md](../briefs/PB2-backtest.md).

@@ -1,5 +1,10 @@
 # PB1X — Extinderea SFP pe 12 monede, long și short (brief pre-înregistrat)
 
+> **Stare la 2026-12-27:** testat, **niciun simbol acceptat** (6 respinse, 6 sub-powered; agregat −0,547R).
+> Alertele SFP sunt oprite, jurnalul continuă la sizing 0.
+> Raport: [`PB1X-backtest-results.md`](../briefs/results/PB1X-backtest-results.md).
+> Textul de mai jos e cel original.
+
 Data pre-înregistrării: 13 decembrie 2026. Stare: ipoteză de
 extindere a PB1. Execuția e specificată executabil în
 [docs/briefs/PB1X-backtest.md](../briefs/PB1X-backtest.md).
