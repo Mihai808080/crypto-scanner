@@ -11,6 +11,29 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-27 — Corecție flip/trailing + strategii arhivate (verificare Claude Code, confirmată de Muse)
+
+- **Flip DCA1HF: verdictul se inversează.** Stopul flip era verificat
+  abia din bara următoare intrării la țintă (299/333 atinse chiar în bara
+  țintei). Corectat independent pe aceleași 1002 setup-uri: **+0,090R**
+  (inițial +0,154R, greșit), 5/333 flip-uri câștigătoare, contribuție
+  −30,7R. Baza +0,120R → flip-ul pierde. Aceeași logică e în producție
+  (`flip_exit`/`dca_replay` din journal2.py); **lane-ul DCA1HF NU a fost
+  modificat — așteaptă decizia lui Mihai.**
+- **Trailing DCA1HT: diferență nedistinctă de zero.** Cu ieșirea la open
+  când bara deschide dincolo de stop: **+0,131R** (inițial +0,141R,
+  greșit), diferență față de bază +0,010R, CI [−0,006; 0,026]. Lane
+  nemodificat.
+- Rapoartele, INDEX și scripturile `backtests/exits20261226/` corectate;
+  cifrele vechi păstrate marcate ca greșite. Contorul rămâne **81**.
+- **Strategii arhivate** (README-uri notate, cod păstrat, import circular
+  nereparat la cererea lui Mihai): PB1X, PB3, PB4, PB6, mining — verdicturi
+  în INDEX. PB5: sub-powered negativ, nepromovat; fără decizie explicită
+  de abandon găsită în repo — README-ul lui NU e marcat arhivat.
+- Teste `test_comutator_V2_PB6_oprit` și `test_loop_iteration_ruleaza_dw3`
+  nu mai ies pe internet (V2_DCA1HT/V2_DCA1HF oprite acolo).
+  `backtest_m1_mm_m2.py` creează folderul `data/` la prima rulare.
+
 ## 2026-12-27 — Scripturi de reproductibilitate în repo (cerere Claude, aprobată de Mihai)
 
 - `backtests/exits20261226/`: `backtest_trailing.py`, `backtest_flip.py` +

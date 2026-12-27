@@ -69,7 +69,11 @@ def sim_variant(variant, d, bars, e, cap, ev, hyp, funding):
             b = bars[m]
             trail = extreme - d * trail_dist
             if (b["l"] <= trail) if d == 1 else (b["h"] >= trail):
-                exits.append((0.5, trail, b["t"] + step, "taker"))
+                # CORECȚIE 2026-12-27: dacă bara deschide dincolo de stop,
+                # ieșirea e la open, nu la nivelul stopului
+                # (+0,141R greșit; corectat +0,131R).
+                gap = (b["o"] < trail) if d == 1 else (b["o"] > trail)
+                exits.append((0.5, b["o"] if gap else trail, b["t"] + step, "taker"))
                 reason, exit_idx = "TP+TRAIL", m
                 break
             if (b["c"] < origin) if d == 1 else (b["c"] > origin):

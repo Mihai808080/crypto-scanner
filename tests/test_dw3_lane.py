@@ -311,6 +311,7 @@ class TestDw3Scan(unittest.TestCase):
              mock.patch.object(v2_scan, "_scan_dca", side_effect=lambda *a: calls.append("dca") or 0), \
              mock.patch.object(v2_scan, "_scan_dcax", side_effect=lambda *a: calls.append("dcax") or 0), \
              mock.patch.object(v2_scan, "_scan_dw3", side_effect=lambda *a: calls.append("dw3") or 0), \
+             mock.patch.dict(os.environ, {"V2_DCA1HT": "0", "V2_DCA1HF": "0"}), \
              mock.patch.object(journal2, "save_state"):
             v2_scan.loop_iteration(state, 0)
             self.assertEqual(calls, ["dca", "dcax", "dw3"])

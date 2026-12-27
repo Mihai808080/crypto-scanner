@@ -31,6 +31,7 @@ END_MS = int(datetime(2026,12,24,tzinfo=timezone.utc).timestamp()*1000)
 H8 = 8*3600*1000
 
 def download(sym):
+    os.makedirs(DATA, exist_ok=True)  # prima rulare: folderul data/ nu există încă
     path = os.path.join(DATA, f"{sym}USDT_1h.json.gz")
     if os.path.exists(path):
         with gzip.open(path,"rt") as f: return json.load(f)

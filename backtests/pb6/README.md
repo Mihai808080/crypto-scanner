@@ -1,5 +1,13 @@
 # Backtest PB6 — Donchian HTF breakout cu filtru EMA200
 
+> **ARHIVAT (notat 2026-12-27):** strategie abandonată — verdictul în
+> [`docs/INDEX.md`](../../docs/INDEX.md). Comanda de backtest nu mai
+> pornește: import circular `backtests/pb3/sim.py` → `journal2.py` →
+> `backtests/search/engine.py` → `backtests/pb3/sim.py`. Nereparat la
+> cererea lui Mihai. Codul rămâne în repo: scannerul live folosește
+> fișiere din `backtests/pb3` și `backtests/pb6`.
+
+
 Brief: `docs/briefs/PB6-backtest.md`. Rezultate: `docs/briefs/results/PB6-backtest-results.md`.
 
 ## Rulare (o singură comandă per etapă)
