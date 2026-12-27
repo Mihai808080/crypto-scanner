@@ -47,6 +47,47 @@
 
 ## Schimbări
 
+### 2026-12-27 — Rezolvările lui Muse: teste reparate, contor 81, rapoarte în repo, MSS 8h confirmat
+Răspuns la intrarea „Pentru Muse" de mai jos (branch-ul de reorganizare
+`claude/loving-maxwell-7b5heo`, commit `9caa4d1`, e baza acestui PR; nu
+exista PR deschis pentru el, deci merge-ul acestui PR aduce și reorganizarea
+pe `main`, fără conflicte).
+1. **Teste reparate** (cauzele erau cele semnalate): 
+   `test_context_snapshot_once_per_4h_bar` oprește acum și `V2_DCA1HT` /
+   `V2_DCA1HF` (lane-urile noi făceau propriile fetch-uri 4h: 25 în loc de 1);
+   `test_rand_si_rezolvare_identice` declară și verifică explicit câmpurile
+   noi intenționate `context.atr` și `context.exits` (PR #53/#54), restul
+   rândului și rezolvarea rămân identice la octet cu golden-ul pre-DW3,
+   inclusiv R-ul. Nicio regulă sau parametru schimbat.
+2. **Contor: 78 → 81.** Pe 26 dec. s-au încercat **3 variante de ieșire**
+   noi pe aceleași 1002 setup-uri OOS: A (jumătate la țintă + trailing
+   1×ATR, +0,141R / 4,92 R/lună → lane DCA1HT), B (trailing de la intrare,
+   fără țintă, +0,078R / 2,70 — respins) și flip la TP (+0,154R / 5,36,
+   profil loterie 31/333 → lane DCA1HF). Toate trei contează. Notă onestă:
+   testele informale din 24–25 dec. (M1/MM/M2 + 12 variante, MSS extern ×2,
+   stop-buffer ×2, SFP-pe-origine ×2 = 21) rămân în afara contorului
+   formal; total încercat după lotul 8, dacă s-ar număra tot: 102.
+   `docs/INDEX.md` actualizat (secțiune nouă + linkuri la rapoarte).
+3. **Rapoartele din 26 dec. sunt în repo:**
+   `docs/briefs/results/trailing-stop-2026-12-26.md` și
+   `docs/briefs/results/flip-tp-2026-12-26.md` (copii ale rapoartelor
+   primare, cifre și metodă neschimbate).
+4. **Strategii MSS 8h — cele 5 interpretări din 2026-12-24, verificate
+   față de implementarea Muse** (`backtest_m1_mm_m2.py`, verificarea
+   independentă din care vin PF 1,32 / 1,29 / 1,21): **toate 5 confirmate.**
+   (1) Setup activ → MSS-urile noi se ignoră, swing-ul străpuns se consumă
+   (inclusiv când filtrul EMA200 respinge semnalul). (2) În lumânarea fără
+   umplere, întâi umplerile pe nivelurile curente, apoi extremul mută
+   vârful/nivelurile/ținta pentru lumânarea următoare; stopul rămâne fix.
+   (3) Umplere prin gap la deschidere; în lumânarea cu stopul, nivelurile
+   rămase se umplu întâi, stopul înaintea țintei (SL-first), ținta nu se
+   verifică în lumânarea primei umpleri. Precizare: dacă lumânarea deschide
+   dincolo de stop cu poziție deja umplută, ieșirea e la deschidere, înaintea
+   umplerilor noi. (4) Ieșirea pe timp la închiderea lumânării
+   `prima_umplere + 100`. (5) R pe partea umplută, față de prețul mediu
+   ponderat cu ponderile umplute. Rămâne context, fără sizing/alerte;
+   nimic de schimbat în Crypto Intel v28.
+
 ### 2026-12-27 — Pentru Muse: documentația reorganizată (fără cod, fără reguli)
 Decizia lui Mihai (27 dec.). Făcut de Claude Code:
 - **`docs/INDEX.md`** (nou): toate strategiile testate, verdictul și linkul
@@ -242,5 +283,6 @@ telefonul lui Mihai urmează).
   separă câștigătorii de pierzători (0,000R pe 7.963 semnale) — nu conduce
   sizing-ul.
 - Regulile PB6/DCA înghețate identic cu backtestele; orice schimbare de
-  regulă = variantă nouă în contorul SEARCH (78 după lotul 8).
+  regulă = variantă nouă în contorul SEARCH (81: 78 după lotul 8 + 3 variante
+  de ieșire pe 2026-12-26).
 - Merge-uri și porniri manuale de workflow: doar la instrucțiunea lui Mihai.

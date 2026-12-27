@@ -2,7 +2,7 @@
 
 Actualizat: 2026-12-27. Cifrele sunt copiate din rapoarte, care rămân sursa adevărului.
 
-**Pe scurt:** 78 de variante numărate. Nimic nu e validat pentru bani reali.
+**Pe scurt:** 81 de variante numărate (78 după lotul 8 + 3 variante de ieșire testate pe 2026-12-26: trailing A, trailing B, flip la TP). Nimic nu e validat pentru bani reali.
 Singurele care trec porțile și corecția pe lot sunt scările DCA pe 1h: DCA-1H,
 DW1, DW2 și DW3. Niciuna nu trece corecția cumulativă. Confirmarea vine doar
 din testul forward, pe hârtie.
@@ -16,13 +16,28 @@ din testul forward, pe hârtie.
 | DCA1H | Scară 0,5 / 0,618 / 0,786, ponderi 1/2/3, 12 monede | +0,120R (n=1002) | [playbook](playbooks/DCA1H-live.md) · [raport](briefs/results/SEARCH-lot6-results.md) |
 | DCA1HX | Aceeași scară, 38 de monede | netestat pe acest univers | [brief](briefs/DCA1HX-lane.md) |
 | DW3 | Aceeași scară, ponderi 1/2/5 | +0,162R (n=994) | [brief](briefs/DW3-lane.md) · [raport](search/results/lot-8.md) |
-| DCA1HT | DCA1H cu jumătate la țintă + trailing | +0,141R, pe date deja văzute | [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
-| DCA1HF | DCA1H cu flip la țintă | +0,154R, pe date deja văzute, profil de loterie | [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
+| DCA1HT | DCA1H cu jumătate la țintă + trailing | +0,141R, pe date deja văzute | [raport](briefs/results/trailing-stop-2026-12-26.md) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
+| DCA1HF | DCA1H cu flip la țintă | +0,154R, pe date deja văzute, profil de loterie | [raport](briefs/results/flip-tp-2026-12-26.md) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
 | PB1 | SFP pe DOGE și SOL, doar jurnal | vezi PB1X | [raport PB1X](briefs/results/PB1X-backtest-results.md) |
 
 DCA1H, DW3, DCA1HT și DCA1HF folosesc aceleași setup-uri, deci nu sunt dovezi
-independente. DCA1HT și DCA1HF nu sunt incluse în contorul de 78 și nu au încă
-raport în repo.
+independente.
+
+## Variante de ieșire DCA-1H — 2026-12-26 (3 variante; contor 78 → 81)
+
+Aceleași 1002 setup-uri OOS ca lotul 6, baza reprodusă exact (+0,120R,
+4,19 R/lună). Date deja văzute de multe variante: exploratoriu, nu confirmare.
+
+| Variantă | Regula de ieșire | n | R net | R/lună | Verdict | Raport |
+|---|---|---:|---:|---:|---|---|
+| A → lane DCA1HT | jumătate la țintă + trailing 1×ATR pe rest | 1002 | +0,141 | 4,92 | Mai bună ca baza pe ambele criterii; lane pe hârtie sizing 0 | [trailing](briefs/results/trailing-stop-2026-12-26.md) |
+| B | trailing 1×ATR de la intrare, fără țintă | 1002 | +0,078 | 2,70 | RESPINS (taie câștigătorii mari) | [trailing](briefs/results/trailing-stop-2026-12-26.md) |
+| Flip → lane DCA1HF | la țintă închizi și deschizi invers, stop dincolo de extrem +0,1×ATR, țintă originea | 1002 | +0,154 | 5,36 | Mai bun ca baza, profil de loterie (31/333 flip-uri câștigă); lane pe hârtie sizing 0 | [flip](briefs/results/flip-tp-2026-12-26.md) |
+
+Notă de contor: 81 numără variantele formale SEARCH (78) plus cele 3 de mai
+sus. Testele informale din 24–25 dec. (M1/MM/M2 + 12 variante, MSS extern ×2,
+stop-buffer ×2, SFP-pe-origine ×2 = 21) nu sunt în contorul formal; dacă s-ar
+număra tot ce s-a încercat după lotul 8, totalul ar fi 102.
 
 **Retrase:** PB6 (forward 1 din 18, −14,6R) și PB6X (9 din 63, −43,3R), pe 2026-12-25.
 
