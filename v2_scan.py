@@ -4,9 +4,11 @@ Două moduri:
 - RUN_ONCE=1: o singură trecere uscată de verificare (ca în fundația v2):
   lanțul complet pe date reale, rândurile de jurnal logate ca JSON, nimic
   trimis, nimic persistat în cloud.
-- Buclă (implicit): sistemul live v2. La fiecare 60s, în ferestrele de
-  sesiune, PB1 (SFP validat, parametri înghețați) e scanat pe simbolurile
-  validate; fiecare semnal se jurnalizează orb în jurnalul cloud (inclusiv
+- Buclă (implicit): sistemul live v2. PB1 (SFP pe DOGE/SOL) e OPRIT
+  implicit din 2026-12-27 (decizia lui Mihai, după PB1X); reactivare
+  doar explicită prin V2_PB1=1. Când e reactivat, la fiecare 60s, în
+  ferestrele de sesiune, e scanat pe simbolurile validate; fiecare
+  semnal se jurnalizează orb în jurnalul cloud (inclusiv
   cele suprimate de porți, cu motivul), resolverul v2 rezolvă rândurile
   deschise la prețuri executabile, iar alertele Telegram pleacă DOAR pentru
   semnale care trec porțile de risc ȘI au sizing > 0 din posteriorul
@@ -19,11 +21,10 @@ Fără credențiale (TG_TOKEN/TG_CHAT_ID/SIGNALS_URL/ALERTS_KEY lipsă) bucla
 rămâne uscată: jurnalul se acumulează în coada locală din stare, rezolvările
 se țin local pentru posterior, nicio scriere externă, exit 0 la oprire.
 
-Notă de coexistență: v1 (scanner.py) alertează SFP separat. Cât timp
-posteriorul PB1 nu are evidență forward, sizing-ul v2 e 0 și v2 nu
-alertează deloc — deci alertele duble v1+v2 nu pot apărea în faza de
-acumulare a evidenței. Când sizing-ul devine > 0, Mihai decide retragerea
-alertelor SFP v1 (V2_ALERTS=0 oprește alertele v2 oricând, jurnalul merge).
+Notă de coexistență: alertele SFP v1 (scanner.py) sunt oprite implicit
+din 2026-12-14 (SFP_ALERTS=0, PR #19, după PB1X), iar jurnalul PB1 v2
+e oprit implicit din 2026-12-27 (V2_PB1, decizia lui Mihai). Rândurile
+PB1 deja deschise se rezolvă în continuare în jurnal, silențios.
 """
 
 import json
@@ -64,6 +65,19 @@ def _env_int(name, default):
 def _symbols():
     raw = os.environ.get("V2_SYMBOLS", DEFAULT_SYMBOLS)
     return [s.strip().upper() for s in raw.split(",") if s.strip()]
+
+
+# Jurnalul PB1 (SFP pe DOGE/SOL, sizing 0) OPRIT 2026-12-27 (decizia lui
+# Mihai: „Oprește jurnalul PB1"). Motiv: PB1X a respins toate cele 12
+# simboluri după costuri (DOGE −0,484R, SOL −0,563R vs +0,29R validarea
+# veche); jurnalul forward nu mai poate promova nimic fără ipoteză nouă.
+# Alertele SFP erau deja oprite implicit din 2026-12-14 (SFP_ALERTS=0,
+# PR #19). Implicit OPRIT: fără detector, fără rânduri noi de jurnal.
+# Istoricul rămâne neatins; rândurile PB1 deja deschise se rezolvă în
+# continuare în jurnal, silențios. Codul SFP rămâne.
+# Reactivare: V2_PB1=1 în mediul workflow-ului — doar la decizia lui Mihai.
+def _pb1_enabled():
+    return os.environ.get("V2_PB1", "0") == "1"
 
 
 def _pb1_symbols():
@@ -143,6 +157,9 @@ def dry_pass():
                      f"regim={reg['regime']} (ADX {reg['adx']:.1f}, vol% {reg['vol_pctile']}), "
                      f"funding n={len(funding)} curent={frate} percentilă={fpct}")
 
+            if not _pb1_enabled():
+                log.info(f"{symbol}: jurnal PB1 oprit implicit (V2_PB1, decizia 2026-12-27) — fără scanare SFP")
+                continue
             if symbol not in sfp.ROUND_STEP:
                 log.info(f"{symbol}: în afara ROUND_STEP — PB1 nu rulează")
                 continue
@@ -1389,7 +1406,7 @@ def loop_iteration(state, now_ms, windows_mode="utc"):
     _prune(state, now_ms)
     _context_snapshot(state, _symbols(), now_ms)
     posteriors = _resolve_cycle(state)
-    n_new = _scan_pb1(state, now_ms, posteriors, windows_mode)
+    n_new = _scan_pb1(state, now_ms, posteriors, windows_mode) if _pb1_enabled() else 0
     if _pb6_enabled():
         n_new += _scan_pb6(state, now_ms, posteriors)
     if _pb6x_enabled():
@@ -1426,7 +1443,7 @@ def run_loop(now_fn=None, sleep_fn=None, max_iters=None):
         max_iters = _env_int("V2_LOOP_MAX_ITERS", 0)
     windows_mode = os.environ.get("V2_WINDOWS", "utc")
     state = journal2.load_state(_state_path())
-    log.info(f"v2_scan buclă: PB1={_pb1_symbols()} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} DCA1HX={len(_dcax_symbols()) if _dcax_enabled() else 'oprit'} DW3={len(_dw3_symbols()) if _dw3_enabled() else 'oprit'} DCA1HT={len(_dca1ht_symbols()) if _dca1ht_enabled() else 'oprit'} DCA1HF={len(_dca1hf_symbols()) if _dca1hf_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
+    log.info(f"v2_scan buclă: PB1={_pb1_symbols() if _pb1_enabled() else 'oprit'} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} DCA1HX={len(_dcax_symbols()) if _dcax_enabled() else 'oprit'} DW3={len(_dw3_symbols()) if _dw3_enabled() else 'oprit'} DCA1HT={len(_dca1ht_symbols()) if _dca1ht_enabled() else 'oprit'} DCA1HF={len(_dca1hf_symbols()) if _dca1hf_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
              f"PB6X={len(_pb6x_symbols()) if _pb6x_enabled() else 'oprit'} context={_symbols()} "
              f"interval={interval}s ferestre={windows_mode} "
              f"jurnal={'cloud' if journal2.journal_configured() else 'uscat (local)'} "

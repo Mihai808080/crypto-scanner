@@ -11,6 +11,22 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-27 — Jurnalul PB1 OPRIT (decizia lui Mihai)
+
+- Mihai, 2026-12-27: „Oprește jurnalul PB1". Motiv: PB1X a respins
+  toate cele 12 simboluri după costuri (DOGE −0,484R, SOL −0,563R vs
+  +0,29R validarea veche); jurnalul forward sizing 0 nu mai poate
+  promova nimic fără ipoteză nouă.
+- `V2_PB1` implicit **OFF**: fără detector SFP, fără rânduri noi de
+  jurnal. Istoricul păstrat; rândurile PB1 deja deschise se rezolvă în
+  continuare în jurnal, silențios. Codul SFP rămâne. Reactivare doar
+  prin `V2_PB1=1`, la decizia lui Mihai.
+- Alertele SFP erau deja oprite implicit din 2026-12-14
+  (`SFP_ALERTS=0`, PR #19) — verificat, neschimbat.
+- **Pentru Claude / Crypto Intel:** scoate PB1 din afișare la
+  următoarea versiune, dacă apare. Nu e publicat nimic acum.
+- DCA1H/DCA1HX/DW3/DCA1HT neatinse. Contorul rămâne **81**.
+
 ## 2026-12-27 — Corecturi după verificarea PR #57 (cererea lui Mihai)
 
 - **SEARCH nu e arhivat:** nota de arhivare scoasă din
@@ -93,7 +109,7 @@
 
   | Lane | Monede | Ce e | Alerte |
   |---|---|---|---|
-  | PB1 | DOGE, SOL | SFP | nu, doar jurnal |
+  | PB1 | DOGE, SOL | SFP — **jurnal OPRIT 2026-12-27** | nu |
   | DCA1H | 12 core | scara de bază, câștigător lot 6 | da |
   | DCA1HX | 38 extinse | aceeași scară, univers netestat | da |
   | DW3 | 12 core | ponderi 1/2/5, câștigător lot 8 | da |
@@ -102,7 +118,8 @@
 
   DCA1H, DW3 și DCA1HT tranzacționează **aceleași setup-uri**: nu sunt
   dovezi independente. PB6/PB6X retrase din 2026-12-25, DCA1HF retras
-  din 2026-12-27 (implicit oprit, rollback `V2_DCA1HF=1`).
+  din 2026-12-27 (implicit oprit, rollback `V2_DCA1HF=1`), jurnalul PB1
+  oprit din 2026-12-27 (implicit oprit, reactivare `V2_PB1=1`).
 - **Dovada:** DCA-1H trece corecția pe lot, dar nu pe cea cumulativă, deci
   eticheta rămâne „câștigător backtest, neconfirmat forward". Toate
   verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).

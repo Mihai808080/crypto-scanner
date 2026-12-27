@@ -18,7 +18,7 @@ din testul forward, pe hârtie.
 | DW3 | Aceeași scară, ponderi 1/2/5 | +0,162R (n=994) | [brief](briefs/DW3-lane.md) · [raport](search/results/lot-8.md) |
 | DCA1HT | DCA1H cu jumătate la țintă + trailing | +0,130R corectat 2026-12-27 (inițial +0,141R, greșit), pe date deja văzute | [raport](briefs/results/trailing-stop-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
 | DCA1HF | DCA1H cu flip la țintă — **RETRAS 2026-12-27, decizia lui Mihai** | +0,090R corectat 2026-12-27 (inițial +0,154R, greșit) — pierde față de bază (+0,120R); implicit oprit (V2_DCA1HF), fără detector/alerte/rânduri noi, istoricul păstrat, rândurile deschise se rezolvă silențios, rollback doar V2_DCA1HF=1 la decizia lui Mihai | [raport](briefs/results/flip-tp-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 27 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
-| PB1 | SFP pe DOGE și SOL, doar jurnal | vezi PB1X | [raport PB1X](briefs/results/PB1X-backtest-results.md) |
+| PB1 | SFP pe DOGE și SOL — **jurnal OPRIT 2026-12-27, decizia lui Mihai** (PB1X a respins toate simbolurile; alerte deja oprite din 2026-12-14) | vezi PB1X | implicit oprit (`V2_PB1`), fără detector/rânduri noi, istoricul păstrat, rândurile deschise se rezolvă silențios, reactivare doar `V2_PB1=1` la decizia lui Mihai · [raport PB1X](briefs/results/PB1X-backtest-results.md) |
 
 DCA1H, DW3 și DCA1HT folosesc aceleași setup-uri, deci nu sunt dovezi
 independente. DCA1HF (aceleași setup-uri) e retras din 2026-12-27.

@@ -77,7 +77,7 @@ class _LoopBase(unittest.TestCase):
     def setUp(self):
         self.state_path = tempfile.mktemp(suffix=".json")
         self.env = mock.patch.dict(os.environ, {
-            "V2_SYMBOLS": "DOGEUSDT", "V2_PB1_SYMBOLS": "DOGEUSDT",
+            "V2_SYMBOLS": "DOGEUSDT", "V2_PB1": "1", "V2_PB1_SYMBOLS": "DOGEUSDT",
             "SIGNALS_URL": "", "ALERTS_KEY": "", "TG_TOKEN": "", "TG_CHAT_ID": "",
         })
         self.env.start()
