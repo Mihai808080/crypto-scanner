@@ -11,6 +11,35 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-27 — Crypto Intel v32 PUBLICAT: numele de pe Telegram, DW3 + DCA1HT afișate, DCA1HF + PB1 ascunse
+
+Cu aprobarea lui Mihai (27 dec.), doar afișare — nicio regulă, niciun
+parametru, jurnalul neatins. Deploy Netlify `6b30cc5b1ad81247be455e28`.
+
+- **Nume:** peste tot în aplicație apar numele din alertele Telegram:
+  DCA bază (DCA1H), DCA 38 monede (DCA1HX), DCA ponderi mari (DW3), DCA
+  trailing (DCA1HT). În date, filtre și chei rămân codurile tehnice.
+- **Lane-uri afișate:** cele patru, pe hârtie, sizing 0. DW3 și DCA1HT
+  erau ignorate de aplicație până acum (lista albă avea doar DCA1H/DCA1HX);
+  au fost adăugate cu acordul lui Mihai. Pagina spune explicit că DCA bază,
+  ponderi mari și trailing folosesc aceleași setup-uri, deci nu sunt dovezi
+  independente.
+- **DCA trailing:** backtest afișat +0,130R cu nota „diferență nedistinctă
+  de bază" (+0,141R nu apare nicăieri).
+- **DCA1HF și PB1 ascunse la citire**, ca PB6/PB6X în v29: rândurile vechi,
+  deschise sau rezolvate, nu mai apar în niciun ecran. **Rezultatele forward
+  DCA1HF (nevalide) nu intră în nicio statistică sau total.**
+- M1/MM/M2 (MSS 8h) neschimbate: context, fără sizing, fără alerte.
+- Motivele de ieșire noi au text: `TP+TRAIL` „Jumătate la TP + trailing",
+  `TP+INVALID`, `NO_FILL`.
+
+Verificat în preview cu un jurnal de test (rânduri DCA1H, DCA1HX, DW3,
+DCA1HT, DCA1HF, PB1, PB6), pe desktop și 375×812: totalurile vin doar din
+cele patru lane-uri, nimic retras nu apare în Strategii, Alerte, Terminal
+sau HUD, fără erori noi în consolă. Live: `sw.js` v32, endpoint-urile 401
+fără cheie, verificatorul de alarme rulează în continuare la minut.
+Neverificat live: ecranele cu jurnalul real (cer cheia lui Mihai).
+
 ## 2026-12-27 — Nume clare pentru lane-uri în Telegram (cererea lui Mihai)
 
 - Mihai, 2026-12-27: numele lane-urilor din alarmele Telegram să fie
