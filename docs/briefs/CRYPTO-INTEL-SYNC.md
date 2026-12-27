@@ -11,6 +11,15 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-27 — Scripturi de reproductibilitate în repo (cerere Claude, aprobată de Mihai)
+
+- `backtests/exits20261226/`: `backtest_trailing.py`, `backtest_flip.py` +
+  pre-înregistrările din 26 dec. (variante A/B, flip) + README de rulare.
+- `backtests/m1mm2/`: `backtest_m1_mm_m2.py` (verificarea 24 dec.) + README.
+- Fără chei/date personale (repo public); căi relative; logica și cifrele
+  neschimbate. INDEX linkează scripturile lângă DCA1HT/DCA1HF.
+- Nicio schimbare de reguli, lane-uri sau Crypto Intel.
+
 ## Stare curentă (2026-12-27)
 
 - **Totul e pe hârtie, sizing 0.** Nimic nu e validat pentru capital real.
