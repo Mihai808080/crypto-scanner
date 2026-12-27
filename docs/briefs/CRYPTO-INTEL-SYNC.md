@@ -11,6 +11,30 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-27 — Corecturi după verificarea PR #57 (cererea lui Mihai)
+
+- **SEARCH nu e arhivat:** nota de arhivare scoasă din
+  `backtests/search/README.md` (program activ, DCA1H vine de acolo,
+  `python3 -m backtests.search.run` pornește — verificat prin import).
+  Nota rămâne doar în `backtests/search/mining/README.md` (zero
+  câștigători după Holm, comanda nu pornește din import circular).
+- **`trailing_exit` live corectat:** gap dincolo de trailing stop →
+  ieșire la open, ca în testul corectat; test dedicat long/short/fără
+  gap. `DCA1HT_LABEL` și comentariile: **+0,130R** (exact 0,13050R,
+  4,539 R/lună; prezentare trunchiată — prima corecție scria
+  +0,131/4,54 prin rotunjire, aceeași cifră). Rapoarte/INDEX/sync
+  aliniate.
+- **Rezultatele forward DCA1HF de până la oprire sunt NEVALIDE**
+  (stopul flip nu era verificat în bara țintei) — notat în INDEX și
+  aici; nu se folosesc în statistici/verdicturi.
+- **PB1X/PB3/PB4:** README-urile spun acum „nu a trecut testele", nu
+  „abandonată" — în repo nu există decizie de abandon a lui Mihai cu
+  dată pentru ele (PB1X: verdict 13 dec. PR #17, alerte SFP oprite
+  14 dec. PR #19; PB3 −0,269R; PB4 RESPINS +0,027R). PB6 rămâne RETRAS
+  prin decizia lui Mihai din 25 dec. (PR #48).
+- Contorul rămâne **81**. Lane-uri active: DCA1H, DCA1HX, DW3, DCA1HT
+  (doar `trailing_exit` + label corectate).
+
 ## 2026-12-27 — Lane DCA1HF RETRAS (decizia lui Mihai)
 
 - Mihai, 2026-12-27: „Oprește lane-ul flip DCA1HF", după corecția
@@ -36,13 +60,15 @@
   (`flip_exit`/`dca_replay` din journal2.py); **lane-ul DCA1HF NU a fost
   modificat — așteaptă decizia lui Mihai.**
 - **Trailing DCA1HT: diferență nedistinctă de zero.** Cu ieșirea la open
-  când bara deschide dincolo de stop: **+0,131R** (inițial +0,141R,
+  când bara deschide dincolo de stop: **+0,130R** (inițial +0,141R,
   greșit), diferență față de bază +0,010R, CI [−0,006; 0,026]. Lane
   nemodificat.
 - Rapoartele, INDEX și scripturile `backtests/exits20261226/` corectate;
   cifrele vechi păstrate marcate ca greșite. Contorul rămâne **81**.
-- **Strategii arhivate** (README-uri notate, cod păstrat, import circular
-  nereparat la cererea lui Mihai): PB1X, PB3, PB4, PB6, mining — verdicturi
+- **Strategii notate în README-uri** (cod păstrat, import circular
+  nereparat la cererea lui Mihai; formulare corectată în intrarea de
+  mai sus: PB1X/PB3/PB4 „nu a trecut testele", SEARCH activ, mining
+  arhivat): PB1X, PB3, PB4, PB6, mining — verdicturi
   în INDEX. PB5: sub-powered negativ, nepromovat; fără decizie explicită
   de abandon găsită în repo — README-ul lui NU e marcat arhivat.
 - Teste `test_comutator_V2_PB6_oprit` și `test_loop_iteration_ruleaza_dw3`

@@ -1,11 +1,11 @@
 # Backtest PB4 — volatility expansion după compresie
 
-> **ARHIVAT (notat 2026-12-27):** strategie abandonată — verdictul în
-> [`docs/INDEX.md`](../../docs/INDEX.md). Comanda de backtest nu mai
-> pornește: import circular `backtests/pb3/sim.py` → `journal2.py` →
-> `backtests/search/engine.py` → `backtests/pb3/sim.py`. Nereparat la
-> cererea lui Mihai. Codul rămâne în repo: scannerul live folosește
-> fișiere din `backtests/pb3` și `backtests/pb6`.
+> **Nu a trecut testele** (notat 2026-12-27): PB4 nu a trecut testele (+0,027R, n=393, RESPINS — costurile mănâncă edge-ul). Fără decizie de abandon a lui Mihai găsită în repo — formularea corectată 2026-12-27.
+> Verdictul în [`docs/INDEX.md`](../../docs/INDEX.md). Comanda de
+> backtest nu mai pornește: import circular `backtests/pb3/sim.py` →
+> `journal2.py` → `backtests/search/engine.py` → `backtests/pb3/sim.py`.
+> Nereparat la cererea lui Mihai. Codul rămâne în repo: scannerul live
+> folosește fișiere din `backtests/pb3` și `backtests/pb6`.
 
 
 Brief: `docs/briefs/PB4-backtest.md`. Rezultate: `docs/briefs/results/PB4-backtest-results.md`.

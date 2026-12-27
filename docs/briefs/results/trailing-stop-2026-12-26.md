@@ -1,11 +1,16 @@
 > **CORECȚIE 2026-12-27 (eroare găsită de Claude Code, verificată
 > independent de Muse):** la ieșirea trailing, dacă bara deschide
 > dincolo de stop, ieșirea corectă e la open, nu la nivelul stopului.
-> Varianta A corectată: **+0,131R** (4,54 R/lună, PF 1,30), diferență
+> Varianta A corectată: **+0,130R** (4,53 R/lună, PF 1,30), diferență
 > față de bază **+0,010R, CI95 [−0,006; 0,026]** — nedistinctă de zero.
 > Cifrele de mai jos pentru A (+0,141R, diferență +0,021R cu CI excluzând
-> zero) sunt GREȘITE și rămân doar ca istoric. Varianta B neschimbată
-> (+0,078R, RESPINS). Lane-ul DCA1HT nemodificat. Contorul rămâne 81.
+> zero) sunt GREȘITE și rămân doar ca istoric. Cifra exactă reprodusă
+> din scriptul din repo: expectancy 0,13050R, 4,539 R/lună — prezentată
+> +0,130R / 4,53 (trunchiere la 3 zecimale; rotunjirea obișnuită ar da
+> +0,131 / 4,54, cum scria prima corecție — aceeași cifră, altă
+> prezentare). Varianta B neschimbată (+0,078R, RESPINS).
+> `trailing_exit` live corectat la fel (gap → open, test dedicat) în
+> PR-ul de corecturi din 27 dec. Contorul rămâne 81.
 
 # Trailing stop DCA-1H — raport 2026-12-26
 

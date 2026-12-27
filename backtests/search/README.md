@@ -1,11 +1,9 @@
 # SEARCH — program de căutare sistematică (lotul 1)
 
-> **ARHIVAT (notat 2026-12-27):** strategie abandonată — verdictul în
-> [`docs/INDEX.md`](../../docs/INDEX.md). Comanda de backtest nu mai
-> pornește: import circular `backtests/pb3/sim.py` → `journal2.py` →
-> `backtests/search/engine.py` → `backtests/pb3/sim.py`. Nereparat la
-> cererea lui Mihai. Codul rămâne în repo: scannerul live folosește
-> fișiere din `backtests/pb3` și `backtests/pb6`.
+> **Program ACTIV** (corectat 2026-12-27): SEARCH nu e arhivat — DCA1H
+> vine de aici, iar `python3 -m backtests.search.run` pornește. Nota de
+> arhivare e valabilă doar pentru subprogramul
+> [`mining/`](mining/README.md) (strategii publice, zero câștigători).
 
 
 Brief: `docs/briefs/SEARCH-program.md`. Registru: `docs/search/registry.md` / `registry.json`. Raport: `docs/search/results/lot-1.md`.

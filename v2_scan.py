@@ -900,8 +900,9 @@ def _dw3_charts_enabled():
 
 
 # Lane DCA1HT: aceeași scară ca DCA1H pe aceleași 12 monede, ieșire varianta A
-# (jumătate la țintă + trailing 1×ATR pe rest; test 2026-12-26: +0,141R,
-# 4,92 R/lună vs baza +0,120R / 4,19) — exploratoriu, pe hârtie, era 2026-12-26.
+# (jumătate la țintă + trailing 1×ATR pe rest; test 2026-12-26 corectat
+# 2026-12-27: +0,130R, 4,53 R/lună vs baza +0,120R / 4,19; inițial
+# +0,141R/4,92, greșit) — exploratoriu, pe hârtie, era 2026-12-26.
 def _dca1ht_enabled():
     return os.environ.get("V2_DCA1HT", "1") == "1"
 
@@ -976,7 +977,7 @@ def _dca_lane_charts_enabled(playbook):
 DW3_LABEL = ("DW3 EXPLORATORIU — ponderi 1/2/5, câștigător lot 8 pe date suprapuse, "
              "neconfirmat forward; sizing 0")
 DCA1HT_LABEL = ("DCA1HT EXPLORATORIU — jumătate la țintă + trailing 1×ATR pe rest, "
-                "test 2026-12-26 +0,141R pe date deja văzute, neconfirmat forward; sizing 0")
+                "test 2026-12-26 corectat +0,130R pe date deja văzute, neconfirmat forward; sizing 0")
 DCA1HF_LABEL = ("DCA1HF EXPLORATORIU — flip la TP (închidere la țintă + invers aceeași "
                 "mărime), test 2026-12-26 +0,154R pe date deja văzute, profil loterie "
                 "31/333 flip-uri câștigătoare, neconfirmat forward; sizing 0")

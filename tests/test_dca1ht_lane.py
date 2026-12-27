@@ -1,6 +1,6 @@
 """Lane DCA1HT (varianta A trailing, era 2026-12-26): jumătate la țintă +
 trailing 1×ATR14(semnal) pe rest, exact ca în testul din 2026-12-26
-(+0,141R, 4,92 R/lună vs baza DCA-1H +0,120R / 4,19 pe 1002 setup-uri OOS).
+(+0,130R corectat 2026-12-27, 4,53 R/lună vs baza DCA-1H +0,120R / 4,19 pe 1002 setup-uri OOS).
 Paper, sizing 0, core-12, rollback V2_DCA1HT=0."""
 import os
 import unittest
@@ -48,6 +48,22 @@ class TrailingExitTest(unittest.TestCase):
                 bar(1, 98.0, 99, 97, 98.5)]
         ex = journal2.trailing_exit(1, bars, 0, tp=110.0, origin=100.0, trail_dist=2.0)
         self.assertEqual((ex["reason"], ex["px"], ex["idx"]), ("TP+INVALID", 98.0, 1))
+
+    def test_gap_dincolo_de_stop_iese_la_open(self):
+        # Corecție 2026-12-27: bara deschide dincolo de trailing stop ->
+        # ieșire la open (mai rău decât stopul), nu la nivelul stopului,
+        # ca în testul corectat. Long: trail=108, open=105 -> px=105.
+        bars = [bar(0, 105, 106, 104, 105.5)]
+        ex = journal2.trailing_exit(1, bars, 0, tp=110.0, origin=100.0, trail_dist=2.0)
+        self.assertEqual((ex["reason"], ex["px"]), ("TP+TRAIL", 105.0))
+        # Short simetric: trail=92, open=95 -> px=95.
+        bars = [bar(0, 95, 96, 94, 94.5)]
+        ex = journal2.trailing_exit(-1, bars, 0, tp=90.0, origin=100.0, trail_dist=2.0)
+        self.assertEqual((ex["reason"], ex["px"]), ("TP+TRAIL", 95.0))
+        # Fără gap (open în favoare, low atinge trail-ul) -> px = trail.
+        bars = [bar(0, 109, 110, 107.5, 109.5)]
+        ex = journal2.trailing_exit(1, bars, 0, tp=110.0, origin=100.0, trail_dist=2.0)
+        self.assertEqual((ex["reason"], ex["px"]), ("TP+TRAIL", 108.0))
 
     def test_deschis_la_finalul_barelor_ramane_deschis(self):
         bars = [bar(0, 110, 112, 109.5, 111), bar(1, 111, 113, 110.5, 112)]

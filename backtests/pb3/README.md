@@ -1,11 +1,11 @@
 # Backtest PB3 — range mean-reversion cu sweep
 
-> **ARHIVAT (notat 2026-12-27):** strategie abandonată — verdictul în
-> [`docs/INDEX.md`](../../docs/INDEX.md). Comanda de backtest nu mai
-> pornește: import circular `backtests/pb3/sim.py` → `journal2.py` →
-> `backtests/search/engine.py` → `backtests/pb3/sim.py`. Nereparat la
-> cererea lui Mihai. Codul rămâne în repo: scannerul live folosește
-> fișiere din `backtests/pb3` și `backtests/pb6`.
+> **Nu a trecut testele** (notat 2026-12-27): PB3 nu a trecut testele (−0,269R, n=674, sub-powered cu efect negativ clar). Fără decizie de abandon a lui Mihai găsită în repo — formularea corectată 2026-12-27.
+> Verdictul în [`docs/INDEX.md`](../../docs/INDEX.md). Comanda de
+> backtest nu mai pornește: import circular `backtests/pb3/sim.py` →
+> `journal2.py` → `backtests/search/engine.py` → `backtests/pb3/sim.py`.
+> Nereparat la cererea lui Mihai. Codul rămâne în repo: scannerul live
+> folosește fișiere din `backtests/pb3` și `backtests/pb6`.
 
 
 Brief: `docs/briefs/PB3-backtest.md`. Rezultate: `docs/briefs/results/PB3-backtest-results.md`.

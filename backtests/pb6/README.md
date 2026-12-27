@@ -1,6 +1,6 @@
 # Backtest PB6 — Donchian HTF breakout cu filtru EMA200
 
-> **ARHIVAT (notat 2026-12-27):** strategie abandonată — verdictul în
+> **ARHIVAT / RETRAS (decizia lui Mihai, 2026-12-25, PR #48):** lane-urile PB6/PB6X oprite complet — verdictul în
 > [`docs/INDEX.md`](../../docs/INDEX.md). Comanda de backtest nu mai
 > pornește: import circular `backtests/pb3/sim.py` → `journal2.py` →
 > `backtests/search/engine.py` → `backtests/pb3/sim.py`. Nereparat la

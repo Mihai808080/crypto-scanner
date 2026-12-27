@@ -265,7 +265,8 @@ DW3_PARAMS = dict(DCA_PARAMS, ladder_levels=[list(x) for x in DW3_LADDER_LEVELS]
 # rămâne cu trailing stop 1×ATR14(1h la bara de semnal, distanță fixă) de la
 # extremul favorabil post-țintă, activ din bara următoare, urcă doar în
 # favoare; invalidarea rămâne activă; fără cap SUPERSEDED după țintă.
-# Rezultat test: +0,141R, 4,92 R/lună vs baza +0,120R / 4,19 R/lună.
+# Rezultat test corectat 2026-12-27: +0,130R, 4,53 R/lună vs baza +0,120R / 4,19 R/lună
+# (inițial +0,141R/4,92, greșit — gap dincolo de stop ieșea la nivelul stopului).
 DCA1HT_SYMBOLS = list(DCA_SYMBOLS)
 DCA1HT_TP_FRAC = 0.5
 DCA1HT_TRAIL_ATR_MULT = 1.0

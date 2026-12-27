@@ -1,11 +1,11 @@
 # Backtest PB1X — extinderea SFP pe 12 monede, long și short
 
-> **ARHIVAT (notat 2026-12-27):** strategie abandonată — verdictul în
-> [`docs/INDEX.md`](../../docs/INDEX.md). Comanda de backtest nu mai
-> pornește: import circular `backtests/pb3/sim.py` → `journal2.py` →
-> `backtests/search/engine.py` → `backtests/pb3/sim.py`. Nereparat la
-> cererea lui Mihai. Codul rămâne în repo: scannerul live folosește
-> fișiere din `backtests/pb3` și `backtests/pb6`.
+> **Nu a trecut testele** (notat 2026-12-27): PB1X nu a trecut testele (13 dec. 2026, PR #17: niciun simbol acceptat, −0,547R pe univers; alertele SFP oprite 14 dec., PR #19). Fără decizie de abandon a lui Mihai găsită în repo — formularea corectată 2026-12-27.
+> Verdictul în [`docs/INDEX.md`](../../docs/INDEX.md). Comanda de
+> backtest nu mai pornește: import circular `backtests/pb3/sim.py` →
+> `journal2.py` → `backtests/search/engine.py` → `backtests/pb3/sim.py`.
+> Nereparat la cererea lui Mihai. Codul rămâne în repo: scannerul live
+> folosește fișiere din `backtests/pb3` și `backtests/pb6`.
 
 
 Brief: `docs/briefs/PB1X-backtest.md` (pre-înregistrare: `docs/playbooks/PB1X.md`).
