@@ -7,11 +7,10 @@ Scripturile și pre-înregistrările testelor din 26 decembrie 2026, pe aceleaș
 
 - `variante-preregistrate-2026-12-26.md` — regulile A/B, scrise înainte de rulare.
 - `backtest_trailing.py` — A: jumătate la țintă + trailing 1×ATR pe rest
-  (+0,141R, 4,92 R/lună → lane DCA1HT); B: trailing de la intrare, fără țintă
+  (+0,130R corectat 2026-12-27, 4,53 R/lună → lane DCA1HT; inițial +0,141R/4,92, greșit); B: trailing de la intrare, fără țintă
   (+0,078R, 2,70 R/lună, respins).
 - `varianta-preregistrata-2026-12-26.md` — regula flip, scrisă înainte de rulare.
-- `backtest_flip.py` — flip la TP (+0,154R, 5,36 R/lună, profil de loterie
-  31/333 → lane DCA1HF).
+- `backtest_flip.py` — flip la TP (+0,090R corectat 2026-12-27, pierde față de bază → lane DCA1HF RETRAS; inițial +0,154R/5,36, greșit).
 
 ## Cum se rulează
 

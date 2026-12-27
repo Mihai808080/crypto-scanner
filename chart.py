@@ -9,6 +9,8 @@ import io
 import logging
 from datetime import datetime, timezone
 
+import lane_names
+
 log = logging.getLogger(__name__)
 
 
@@ -196,9 +198,13 @@ def render_dca_chart(bars, row, kind="armed", fills=None):
         ax.grid(color="#263238", lw=0.4)
         arrow = "LONG" if d == 1 else "SHORT"
         _pb = row.get("playbook") or "DCA1H"
-        _tag = ("câștigător backtest, neconfirmat forward" if _pb == "DCA1H"
-                else "univers extins, netestat în backtest")
-        title = f"{_pb} EXPLORATORIU — {_tag} (sizing 0)\n{row['sym']} {arrow}"
+        _tag = {"DCA1H": "câștigător backtest, neconfirmat forward",
+                "DCA1HX": "univers extins, netestat în backtest",
+                "DW3": "ponderi 1/2/5, neconfirmat forward",
+                "DCA1HT": "jumătate la țintă + trailing, neconfirmat forward",
+                }.get(_pb, "neconfirmat forward")
+        title = (f"{lane_names.lane_display_name(_pb)} EXPLORATORIU — {_tag} (sizing 0)\n"
+                 f"{row['sym']} {arrow}")
         if kind == "exit" and row.get("rMultiple") is not None:
             title += f" · ieșire {row.get('exitReason')} {row['rMultiple']:+.3f}R"
         ax.set_title(title, color="#ffffff", fontsize=10, fontweight="bold", loc="left")

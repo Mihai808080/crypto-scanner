@@ -239,7 +239,7 @@ class TestDw3Mesaje(unittest.TestCase):
 
     def test_armare_eticheta_onesta(self):
         msg = v2_scan.build_dca_armed_message(self.row, self.post, "exploratory", "DW3")
-        self.assertIn("DW3 EXPLORATORIU — ponderi 1/2/5, câștigător lot 8 pe date suprapuse, "
+        self.assertIn("DCA ponderi mari (DW3) EXPLORATORIU — ponderi 1/2/5, câștigător lot 8 pe date suprapuse, "
                       "neconfirmat forward; sizing 0", msg)
         self.assertIn("E3 · 0,786 (5u)", msg)
         self.assertIn("E2 · 0,618 (2u)", msg)
@@ -248,7 +248,7 @@ class TestDw3Mesaje(unittest.TestCase):
     def test_iesire_din_8u(self):
         msg = v2_scan.build_dca_exit_message(self.out, self.post, "exploratory", "DW3")
         self.assertIn("8u umplute din 8u", msg)
-        self.assertIn("DW3 EXPLORATORIU — ieșire", msg)
+        self.assertIn("DCA ponderi mari (DW3) EXPLORATORIU — ieșire", msg)
 
 
 class TestDw3Scan(unittest.TestCase):
@@ -284,7 +284,7 @@ class TestDw3Scan(unittest.TestCase):
         self.assertEqual([w for _, w in rows[0]["context"]["ladder"]], [1, 2, 5])
         armed = [t for t in sent if "MSS 1h" in t]
         self.assertEqual(len(armed), 1)
-        self.assertIn("DW3 EXPLORATORIU", armed[0])
+        self.assertIn("DCA ponderi mari (DW3) EXPLORATORIU", armed[0])
         self.assertIn(f"{rows[0]['id']}:armed", state["dw3_alerted"])
         self.assertEqual(state["dca_alerted"], {})
         self.assertEqual(state["dca_seen"], {})
@@ -362,8 +362,8 @@ class TestParitateArmari30Zile(unittest.TestCase):
         # aceleași alerte de armare, câte una pe lane pentru fiecare setup nesuprimat
         armed = [t for _k, t in sent if "MSS 1h" in t]
         n_ok = sum(1 for r in rep["rows"] if not r["suppress"])
-        self.assertEqual(sum(1 for t in armed if "DCA1H EXPLORATORIU" in t), n_ok)
-        self.assertEqual(sum(1 for t in armed if "DW3 EXPLORATORIU" in t), n_ok)
+        self.assertEqual(sum(1 for t in armed if "DCA bază (DCA1H) EXPLORATORIU" in t), n_ok)
+        self.assertEqual(sum(1 for t in armed if "DCA ponderi mari (DW3) EXPLORATORIU" in t), n_ok)
         # R-ul diferă pe scările cu umplere la E3 (ponderea 5 vs 3)
         filled = [r for r in rep["rows"] if r["filled"]]
         self.assertTrue(filled)

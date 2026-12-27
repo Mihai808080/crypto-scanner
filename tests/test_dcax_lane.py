@@ -57,7 +57,7 @@ class TestDcaxScan(unittest.TestCase):
         state, n, sent = self._scan()
         rows = [r for r in state["pending_rows"] if r.get("playbook") == "DCA1HX"]
         self.assertGreaterEqual(len(rows), 1)
-        self.assertTrue(any("DCA1HX EXPLORATORIU" in t for t in sent))
+        self.assertTrue(any("DCA 38 monede (DCA1HX) EXPLORATORIU" in t for t in sent))
         self.assertTrue(any("NETESTATĂ pe acest univers" in t for t in sent))
         self.assertFalse(any(r.get("playbook") == "DCA1H" for r in state["pending_rows"]))
 

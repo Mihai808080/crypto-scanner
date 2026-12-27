@@ -435,6 +435,8 @@ def trailing_exit(d, bars1h, start_idx, tp, origin, trail_dist):
     barele anterioare) se verifică ÎNAINTE de actualizarea extremului cu
     bara curentă (conservator); apoi invalidarea (închidere dincolo de
     origine → ieșire la open-ul barei următoare). Urcă doar în favoare.
+    Gap dincolo de trailing stop: ieșire la open-ul barei (corecție
+    2026-12-27, ca în testul corectat).
     Întoarce dict de ieșire sau None dacă restul e încă deschis la finalul
     barelor disponibile (live: fără PERIOD_END — poziția rămâne deschisă).
     """
@@ -443,8 +445,11 @@ def trailing_exit(d, bars1h, start_idx, tp, origin, trail_dist):
         b = bars1h[m]
         trail = extreme - d * trail_dist
         if (b["l"] <= trail) if d == 1 else (b["h"] >= trail):
-            return {"reason": "TP+TRAIL", "px": trail, "idx": m,
-                    "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
+            # Gap: bara deschide dincolo de stop -> ieșire la open, ca în
+            # testul corectat 2026-12-27 (nu la nivelul stopului).
+            gap = (b["o"] < trail) if d == 1 else (b["o"] > trail)
+            return {"reason": "TP+TRAIL", "px": b["o"] if gap else trail,
+                    "idx": m, "ts": b["t"] + DCA_H1_MS, "kind": "taker"}
         if origin is not None and ((b["c"] < origin) if d == 1 else (b["c"] > origin)):
             if m + 1 < len(bars1h):
                 return {"reason": "TP+INVALID", "px": bars1h[m + 1]["o"], "idx": m + 1,

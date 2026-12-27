@@ -46,8 +46,9 @@ SFP_SYMBOLS = [
 # Alertele SFP (Playbook 1) sunt OPRITE implicit din 14 decembrie 2026:
 # backtestul PB1X (12 simboluri x 36 luni, costuri complete) a contrazis
 # validarea originala (DOGE -0,484R vs +0,29R) - decizia lui Mihai.
-# SFP continua sa fie jurnalizat in v2 (PB1, sizing 0), fara alerte.
-# Reactivare: SFP_ALERTS=1.
+# Jurnalul PB1 din v2 e oprit implicit din 27 decembrie 2026 (V2_PB1,
+# decizia lui Mihai, dupa PB1X); istoricul ramane, randurile deschise se
+# rezolva silentios. Reactivare alerte: SFP_ALERTS=1 (doar la decizia lui).
 SFP_ALERTS = os.environ.get("SFP_ALERTS", "0") == "1"
 # RUN_ONCE=1 → o singură trecere apoi ieși (pentru cron / GitHub Actions).
 # Gol/0 → bucla clasică while-True (pentru rulare pe server always-on / local).

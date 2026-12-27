@@ -11,6 +11,66 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-27 — Nume clare pentru lane-uri în Telegram (cererea lui Mihai)
+
+- Mihai, 2026-12-27: numele lane-urilor din alarmele Telegram să fie
+  clare, ca la primire să înțeleagă ce face fiecare strategie.
+  Redenumire doar de afișare (codul tehnic rămâne în jurnal/rapoarte,
+  în paranteze lângă numele clar); reguli/parametri neschimbați:
+  - `DCA1H` → **DCA bază (DCA1H)** — strategia de bază, țintă la
+    extremul piciorului.
+  - `DCA1HX` → **DCA 38 monede (DCA1HX)** — aceeași, univers extins,
+    netestată.
+  - `DW3` → **DCA ponderi mari (DW3)** — ponderi 1/2/5.
+  - `DCA1HT` → **DCA trailing (DCA1HT)** — jumătate la țintă, restul
+    trailing.
+- Fiecare mesaj Telegram de lane (armare/umplere/ieșire/status) și
+  titlul graficului arată numele clar + o linie scurtă ce face
+  strategia (`lane_names.py`).
+- **Pentru Claude / Crypto Intel:** folosește aceleași nume clare în
+  afișare la următoarea versiune. Nu e publicat nimic acum.
+- Contorul rămâne **81**.
+
+## 2026-12-27 — Jurnalul PB1 OPRIT (decizia lui Mihai)
+
+- Mihai, 2026-12-27: „Oprește jurnalul PB1". Motiv: PB1X a respins
+  toate cele 12 simboluri după costuri (DOGE −0,484R, SOL −0,563R vs
+  +0,29R validarea veche); jurnalul forward sizing 0 nu mai poate
+  promova nimic fără ipoteză nouă.
+- `V2_PB1` implicit **OFF**: fără detector SFP, fără rânduri noi de
+  jurnal. Istoricul păstrat; rândurile PB1 deja deschise se rezolvă în
+  continuare în jurnal, silențios. Codul SFP rămâne. Reactivare doar
+  prin `V2_PB1=1`, la decizia lui Mihai.
+- Alertele SFP erau deja oprite implicit din 2026-12-14
+  (`SFP_ALERTS=0`, PR #19) — verificat, neschimbat.
+- **Pentru Claude / Crypto Intel:** scoate PB1 din afișare la
+  următoarea versiune, dacă apare. Nu e publicat nimic acum.
+- DCA1H/DCA1HX/DW3/DCA1HT neatinse. Contorul rămâne **81**.
+
+## 2026-12-27 — Corecturi după verificarea PR #57 (cererea lui Mihai)
+
+- **SEARCH nu e arhivat:** nota de arhivare scoasă din
+  `backtests/search/README.md` (program activ, DCA1H vine de acolo,
+  `python3 -m backtests.search.run` pornește — verificat prin import).
+  Nota rămâne doar în `backtests/search/mining/README.md` (zero
+  câștigători după Holm, comanda nu pornește din import circular).
+- **`trailing_exit` live corectat:** gap dincolo de trailing stop →
+  ieșire la open, ca în testul corectat; test dedicat long/short/fără
+  gap. `DCA1HT_LABEL` și comentariile: **+0,130R** (exact 0,13050R,
+  4,539 R/lună; prezentare trunchiată — prima corecție scria
+  +0,131/4,54 prin rotunjire, aceeași cifră). Rapoarte/INDEX/sync
+  aliniate.
+- **Rezultatele forward DCA1HF de până la oprire sunt NEVALIDE**
+  (stopul flip nu era verificat în bara țintei) — notat în INDEX și
+  aici; nu se folosesc în statistici/verdicturi.
+- **PB1X/PB3/PB4:** README-urile spun acum „nu a trecut testele", nu
+  „abandonată" — în repo nu există decizie de abandon a lui Mihai cu
+  dată pentru ele (PB1X: verdict 13 dec. PR #17, alerte SFP oprite
+  14 dec. PR #19; PB3 −0,269R; PB4 RESPINS +0,027R). PB6 rămâne RETRAS
+  prin decizia lui Mihai din 25 dec. (PR #48).
+- Contorul rămâne **81**. Lane-uri active: DCA1H, DCA1HX, DW3, DCA1HT
+  (doar `trailing_exit` + label corectate).
+
 ## 2026-12-27 — Lane DCA1HF RETRAS (decizia lui Mihai)
 
 - Mihai, 2026-12-27: „Oprește lane-ul flip DCA1HF", după corecția
@@ -36,13 +96,15 @@
   (`flip_exit`/`dca_replay` din journal2.py); **lane-ul DCA1HF NU a fost
   modificat — așteaptă decizia lui Mihai.**
 - **Trailing DCA1HT: diferență nedistinctă de zero.** Cu ieșirea la open
-  când bara deschide dincolo de stop: **+0,131R** (inițial +0,141R,
+  când bara deschide dincolo de stop: **+0,130R** (inițial +0,141R,
   greșit), diferență față de bază +0,010R, CI [−0,006; 0,026]. Lane
   nemodificat.
 - Rapoartele, INDEX și scripturile `backtests/exits20261226/` corectate;
   cifrele vechi păstrate marcate ca greșite. Contorul rămâne **81**.
-- **Strategii arhivate** (README-uri notate, cod păstrat, import circular
-  nereparat la cererea lui Mihai): PB1X, PB3, PB4, PB6, mining — verdicturi
+- **Strategii notate în README-uri** (cod păstrat, import circular
+  nereparat la cererea lui Mihai; formulare corectată în intrarea de
+  mai sus: PB1X/PB3/PB4 „nu a trecut testele", SEARCH activ, mining
+  arhivat): PB1X, PB3, PB4, PB6, mining — verdicturi
   în INDEX. PB5: sub-powered negativ, nepromovat; fără decizie explicită
   de abandon găsită în repo — README-ul lui NU e marcat arhivat.
 - Teste `test_comutator_V2_PB6_oprit` și `test_loop_iteration_ruleaza_dw3`
@@ -67,16 +129,17 @@
 
   | Lane | Monede | Ce e | Alerte |
   |---|---|---|---|
-  | PB1 | DOGE, SOL | SFP | nu, doar jurnal |
-  | DCA1H | 12 core | scara de bază, câștigător lot 6 | da |
-  | DCA1HX | 38 extinse | aceeași scară, univers netestat | da |
-  | DW3 | 12 core | ponderi 1/2/5, câștigător lot 8 | da |
-  | DCA1HT | 12 core | jumătate la țintă + trailing 1×ATR | da |
+  | PB1 | DOGE, SOL | SFP — **jurnal OPRIT 2026-12-27** | nu |
+  | DCA bază (DCA1H) | 12 core | scara de bază, câștigător lot 6 | da |
+  | DCA 38 monede (DCA1HX) | 38 extinse | aceeași scară, univers netestat | da |
+  | DCA ponderi mari (DW3) | 12 core | ponderi 1/2/5, câștigător lot 8 | da |
+  | DCA trailing (DCA1HT) | 12 core | jumătate la țintă + trailing 1×ATR | da |
   | DCA1HF | 12 core | flip la Take Profit — **RETRAS 2026-12-27** | nu |
 
   DCA1H, DW3 și DCA1HT tranzacționează **aceleași setup-uri**: nu sunt
   dovezi independente. PB6/PB6X retrase din 2026-12-25, DCA1HF retras
-  din 2026-12-27 (implicit oprit, rollback `V2_DCA1HF=1`).
+  din 2026-12-27 (implicit oprit, rollback `V2_DCA1HF=1`), jurnalul PB1
+  oprit din 2026-12-27 (implicit oprit, reactivare `V2_PB1=1`).
 - **Dovada:** DCA-1H trece corecția pe lot, dar nu pe cea cumulativă, deci
   eticheta rămâne „câștigător backtest, neconfirmat forward". Toate
   verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
