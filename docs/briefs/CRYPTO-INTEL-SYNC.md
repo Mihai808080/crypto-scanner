@@ -11,6 +11,21 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-27 — Lane DCA1HF RETRAS (decizia lui Mihai)
+
+- Mihai, 2026-12-27: „Oprește lane-ul flip DCA1HF", după corecția
+  testului (flip **+0,090R** pierde față de baza DCA1H **+0,120R**;
+  inițial +0,154R, greșit — vezi intrarea de corecție de mai jos).
+- Retragere ca la PB6 (PR #48): `V2_DCA1HF` implicit **OFF**, fără
+  detector, fără alerte Telegram, fără rânduri noi de jurnal. Istoricul
+  păstrat; rândurile DCA1HF deja deschise se rezolvă în continuare în
+  jurnal, silențios (fără alerte de ieșire). Codul flip
+  (`flip_exit`/`dca_replay` din journal2.py) rămâne, marcat retras.
+  Rollback doar prin `V2_DCA1HF=1`, la decizia lui Mihai.
+- **Pentru Claude / Crypto Intel:** scoate DCA1HF din afișare la
+  următoarea versiune (ca PB6/PB6X în v29). Nu e publicat nimic acum.
+- DCA1H/DCA1HX/DW3/DCA1HT neatinse. Contorul rămâne **81**.
+
 ## 2026-12-27 — Corecție flip/trailing + strategii arhivate (verificare Claude Code, confirmată de Muse)
 
 - **Flip DCA1HF: verdictul se inversează.** Stopul flip era verificat
@@ -57,10 +72,11 @@
   | DCA1HX | 38 extinse | aceeași scară, univers netestat | da |
   | DW3 | 12 core | ponderi 1/2/5, câștigător lot 8 | da |
   | DCA1HT | 12 core | jumătate la țintă + trailing 1×ATR | da |
-  | DCA1HF | 12 core | flip la Take Profit | da |
+  | DCA1HF | 12 core | flip la Take Profit — **RETRAS 2026-12-27** | nu |
 
-  DCA1H, DW3, DCA1HT și DCA1HF tranzacționează **aceleași setup-uri**: nu
-  sunt patru dovezi independente. PB6 / PB6X sunt retrase din 2026-12-25.
+  DCA1H, DW3 și DCA1HT tranzacționează **aceleași setup-uri**: nu sunt
+  dovezi independente. PB6/PB6X retrase din 2026-12-25, DCA1HF retras
+  din 2026-12-27 (implicit oprit, rollback `V2_DCA1HF=1`).
 - **Dovada:** DCA-1H trece corecția pe lot, dar nu pe cea cumulativă, deci
   eticheta rămâne „câștigător backtest, neconfirmat forward". Toate
   verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
