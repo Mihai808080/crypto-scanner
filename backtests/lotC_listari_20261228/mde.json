@@ -1,0 +1,10 @@
+{
+ "listings_eligible": 308,
+ "listing_months_G": 63,
+ "skipped_liquidity": 4,
+ "listed_before_2020_03": 8,
+ "mde_sigma0.5_deff2_a05": 0.11287908522147416,
+ "mde_sigma0.5_deff2_cum94": 0.17348436350735313,
+ "mde_sigma0.7_deff2_a05": 0.15803071931006382,
+ "mde_sigma0.7_deff2_cum94": 0.24287810891029438
+}
