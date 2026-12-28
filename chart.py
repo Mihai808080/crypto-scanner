@@ -202,7 +202,7 @@ def render_dca_chart(bars, row, kind="armed", fills=None):
                 "DCA1HX": "univers extins, netestat în backtest",
                 "DW3": "ponderi 1/2/5, neconfirmat forward",
                 "DCA1HT": "jumătate la țintă + trailing, neconfirmat forward",
-                "DCA1HM": "filtru lună ±3z, exploratoriu, neconfirmat forward",
+                "DCA1HM": "filtru lună ±3z, RETRAS 2026-12-28",
                 }.get(_pb, "neconfirmat forward")
         title = (f"{lane_names.lane_display_name(_pb)} EXPLORATORIU — {_tag} (sizing 0)\n"
                  f"{row['sym']} {arrow}")

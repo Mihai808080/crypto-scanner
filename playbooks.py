@@ -297,6 +297,9 @@ DCA1HF_FLIP_STOP_ATR_MULT = 0.1
 # de la luna nouă de referință 2000-01-06 18:14 UTC, perioadă sinodică
 # 29,530588853 zile. Setup-urile în afara ferestrei se jurnalizează
 # SUPPRESSED cu motivul „moon_window" (nu intră în posterior/alerte).
+# RETRAS 2026-12-28 (decizia lui Mihai): nu s-a replicat pe istoricul
+# nevăzut 2020–2023 (docs/briefs/results/lunar-2026-12-28.md); implicit
+# oprit în v2_scan (V2_DCA1HM=0), codul rămâne pentru istoric/rollback.
 DCA1HM_SYMBOLS = list(DCA_SYMBOLS)
 MOON_SYNODIC_DAYS = 29.530588853
 MOON_REF_NEW_TS = datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc).timestamp()

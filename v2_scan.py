@@ -376,11 +376,11 @@ def _resolve_cycle(state):
         post = posteriors.get(lane) or measure.PlaybookPosterior()
         _pb6_send_exit_alerts(state, resolved, post, measure.promotion_status(post),
                               lane=lane, prefix=prefix)
-    # Alerte de ieșire DCA1HF doar dacă lane-ul e reactivat explicit
-    # (retragere 2026-12-27); rezolvarea în jurnal continuă oricum, mai sus.
+    # Alerte de ieșire DCA1HF / DCA1HM doar dacă lane-ul e reactivat explicit
+    # (retragere 2026-12-27 / 2026-12-28); rezolvarea în jurnal continuă oricum, mai sus.
     for lane, prefix, enabled in (("DCA1H", "dca", True), ("DCA1HX", "dcax", True),
                                   ("DW3", "dw3", True), ("DCA1HT", "dca1ht", True),
-                                  ("DCA1HM", "dca1hm", True),
+                                  ("DCA1HM", "dca1hm", _dca1hm_enabled()),
                                   ("DCA1HF", "dca1hf", _dca1hf_enabled())):
         if not enabled:
             continue
@@ -978,9 +978,14 @@ def _dca1hf_charts_enabled():
 # setup acceptat doar dacă declanșatorul MSS e în ±3 zile de lună plină
 # (long) / lună nouă (short). Backtest n=201, +0,445R, 3,10 R/lună,
 # p=0,000087, trece Holm cumulat m=84, dar R/lună sub bază — exploratoriu,
-# pe hârtie, era 2026-12-28, decizia lui Mihai. Rollback: V2_DCA1HM=0.
+# pe hârtie, era 2026-12-28, decizia lui Mihai.
+# RETRAS 2026-12-28 (decizia lui Mihai): pe istoricul nevăzut 2020–2023
+# filtrul nu se replică (lot lunar P1: diferență +0,009R, p=0,92; P2 pe preț:
+# semn opus). Implicit OPRIT: fără detector, alerte sau rânduri noi; istoricul
+# rămâne, rândurile deschise se rezolvă silențios. Rollback: V2_DCA1HM=1,
+# doar la decizia lui Mihai.
 def _dca1hm_enabled():
-    return os.environ.get("V2_DCA1HM", "1") == "1"
+    return os.environ.get("V2_DCA1HM", "0") == "1"
 
 
 def _dca1hm_symbols():
