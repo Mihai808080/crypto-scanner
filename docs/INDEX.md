@@ -2,7 +2,7 @@
 
 Actualizat: 2026-12-28. Cifrele sunt copiate din rapoarte, care rămân sursa adevărului.
 
-**Pe scurt:** 84 de variante numărate (78 după lotul 8 + 3 variante de ieșire pe 2026-12-26 + 3 variante de calendar pe 2026-12-28). Nimic nu e validat pentru bani reali.
+**Pe scurt:** 86 de variante numărate (78 după lotul 8 + 3 variante de ieșire pe 2026-12-26 + 3 variante de calendar pe 2026-12-28 + 2 variante lunare pe istoric nevăzut pe 2026-12-28). Nimic nu e validat pentru bani reali.
 Singurele care trec porțile și corecția pe lot sunt scările DCA pe 1h: DCA-1H,
 DW1, DW2 și DW3. Niciuna nu trece corecția cumulativă. Confirmarea vine doar
 din testul forward, pe hârtie.
@@ -31,6 +31,22 @@ DCA1HF (aceleași setup-uri) e retras din 2026-12-27.
 **Rezultatele forward DCA1HF de până la oprire (27 dec. 2026) sunt
 NEVALIDE** — stopul flip nu era verificat în bara țintei (aceeași eroare
 ca în testul inițial); nu se folosesc în nicio statistică sau verdict.
+
+## Lot lunar pe istoric nevăzut — 2026-12-28 (2 variante; contor 84 → 86)
+
+Replicarea V2 pe date pe care nu le-a văzut nimeni, aprobată de Mihai.
+Pre-înregistrare publicată înainte de rulare (commit `ff560d3`).
+
+| Variantă | Ce | Rezultat | p | Verdict |
+|---|---|---|---:|---|
+| P1 | V2 identic pe DCA-1H, 2020-01 → 2023-12 (n=1429, V2 283) | diferența V2 − complement +0,009R, CI [−0,174; +0,192] | 0,92 | **RESPINS** — efectul din 2024–2026 (+0,40R) e exclus |
+| P2 | luna pe preț, coș daily, 78 de cicluri 2017–2023 | D −1,4% pe ciclu (semn opus) | 0,42 | **RESPINS** |
+
+Informativ: baza DCA-1H pe istoricul nevăzut a dat +0,057R, CI [−0,007; +0,121],
+p=0,08. Semnul se păstrează, dar efectul e la jumătate față de lotul 6.
+Recomandare: oprirea lane-ului DCA lună (DCA1HM); decizia e a lui Mihai.
+Raport: [lunar](briefs/results/lunar-2026-12-28.md) · script +
+pre-înregistrare: [`backtests/lunar20261228/`](../backtests/lunar20261228/).
 
 ## Filtru de calendar DCA-1H — 2026-12-28 (3 variante; contor 81 → 84)
 
