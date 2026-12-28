@@ -1,8 +1,8 @@
 # Index — ce s-a testat și ce a ieșit
 
-Actualizat: 2026-12-27. Cifrele sunt copiate din rapoarte, care rămân sursa adevărului.
+Actualizat: 2026-12-28. Cifrele sunt copiate din rapoarte, care rămân sursa adevărului.
 
-**Pe scurt:** 81 de variante numărate (78 după lotul 8 + 3 variante de ieșire testate pe 2026-12-26: trailing A, trailing B, flip la TP). Nimic nu e validat pentru bani reali.
+**Pe scurt:** 84 de variante numărate (78 după lotul 8 + 3 variante de ieșire pe 2026-12-26 + 3 variante de calendar pe 2026-12-28). Nimic nu e validat pentru bani reali.
 Singurele care trec porțile și corecția pe lot sunt scările DCA pe 1h: DCA-1H,
 DW1, DW2 și DW3. Niciuna nu trece corecția cumulativă. Confirmarea vine doar
 din testul forward, pe hârtie.
@@ -30,6 +30,24 @@ independente. DCA1HF (aceleași setup-uri) e retras din 2026-12-27.
 NEVALIDE** — stopul flip nu era verificat în bara țintei (aceeași eroare
 ca în testul inițial); nu se folosesc în nicio statistică sau verdict.
 
+## Filtru de calendar DCA-1H — 2026-12-28 (3 variante; contor 81 → 84)
+
+Ideea din videoclipul Trade Travel Chill (primele 12 zile ale lunii +
+cicluri lunare), aprobată de Mihai, pre-înregistrată înainte de rezultate.
+Aceleași 1002 setup-uri OOS ca baza (+0,120R, 4,19 R/lună); filtrele sunt
+submulțimi după declanșatorul MSS (UTC). Criteriu de câștigător declarat:
+bate baza pe expectancy ȘI pe R/lună după Holm m=3.
+
+| Variantă | Filtru | n | Expectancy | R/lună | p | Verdict |
+|---|---|---:|---:|---:|---:|---|
+| V1 | zilele 1–12 ale lunii | 349 | +0,215R | 2,60 | 0,0099 | Nu câștigător (R/lună sub bază); diferența vs complement nedistinctă de zero |
+| V2 | ±3 zile lună plină (long) / nouă (short) | 201 | +0,445R | 3,10 | 0,000087 | Nu câștigător după criteriu (R/lună sub bază), dar trece Holm cumulat m=84; 74% din ΣR cu 20% din trade-uri; lane exploratoriu doar la decizia lui Mihai |
+| V3 | V1 ∩ V2 | 74 | +0,618R | 1,59 | 0,0015 | Nu câștigător (R/lună sub bază); n mic, sub-putere |
+
+Raport: [calendar](briefs/results/calendar-2026-12-28.md) · script +
+pre-înregistrare: [`backtests/calendar20261228/`](../backtests/calendar20261228/).
+Niciun lane nou fără decizia lui Mihai.
+
 ## Variante de ieșire DCA-1H — 2026-12-26 (3 variante; contor 78 → 81)
 
 Aceleași 1002 setup-uri OOS ca lotul 6, baza reprodusă exact (+0,120R,
@@ -41,10 +59,10 @@ Aceleași 1002 setup-uri OOS ca lotul 6, baza reprodusă exact (+0,120R,
 | B | trailing 1×ATR de la intrare, fără țintă | 1002 | +0,078 | 2,70 | RESPINS (taie câștigătorii mari) | [trailing](briefs/results/trailing-stop-2026-12-26.md) |
 | Flip → lane DCA1HF | la țintă închizi și deschizi invers, stop dincolo de extrem +0,1×ATR, țintă originea | 1002 | +0,090 | 3,13 | Corectat 2026-12-27 (stop verificat și în bara țintei; inițial +0,154/5,36, greșit): pierde față de bază (+0,120R), 5/333 flip-uri câștigă; **lane RETRAS 2026-12-27, decizia lui Mihai** (implicit oprit, rollback V2_DCA1HF=1) | [flip](briefs/results/flip-tp-2026-12-26.md) |
 
-Notă de contor: 81 numără variantele formale SEARCH (78) plus cele 3 de mai
-sus. Testele informale din 24–25 dec. (M1/MM/M2 + 12 variante, MSS extern ×2,
+Notă de contor: 84 numără variantele formale SEARCH (78) plus 3 variante de
+ieșire (26 dec.) și 3 de calendar (28 dec.). Testele informale din 24–25 dec. (M1/MM/M2 + 12 variante, MSS extern ×2,
 stop-buffer ×2, SFP-pe-origine ×2 = 21) nu sunt în contorul formal; dacă s-ar
-număra tot ce s-a încercat după lotul 8, totalul ar fi 102.
+număra tot ce s-a încercat după lotul 8, totalul ar fi 105.
 
 Reproductibilitate: scripturile și pre-înregistrările din 26 dec. sunt în
 [`backtests/exits20261226/`](../backtests/exits20261226/README.md); verificarea
