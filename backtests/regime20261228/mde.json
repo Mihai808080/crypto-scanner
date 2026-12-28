@@ -1,0 +1,21 @@
+{
+ "n_unseen": 1429,
+ "purged": 1,
+ "n_oos": 1002,
+ "P3": {
+  "unseen_kept": 691,
+  "unseen_excl": 738,
+  "oos_kept": 465,
+  "mde_diff_a05": 0.16402417953872625,
+  "mde_diff_holm_lot": 0.18050155050112832,
+  "mde_diff_holm_cum88": 0.25104839303626786
+ },
+ "P4": {
+  "unseen_kept": 758,
+  "unseen_excl": 671,
+  "oos_kept": 521,
+  "mde_diff_a05": 0.16424010566131858,
+  "mde_diff_holm_lot": 0.18073916790626465,
+  "mde_diff_holm_cum88": 0.25137888032322636
+ }
+}
