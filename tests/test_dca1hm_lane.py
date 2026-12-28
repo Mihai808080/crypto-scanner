@@ -2,7 +2,7 @@
 core-12 cu filtru calendar V2 — setup acceptat doar ±3 zile de lună plină
 (long) / lună nouă (short), exact ca testul pre-înregistrat 2026-12-28
 (n=201, +0,445R, 3,10 R/lună, Holm cumulat m=84 trece; exploratoriu).
-Paper, sizing 0, rollback V2_DCA1HM=0."""
+Paper, sizing 0. RETRAS 2026-12-28 (decizia lui Mihai, P1/P2 respinse): implicit oprit, rollback doar V2_DCA1HM=1."""
 import importlib.util
 import os
 import unittest
@@ -61,10 +61,13 @@ class LaneWiringTest(unittest.TestCase):
         self.assertIn("lună plină", lane_names.lane_description("DCA1HM"))
 
     def test_rollback_env(self):
-        with mock.patch.dict(os.environ, {"V2_DCA1HM": "0"}):
-            self.assertFalse(v2_scan._dca1hm_enabled())
+        # Retras 2026-12-28: implicit oprit; reactivare doar explicit =1.
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("V2_DCA1HM", None)
+            self.assertFalse(v2_scan._dca1hm_enabled())
+        with mock.patch.dict(os.environ, {"V2_DCA1HM": "0"}):
+            self.assertFalse(v2_scan._dca1hm_enabled())
+        with mock.patch.dict(os.environ, {"V2_DCA1HM": "1"}):
             self.assertTrue(v2_scan._dca1hm_enabled())
 
     def test_mesaj_armare_etichetat_luna(self):

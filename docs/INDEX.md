@@ -2,7 +2,7 @@
 
 Actualizat: 2026-12-28. Cifrele sunt copiate din rapoarte, care rămân sursa adevărului.
 
-**Pe scurt:** 84 de variante numărate (78 după lotul 8 + 3 variante de ieșire pe 2026-12-26 + 3 variante de calendar pe 2026-12-28). Nimic nu e validat pentru bani reali.
+**Pe scurt:** 86 de variante numărate (78 după lotul 8 + 3 variante de ieșire pe 2026-12-26 + 3 variante de calendar pe 2026-12-28 + P1/P2 lunare pe istoric nevăzut pe 2026-12-28, respinse — raport în PR #63). Nimic nu e validat pentru bani reali.
 Singurele care trec porțile și corecția pe lot sunt scările DCA pe 1h: DCA-1H,
 DW1, DW2 și DW3. Niciuna nu trece corecția cumulativă. Confirmarea vine doar
 din testul forward, pe hârtie.
@@ -21,13 +21,13 @@ jurnal/rapoarte.
 | DCA 38 monede (DCA1HX) | Aceeași scară, 38 de monede | netestat pe acest univers | [brief](briefs/DCA1HX-lane.md) |
 | DCA ponderi mari (DW3) | Aceeași scară, ponderi 1/2/5 | +0,162R (n=994) | [brief](briefs/DW3-lane.md) · [raport](search/results/lot-8.md) |
 | DCA trailing (DCA1HT) | DCA1H cu jumătate la țintă + trailing | +0,130R corectat 2026-12-27 (inițial +0,141R, greșit), pe date deja văzute | [raport](briefs/results/trailing-stop-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 26 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
-| DCA lună (DCA1HM) | DCA1H doar ±3 zile de lună plină (long) / lună nouă (short) — exploratoriu, era 2026-12-28, decizia lui Mihai | +0,445R (n=201), 3,10 R/lună, p=0,000087, trece Holm cumulat m=84; R/lună sub bază, nu câștigător după criteriu | [raport](briefs/results/calendar-2026-12-28.md) · [script + pre-înregistrare](../backtests/calendar20261228/) · [sync, 28 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
+| DCA lună (DCA1HM) | DCA1H doar ±3 zile de lună plină (long) / lună nouă (short) — **RETRAS 2026-12-28, decizia lui Mihai**, după respingerea P1/P2 pe istoric nevăzut (P1 2020–2023: în fereastră +0,064R vs în afară +0,055R, p=0,91; P2 2017–2023: efect invers, p=0,38; contor 86, raport PR #63) | +0,445R pe 2024–2026 (n=201) — selecție pe date văzute, nu efect real; implicit oprit (V2_DCA1HM), fără detector/alerte/rânduri noi, istoricul păstrat, rândurile deschise se rezolvă silențios, rollback doar V2_DCA1HM=1 la decizia lui Mihai | [raport](briefs/results/calendar-2026-12-28.md) · [script + pre-înregistrare](../backtests/calendar20261228/) · [sync, 28 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
 | DCA1HF | DCA1H cu flip la țintă — **RETRAS 2026-12-27, decizia lui Mihai** | +0,090R corectat 2026-12-27 (inițial +0,154R, greșit) — pierde față de bază (+0,120R); implicit oprit (V2_DCA1HF), fără detector/alerte/rânduri noi, istoricul păstrat, rândurile deschise se rezolvă silențios, rollback doar V2_DCA1HF=1 la decizia lui Mihai | [raport](briefs/results/flip-tp-2026-12-26.md) · [script + pre-înregistrare](../backtests/exits20261226/) · [sync, 27 dec.](briefs/CRYPTO-INTEL-SYNC.md) |
 | PB1 | SFP pe DOGE și SOL — **jurnal OPRIT 2026-12-27, decizia lui Mihai** (PB1X a respins toate simbolurile; alerte deja oprite din 2026-12-14) | vezi PB1X | implicit oprit (`V2_PB1`), fără detector/rânduri noi, istoricul păstrat, rândurile deschise se rezolvă silențios, reactivare doar `V2_PB1=1` la decizia lui Mihai · [raport PB1X](briefs/results/PB1X-backtest-results.md) |
 
-DCA1H, DW3, DCA1HT și DCA1HM folosesc aceleași setup-uri (DCA1HM e o
-submulțime filtrată pe calendar), deci nu sunt dovezi independente.
-DCA1HF (aceleași setup-uri) e retras din 2026-12-27.
+DCA1H, DW3 și DCA1HT folosesc aceleași setup-uri, deci nu sunt dovezi
+independente. DCA1HF (aceleași setup-uri) e retras din 2026-12-27;
+DCA1HM (submulțime filtrată pe calendar) e retras din 2026-12-28.
 **Rezultatele forward DCA1HF de până la oprire (27 dec. 2026) sunt
 NEVALIDE** — stopul flip nu era verificat în bara țintei (aceeași eroare
 ca în testul inițial); nu se folosesc în nicio statistică sau verdict.
@@ -43,7 +43,7 @@ bate baza pe expectancy ȘI pe R/lună după Holm m=3.
 | Variantă | Filtru | n | Expectancy | R/lună | p | Verdict |
 |---|---|---:|---:|---:|---:|---|
 | V1 | zilele 1–12 ale lunii | 349 | +0,215R | 2,60 | 0,0099 | Nu câștigător (R/lună sub bază); diferența vs complement nedistinctă de zero |
-| V2 | ±3 zile lună plină (long) / nouă (short) | 201 | +0,445R | 3,10 | 0,000087 | Nu câștigător după criteriu (R/lună sub bază), dar trece Holm cumulat m=84; 74% din ΣR cu 20% din trade-uri; **lane exploratoriu DCA1HM aprobat de Mihai 2026-12-28, pe hârtie sizing 0, era 2026-12-28, rollback V2_DCA1HM=0** |
+| V2 | ±3 zile lună plină (long) / nouă (short) | 201 | +0,445R | 3,10 | 0,000087 | Nu câștigător după criteriu (R/lună sub bază), dar trece Holm cumulat m=84; 74% din ΣR cu 20% din trade-uri; **lane exploratoriu DCA1HM aprobat de Mihai 2026-12-28, apoi RETRAS tot pe 2026-12-28 după P1/P2 respinse pe istoric nevăzut; implicit oprit, rollback doar V2_DCA1HM=1** |
 | V3 | V1 ∩ V2 | 74 | +0,618R | 1,59 | 0,0015 | Nu câștigător (R/lună sub bază); n mic, sub-putere |
 
 Raport: [calendar](briefs/results/calendar-2026-12-28.md) · script +
