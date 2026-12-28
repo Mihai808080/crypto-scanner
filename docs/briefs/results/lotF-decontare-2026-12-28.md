@@ -51,3 +51,40 @@ nu se poate testa tot pe jumătatea A.
 - O rulez **o singură dată** pe seiful B, care nu a fost folosit pentru
   nicio ipoteză F.
 - **Contor 95 → 96.**
+
+---
+
+## F3 pe SEIF — rezultat (contor 95 → 96)
+**Pre-înregistrare:** `preinregistrare-F3.md`, publicată în commit `3f58477`
+(13:28 CET), înainte de rulare.
+- Rezultatele brute sunt în `results_F3_seif.json`.
+
+**Verdict: NU e câștigător.** Trece 3 din cele 4 criterii și pică la coadă.
+
+| | n | brut | net | CI net 95% (G=988 zile) | p | ani net > 0 | fără top 5% |
+|---|---:|---:|---:|---|---:|---|---:|
+| **F3 pe seif** | 4.264 | +0,60% (p=1×10⁻⁹) | **+0,25%** | [+0,06%; +0,45%] | **0,011** | **7/7** | **−0,37%** ✗ |
+
+**Criteriile:**
+- p < 0,05: da.
+- Null: depășit 100% (null −0,36%).
+- Anii: 7 din 7 pozitivi.
+- **Fără top 5%: −0,37%. Pică.**
+- Holm cumulat m=96: nu trece.
+
+**Ce înseamnă:**
+- **Revenirea brută se confirmă pe date nevăzute** (+0,60% față de +0,67% pe
+  A). E un fenomen real.
+- **Profitul net vine din câteva mișcări mari.** Fără ele, costul de ~0,35%
+  câștigă. Cu costuri dublate, media e −0,10%.
+- **Descriptiv:**
+  - 87% din evenimente sunt cu funding foarte negativ, adică shorturi
+    aglomerate (squeeze) urmate de short după decontare;
+  - pe lichiditate: sub $10 mil netul e −0,25%; între $10–50 mil e +0,45%;
+    între $50–200 mil e +0,68%; peste $200 mil e +0,95% (n=331).
+- **Benzile de lichiditate s-au văzut acum și pe seif.** Un filtru „≥ $10 mil”
+  ar fi ales după rezultate pe ambele jumătăți, deci **nu se mai poate
+  confirma pe istoric**. Singurul test cinstit care a rămas ar fi forward, pe
+  hârtie. **Nu-l propun ca lane**: criteriile pre-înregistrate au picat.
+
+**Familia F (decontarea funding-ului) e închisă pe istoric.**
