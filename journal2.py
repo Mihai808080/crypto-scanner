@@ -412,7 +412,7 @@ PENDING_MAX = 5000       # plafon coadă de livrare (rânduri)
 # -------------------------------------------------------------------------------------------------- DCA1H
 DCA_H1_MS = 3600 * 1000
 # Lane-urile cu scară DCA rezolvate de resolve_dca_row (ponderile vin din context.ladder)
-DCA_PLAYBOOKS = ("DCA1H", "DCA1HX", "DW3", "DCA1HT", "DCA1HF")
+DCA_PLAYBOOKS = ("DCA1H", "DCA1HX", "DW3", "DCA1HT", "DCA1HF", "DCA1HM")
 DCA_PARAMS = {"retrace": 0.786, "pivot_k_ctx": 3, "pivot_k_trig": 2, "min_leg_atr": 1.0,
               "stop_buf_atr": 0.1, "expiry_bars": 1000000, "min_idx": 300,
               "entry_mode": "ladder786", "limit_bars": 1000000}
@@ -969,6 +969,10 @@ def default_state():
         "dca1hf_retry": {},
         "dca1hf_status": {},
         "dca1hf_alerted": {},      # dedupe alerte DCA1HF (armed/fill/flip/exit)
+        "dca1hm_seen": {},         # ca dca_seen, pentru lane-ul DCA1HM (lună)
+        "dca1hm_retry": {},
+        "dca1hm_status": {},
+        "dca1hm_alerted": {},      # dedupe alerte DCA1HM
     }
 
 
