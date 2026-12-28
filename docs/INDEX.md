@@ -176,6 +176,14 @@ Atenție: M01–M17 de aici sunt altceva decât M1–M6 din lotul 1.
 | M16 | VWAP reclaim | 1h | 4776 | −0,070 | RESPINS |
 | M17 | EMA20/50 + Heikin Ashi | 5m | 32055 | −0,224 | RESPINS |
 
+## Destinație alerte Telegram
+
+Din 2026-12-28 (decizia lui Mihai): alertele lane-urilor și Smart Money merg
+doar în grupul Telegram „Crypto Intel" (Mihai + prietenul lui), nu în chatul
+privat. Codul citește `TG_GROUP_CHAT_ID` cu prioritate, fallback `TG_CHAT_ID`
+(secrete GitHub; ID-ul grupului nu se scrie în repo). Alarmele personale de
+preț rămân private, separate, în Netlify.
+
 ## Alte documente
 
 - [`CLAUDE.md`](../CLAUDE.md) — regulile de lucru.

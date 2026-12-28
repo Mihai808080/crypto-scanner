@@ -26,7 +26,10 @@ log = logging.getLogger("confluence")
 # CONFIG — citit din variabile de mediu (Railway Settings → Variables)
 # ─────────────────────────────────────────────
 TG_TOKEN = os.environ.get("TG_TOKEN", "")
-TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "")
+# Alertele lane-uri + Smart Money merg în grupul Telegram „Crypto Intel"
+# (decizia lui Mihai, 2026-12-28): TG_GROUP_CHAT_ID are prioritate;
+# fallback TG_CHAT_ID. Alarmele personale de preț sunt separate (Netlify).
+TG_CHAT_ID = os.environ.get("TG_GROUP_CHAT_ID", "") or os.environ.get("TG_CHAT_ID", "")
 MIN_SCORE = int(os.environ.get("MIN_SCORE", "80"))  # prag pe scara nouă post-Markov (7a)
 # Timeframe de EXECUȚIE. Implicit 4h: costul per trade e 0.03 R vs 0.16 R pe 15m,
 # singura schimbare cu efect măsurat asupra rentabilității. 15m rămâne opțiune

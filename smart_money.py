@@ -90,7 +90,10 @@ CONFIG = {
     "branch": os.environ.get("SM_BRANCH", "smartmoney-data"),
 }
 TG_TOKEN = os.environ.get("TG_TOKEN", "")
-TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "")
+# Alertele lane-uri + Smart Money merg în grupul Telegram „Crypto Intel"
+# (decizia lui Mihai, 2026-12-28): TG_GROUP_CHAT_ID are prioritate;
+# fallback TG_CHAT_ID. Alarmele personale de preț sunt separate (Netlify).
+TG_CHAT_ID = os.environ.get("TG_GROUP_CHAT_ID", "") or os.environ.get("TG_CHAT_ID", "")
 
 S = requests.Session()
 S.headers["User-Agent"] = "crypto-scanner-smart-money/1.0"
