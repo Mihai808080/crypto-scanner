@@ -32,6 +32,18 @@ DCA1HM (submulțime filtrată pe calendar) e retras din 2026-12-28.
 NEVALIDE** — stopul flip nu era verificat în bara țintei (aceeași eroare
 ca în testul inițial); nu se folosesc în nicio statistică sau verdict.
 
+## N1: M1 + lățimea pieței — 2026-12-28 (1 variantă; contor 88 → 89)
+
+Notă: contorul 86 → 88 vine din lotul P3+P4 (PR #66), încă nemerge-uit la data acestui raport.
+
+| Variantă | Ce testează | Rezultat decisiv (12 monede 2020–2023 + 32 monede nevăzute) | Verdict | Fișiere |
+|---|---|---|---|---|
+| N1 | M1 neschimbat, păstrat doar în acord cu lățimea pieței (cota din 12 monede peste EMA50 daily > 0,5 long / < 0,5 short) | păstrate +0,267R vs excluse +0,304R; diferență −0,037R [−0,262; +0,187], p=0,74 (MDE 0,187R); excluse ΣR +214R | **RESPINS** | [raport](briefs/results/n1-m1-latime-2026-12-28.md) · [script + pre-înregistrare](../backtests/n1m1_20261228/) |
+
+Descriptiv, fără vot (nu e test pre-înregistrat): M1 de bază pe cele 32 de monede nevăzute =
++0,270R [+0,169; +0,370], n=2.120, toți anii 2020–2026 pozitivi, 28/32 monede pozitive.
+Indiciu de replicare, nu verdict; testul formal al lui M1 e o decizie a lui Mihai.
+
 ## Filtru de calendar DCA-1H — 2026-12-28 (3 variante; contor 81 → 84)
 
 Ideea din videoclipul Trade Travel Chill (primele 12 zile ale lunii +
