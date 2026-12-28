@@ -1,0 +1,89 @@
+{
+ "P1": {
+  "eval_start": {
+   "BTCUSDT": 1577836800000,
+   "ETHUSDT": 1577836800000,
+   "SOLUSDT": 1608638400000,
+   "DOGEUSDT": 1577836800000,
+   "XRPUSDT": 1577836800000,
+   "ADAUSDT": 1577836800000,
+   "LINKUSDT": 1577836800000,
+   "AVAXUSDT": 1612267200000,
+   "DOTUSDT": 1609300800000,
+   "NEARUSDT": 1614168000000,
+   "ARBUSDT": 1691092800000,
+   "LTCUSDT": 1577836800000
+  },
+  "src": {
+   "BTCUSDT": "binance_spot",
+   "ETHUSDT": "binance_spot",
+   "SOLUSDT": "binance_spot",
+   "DOGEUSDT": "binance_spot",
+   "XRPUSDT": "binance_spot",
+   "ADAUSDT": "binance_spot",
+   "LINKUSDT": "binance_spot",
+   "AVAXUSDT": "binance_spot",
+   "DOTUSDT": "binance_spot",
+   "NEARUSDT": "binance_spot",
+   "ARBUSDT": "mexc_fallback+binance_spot",
+   "LTCUSDT": "binance_spot"
+  },
+  "sym_months": {
+   "BTCUSDT": 47.408624229979466,
+   "ETHUSDT": 47.408624229979466,
+   "SOLUSDT": 35.696098562628336,
+   "DOGEUSDT": 47.408624229979466,
+   "XRPUSDT": 47.408624229979466,
+   "ADAUSDT": 47.408624229979466,
+   "LINKUSDT": 47.408624229979466,
+   "AVAXUSDT": 34.31622176591376,
+   "DOTUSDT": 35.44421629021218,
+   "NEARUSDT": 33.59342915811088,
+   "ARBUSDT": 4.342231348391513,
+   "LTCUSDT": 47.408624229979466
+  },
+  "n_expected": 1377.4241347581371,
+  "n_v2_expected": 275.48482695162744,
+  "mde_diff_alpha05": 0.20872051073236633,
+  "mde_diff_holm_lot": 0.22968793939118323,
+  "mde_diff_holm_cum86": 0.31899552250431845,
+  "mde_v2_mean_alpha05": 0.1868497914050091
+ },
+ "P2": {
+  "sd7": 0.12204687952115115,
+  "sd_D": 0.17260035226412712,
+  "n_cycles": 78,
+  "src": {
+   "BTCUSDT": "binance_spot",
+   "ETHUSDT": "binance_spot",
+   "SOLUSDT": "binance_spot",
+   "DOGEUSDT": "binance_spot",
+   "XRPUSDT": "binance_spot",
+   "ADAUSDT": "binance_spot",
+   "LINKUSDT": "binance_spot",
+   "AVAXUSDT": "binance_spot",
+   "DOTUSDT": "binance_spot",
+   "NEARUSDT": "binance_spot",
+   "ARBUSDT": "binance_spot",
+   "LTCUSDT": "binance_spot"
+  },
+  "first_day": {
+   "BTCUSDT": 1502928000000,
+   "ETHUSDT": 1502928000000,
+   "SOLUSDT": 1597104000000,
+   "DOGEUSDT": 1562284800000,
+   "XRPUSDT": 1525392000000,
+   "ADAUSDT": 1523923200000,
+   "LINKUSDT": 1547596800000,
+   "AVAXUSDT": 1600732800000,
+   "DOTUSDT": 1597708800000,
+   "NEARUSDT": 1602633600000,
+   "ARBUSDT": 1679529600000,
+   "LTCUSDT": 1513123200000
+  },
+  "mde_D_alpha05": 0.054751776328985514,
+  "mde_D_holm_lot": 0.060251973506988514,
+  "mde_D_holm_cum86": 0.08367922940021782
+ },
+ "LOT6_START": 1702512000000
+}
