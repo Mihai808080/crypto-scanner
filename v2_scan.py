@@ -380,6 +380,7 @@ def _resolve_cycle(state):
     # (retragere 2026-12-27); rezolvarea în jurnal continuă oricum, mai sus.
     for lane, prefix, enabled in (("DCA1H", "dca", True), ("DCA1HX", "dcax", True),
                                   ("DW3", "dw3", True), ("DCA1HT", "dca1ht", True),
+                                  ("DCA1HM", "dca1hm", True),
                                   ("DCA1HF", "dca1hf", _dca1hf_enabled())):
         if not enabled:
             continue
@@ -972,9 +973,36 @@ def _dca1hf_charts_enabled():
     return os.environ.get("V2_DCA1HF_CHARTS", "1") == "1"
 
 
+# Lane DCA1HM „DCA lună": aceeași scară ca DCA1H pe aceleași 12 monede,
+# filtru de calendar V2 (test 2026-12-28 pre-înregistrat, contor 84):
+# setup acceptat doar dacă declanșatorul MSS e în ±3 zile de lună plină
+# (long) / lună nouă (short). Backtest n=201, +0,445R, 3,10 R/lună,
+# p=0,000087, trece Holm cumulat m=84, dar R/lună sub bază — exploratoriu,
+# pe hârtie, era 2026-12-28, decizia lui Mihai. Rollback: V2_DCA1HM=0.
+def _dca1hm_enabled():
+    return os.environ.get("V2_DCA1HM", "1") == "1"
+
+
+def _dca1hm_symbols():
+    raw = os.environ.get("V2_DCA1HM_SYMBOLS")
+    if raw:
+        return [s.strip().upper() for s in raw.split(",") if s.strip()]
+    return list(playbooks.DCA1HM_SYMBOLS)
+
+
+def _dca1hm_alerts_enabled():
+    return _alerts_enabled() and os.environ.get("V2_DCA1HM_ALERTS", "1") == "1"
+
+
+def _dca1hm_charts_enabled():
+    return os.environ.get("V2_DCA1HM_CHARTS", "1") == "1"
+
+
 def _dca_lane_alerts_enabled(playbook):
     if playbook == "DCA1HF":
         return _dca1hf_alerts_enabled()
+    if playbook == "DCA1HM":
+        return _dca1hm_alerts_enabled()
     if playbook == "DCA1HT":
         return _dca1ht_alerts_enabled()
     if playbook == "DW3":
@@ -985,6 +1013,8 @@ def _dca_lane_alerts_enabled(playbook):
 def _dca_lane_charts_enabled(playbook):
     if playbook == "DCA1HF":
         return _dca1hf_charts_enabled()
+    if playbook == "DCA1HM":
+        return _dca1hm_charts_enabled()
     if playbook == "DCA1HT":
         return _dca1ht_charts_enabled()
     if playbook == "DW3":
@@ -996,6 +1026,9 @@ DW3_LABEL = ("DCA ponderi mari (DW3) EXPLORATORIU — ponderi 1/2/5, câștigăt
              "neconfirmat forward; sizing 0")
 DCA1HT_LABEL = ("DCA trailing (DCA1HT) EXPLORATORIU — jumătate la țintă + trailing 1×ATR pe rest, "
                 "test 2026-12-26 corectat +0,130R pe date deja văzute, neconfirmat forward; sizing 0")
+DCA1HM_LABEL = ("DCA lună (DCA1HM) EXPLORATORIU — doar ±3 zile de lună plină (long) / lună nouă "
+                "(short), test calendar 2026-12-28 +0,445R (n=201) dar R/lună sub bază, "
+                "neconfirmat forward; sizing 0")
 DCA1HF_LABEL = ("DCA1HF EXPLORATORIU — flip la TP (închidere la țintă + invers aceeași "
                 "mărime), test 2026-12-26 +0,154R pe date deja văzute, profil loterie "
                 "31/333 flip-uri câștigătoare, neconfirmat forward; sizing 0")
@@ -1021,6 +1054,9 @@ def build_dca_armed_message(row, posterior, status, playbook="DCA1H"):
     elif playbook == "DCA1HT":
         head = f"📋 <b>DCA trailing (DCA1HT) EXPLORATORIU — scară Fibonacci 1h + trailing</b> · {row['sym']} {arrow}"
         warn = f"⚠️ {DCA1HT_LABEL} — pe hârtie, fără sugestie de risc."
+    elif playbook == "DCA1HM":
+        head = f"📋 <b>DCA lună (DCA1HM) EXPLORATORIU — scară Fibonacci 1h + filtru lună</b> · {row['sym']} {arrow}"
+        warn = f"⚠️ {DCA1HM_LABEL} — pe hârtie, fără sugestie de risc."
     elif playbook == "DW3":
         head = f"📋 <b>DCA ponderi mari (DW3) EXPLORATORIU — scară Fibonacci 1h, ponderi 1/2/5</b> · {row['sym']} {arrow}"
         warn = f"⚠️ {DW3_LABEL} — pe hârtie, fără sugestie de risc."
@@ -1362,6 +1398,10 @@ def _scan_dca_lane(state, now_ms, posteriors, playbook, symbols, prefix, weights
             if sig is None:
                 continue
             suppress = list(sig["context"]["suppress"])
+            if playbook == "DCA1HM" and not playbooks.dca1hm_moon_ok(sig["dir"], sig["bar_ts"]):
+                # Filtru calendar V2: în afara ferestrei lunii setup-ul se
+                # jurnalizează SUPPRESSED (transparență), fără alertă/posterior.
+                suppress.append("moon_window")
             until = _dca_open_until_ts(rows_sym, bars1h, bars4h)
             if until is not None and sig["bar_ts"] < until:
                 suppress.append("position_open")
@@ -1410,6 +1450,10 @@ def _scan_dca1hf(state, now_ms, posteriors):
     return _scan_dca_lane(state, now_ms, posteriors, "DCA1HF", _dca1hf_symbols(), "dca1hf")
 
 
+def _scan_dca1hm(state, now_ms, posteriors):
+    return _scan_dca_lane(state, now_ms, posteriors, "DCA1HM", _dca1hm_symbols(), "dca1hm")
+
+
 def loop_iteration(state, now_ms, windows_mode="utc"):
     """O iterație de buclă: context 4h → rezolvare → scanare PB1 → salvare stare."""
     _prune(state, now_ms)
@@ -1428,6 +1472,8 @@ def loop_iteration(state, now_ms, windows_mode="utc"):
         n_new += _scan_dw3(state, now_ms, posteriors)
     if _dca1ht_enabled():
         n_new += _scan_dca1ht(state, now_ms, posteriors)
+    if _dca1hm_enabled():
+        n_new += _scan_dca1hm(state, now_ms, posteriors)
     if _dca1hf_enabled():
         n_new += _scan_dca1hf(state, now_ms, posteriors)
     # Golire coadă chiar și fără semnale noi (livrări rămase din iterații trecute).
@@ -1452,7 +1498,7 @@ def run_loop(now_fn=None, sleep_fn=None, max_iters=None):
         max_iters = _env_int("V2_LOOP_MAX_ITERS", 0)
     windows_mode = os.environ.get("V2_WINDOWS", "utc")
     state = journal2.load_state(_state_path())
-    log.info(f"v2_scan buclă: PB1={_pb1_symbols() if _pb1_enabled() else 'oprit'} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} DCA1HX={len(_dcax_symbols()) if _dcax_enabled() else 'oprit'} DW3={len(_dw3_symbols()) if _dw3_enabled() else 'oprit'} DCA1HT={len(_dca1ht_symbols()) if _dca1ht_enabled() else 'oprit'} DCA1HF={len(_dca1hf_symbols()) if _dca1hf_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
+    log.info(f"v2_scan buclă: PB1={_pb1_symbols() if _pb1_enabled() else 'oprit'} DCA1H={len(_dca_symbols()) if _dca_enabled() else 'oprit'} DCA1HX={len(_dcax_symbols()) if _dcax_enabled() else 'oprit'} DW3={len(_dw3_symbols()) if _dw3_enabled() else 'oprit'} DCA1HT={len(_dca1ht_symbols()) if _dca1ht_enabled() else 'oprit'} DCA1HM={len(_dca1hm_symbols()) if _dca1hm_enabled() else 'oprit'} DCA1HF={len(_dca1hf_symbols()) if _dca1hf_enabled() else 'oprit'} PB6={_pb6_symbols() if _pb6_enabled() else 'oprit'} "
              f"PB6X={len(_pb6x_symbols()) if _pb6x_enabled() else 'oprit'} context={_symbols()} "
              f"interval={interval}s ferestre={windows_mode} "
              f"jurnal={'cloud' if journal2.journal_configured() else 'uscat (local)'} "

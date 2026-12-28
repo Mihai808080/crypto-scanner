@@ -14,6 +14,8 @@ LANE_DISPLAY = {
             "Aceeași scară, ponderi mari 1/2/5 pe niveluri."),
     "DCA1HT": ("DCA trailing (DCA1HT)",
                "Jumătate iese la țintă, restul rămâne cu trailing stop."),
+    "DCA1HM": ("DCA lună (DCA1HM)",
+               "Aceeași scară de bază, doar ±3 zile de lună plină (long) / lună nouă (short) — exploratoriu."),
 }
 
 

@@ -11,6 +11,25 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-28 — Lane nou exploratoriu: DCA lună (DCA1HM), decizia lui Mihai
+
+- Mihai a aprobat pe 2026-12-28 lane-ul V2 din testul de calendar
+  (PR #60): **DCA lună (DCA1HM)**, era 2026-12-28, core-12, pe hârtie,
+  sizing 0, porțile obișnuite. Aceeași scară ca DCA bază; setup acceptat
+  doar dacă declanșatorul MSS e în ±3 zile de lună plină (long) / lună
+  nouă (short). Backtest: n=201, +0,445R, 3,10 R/lună, p=0,000087,
+  trece Holm cumulat m=84, dar R/lună sub bază (4,19) — exploratoriu,
+  nu câștigător, nu înlocuiește baza. Contor rămâne 84.
+- Jurnal: cod tehnic `DCA1HM`; setup-urile în afara ferestrei lunii se
+  jurnalizează SUPPRESSED cu motivul `moon_window` (fără fill, nu intră
+  în statistici — ca celelalte suprimări). Alerte Telegram cu numele
+  clar „DCA lună (DCA1HM)" + descriere. Rollback `V2_DCA1HM=0`.
+- **Pentru Claude / Crypto Intel:** la următoarea versiune adaugă lane-ul
+  în afișare cu numele „DCA lună (DCA1HM)", nota exploratoriu și
+  cifrele de mai sus; rândurile SUPPRESSED nu se numără în statistici.
+  Publică doar după aprobarea lui Mihai, ca de obicei. Nimic publicat
+  acum din partea scannerului.
+
 ## 2026-12-27 — Crypto Intel v32 PUBLICAT: numele de pe Telegram, DW3 + DCA1HT afișate, DCA1HF + PB1 ascunse
 
 Cu aprobarea lui Mihai (27 dec.), doar afișare — nicio regulă, niciun

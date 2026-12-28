@@ -285,6 +285,40 @@ DCA1HT_TRAIL_ATR_MULT = 1.0
 DCA1HF_SYMBOLS = list(DCA_SYMBOLS)
 DCA1HF_FLIP_STOP_ATR_MULT = 0.1
 
+# Lane DCA1HM „DCA lună" (exploratoriu, pe hârtie, era 2026-12-28, decizia
+# lui Mihai): aceeași scară ca DCA-1H (aceleași niveluri/ponderi 1/2/3,
+# aceleași 12 monede), dar setup-ul e acceptat doar dacă declanșatorul MSS
+# cade în ±3 zile de lună plină (long) / lună nouă (short) — varianta V2
+# din testul de calendar 2026-12-28 (pre-înregistrat, contor 84): n=201,
+# +0,445R, 3,10 R/lună, p=0,000087, trece Holm cumulat m=84, dar R/lună
+# sub bază (4,19) — nu e câștigător după criteriul declarat, doar lane
+# exploratoriu forward. Formula fazei lunii e IDENTICĂ cu scriptul de
+# test (backtests/calendar20261228/backtest_calendar.py): vârstă lunară
+# de la luna nouă de referință 2000-01-06 18:14 UTC, perioadă sinodică
+# 29,530588853 zile. Setup-urile în afara ferestrei se jurnalizează
+# SUPPRESSED cu motivul „moon_window" (nu intră în posterior/alerte).
+DCA1HM_SYMBOLS = list(DCA_SYMBOLS)
+MOON_SYNODIC_DAYS = 29.530588853
+MOON_REF_NEW_TS = datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc).timestamp()
+MOON_WINDOW_DAYS = 3
+
+
+def moon_age_days(ts_ms):
+    """Vârsta lunii în zile la ts_ms (0 = lună nouă, ~14,77 = lună plină)."""
+    return ((ts_ms / 1000 - MOON_REF_NEW_TS) / 86400) % MOON_SYNODIC_DAYS
+
+
+def _moon_dist_days(age, target):
+    d = abs(age - target) % MOON_SYNODIC_DAYS
+    return min(d, MOON_SYNODIC_DAYS - d)
+
+
+def dca1hm_moon_ok(direction, sig_ts_ms):
+    """Filtrul V2 exact: long doar ±3z de lună plină, short doar ±3z de nouă."""
+    age = moon_age_days(sig_ts_ms)
+    target = MOON_SYNODIC_DAYS / 2 if direction == 1 else 0
+    return _moon_dist_days(age, target) <= MOON_WINDOW_DAYS
+
 
 def dca_signal_from_event(symbol, ev, playbook="DCA1H", weights=None):
     """Semnal DCA dintr-un eveniment ladder al builderului (None dacă nu e ladder activ).
