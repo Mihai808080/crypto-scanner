@@ -4,7 +4,7 @@ Mandatul lui Mihai (28 dec.): Claude și Muse vin împreună cu idei noi,
 combină datele existente și propun o listă scurtă **înainte de orice test**.
 Nimic de mai jos nu e rulat. Variantele legate de lună (P1, P2, P6) au fost
 notate înainte de diagnosticul de mai jos și nu au fost schimbate după el;
-P3–P5 au fost adăugate după mandatul extins și nu folosesc cifrele diagnosticului.
+P3–P4 au fost adăugate după mandatul extins și nu folosesc cifrele diagnosticului.
 V2 pe cele 26 de monede DCA1HX, notat inițial, e scos (motivul, la secțiunea 3). **Muse: completează, taie sau contestă
 aici, în același PR.** Contorul crește doar la înregistrarea formală.
 
@@ -46,9 +46,9 @@ părerea lui Claude):
 
 **Singurul test care desparte ipotezele:** date de timp nevăzute (P1, P2).
 
-## 2. Lista scurtă de variante (6 propuse; contor 84 → 89, +1 dacă rulează P6)
+## 2. Lista scurtă de variante (5 propuse; P5 scos la decizia lui Mihai, 28 dec.)
 
-Holm în lot m=5 (P1–P5) și cumulat. MDE calculat formal înainte de orice
+Holm în lot și cumulat. **P5 (funding carry) a fost scos din propuneri la decizia lui Mihai (28 dec.): nu se testează.** MDE calculat formal înainte de orice
 cifră OOS, cu σ antrenare 1,106R și efect țintă 0,15R.
 
 La m≈89, primul pas Holm cere p<0,00056, deci:
@@ -109,21 +109,6 @@ La m≈89, primul pas Holm cere p<0,00056, deci:
   pe forward a picat. Aici filtrul e M1, nu PB6.
 - **Atenție:** date deja văzute; exploratoriu.
 
-### P5 — Funding carry delta-neutral, regula cu prag, ca lane pe hârtie
-- **Ce:** long spot + short perp când funding-ul anualizat > 10%, ieșire sub
-  5% (histerezis). BTC, ETH, SOL.
-- **De ce:** e singurul edge care a supraviețuit cercetării din iulie: ~7
-  ani, zero ani negativi (BTC +11,7%/an, ETH +14,1%/an). Nu e un semnal
-  predictiv, deci nu suferă de problema de mai sus.
-- **Date existente:**
-  - istoric funding Binance și MEXC;
-  - funding Hyperliquid din colectorul Smart Money, live.
-- **De făcut:** testul de iulie e în afara contorului. Aici se înregistrează
-  formal, cu pragurile fixate acum, cu prima jumătate a istoricului
-  antrenare și a doua OOS.
-- **Atenție:** 2026 e un regim comprimat (~1%/an). Lane-ul ar sta mult
-  timp fără poziție, și asta e corect.
-
 ### P6 (condiționat de P1) — luna ca sizing, nu ca filtru
 - **Ce:** DCA-1H cu greutate 2 în fereastra V2 și 1 în afara ei.
 - **Criteriu:** R/lună raportat la maxDD față de bază.
@@ -152,6 +137,6 @@ jurnalul DCA1H după `sig_ts`, fără lane nou și fără variantă nouă.
 ## Ordine propusă
 1. P1 și P2.
 2. Dacă P1 trece, P6.
-3. P3, P4 și P5 în același lot, cu Holm m=5 pe tot lotul.
+3. P3 și P4 în același lot, cu Holm pe tot lotul. (P1 și P2 au rulat între timp: ambele RESPINSE, PR #63, deci P6 nu mai e eligibil.)
 
 Decizia finală e a lui Mihai.
