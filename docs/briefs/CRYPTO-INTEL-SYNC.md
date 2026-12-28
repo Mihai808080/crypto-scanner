@@ -11,6 +11,23 @@
 > Istoricul mai vechi: [`CRYPTO-INTEL-SYNC-arhiva.md`](CRYPTO-INTEL-SYNC-arhiva.md).
 > Toate verdictele, pe o pagină: [`docs/INDEX.md`](../INDEX.md).
 
+## 2026-12-28 — Lane DCA lună (DCA1HM) RETRAS, decizia lui Mihai
+
+- Mihai a decis pe 2026-12-28: „Oprește lane-ul DCA lună", după
+  respingerea P1/P2 pe istoric nevăzut (P1 filtru lunar 2020–2023:
+  +0,064R în fereastră vs +0,055R în afară, p=0,91; P2 lună direct pe
+  preț 2017–2023: efect invers, p=0,38; contor 86, raport în PR #63).
+  Rezultatul +0,445R pe 2024–2026 a fost selecție pe date văzute.
+- Retragere ca PB6/DCA1HF: `V2_DCA1HM` implicit OFF, fără
+  detector/alerte/rânduri noi, istoricul păstrat, rândurile deschise se
+  rezolvă silențios, codul rămâne. Rollback doar `V2_DCA1HM=1`, la
+  decizia lui Mihai.
+- **Pentru Claude / Crypto Intel:** la următoarea versiune scoate
+  DCA lună (DCA1HM) din afișare (filtrează jurnalul la citire, ca
+  DCA1HF/PB1 în v32; nu șterge nimic din jurnal, nu include în
+  statistici). Publică doar după aprobarea lui Mihai. Nimic publicat
+  acum din partea scannerului.
+
 ## 2026-12-28 — Lane nou exploratoriu: DCA lună (DCA1HM), decizia lui Mihai
 
 - Mihai a aprobat pe 2026-12-28 lane-ul V2 din testul de calendar
