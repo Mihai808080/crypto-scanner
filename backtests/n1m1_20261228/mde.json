@@ -1,0 +1,12 @@
+{
+ "n_all": 1417,
+ "n_decisive": 750,
+ "n_confirm": 663,
+ "straddle_excluded": 4,
+ "sigma_R_confirm": 1.5396697266176387,
+ "decisive_kept": 614,
+ "decisive_excl": 136,
+ "confirm_kept": 532,
+ "mde_diff_a05_holm_lot_m1": 0.40879765877275553,
+ "mde_diff_holm_cum89": 0.6261335550128392
+}
