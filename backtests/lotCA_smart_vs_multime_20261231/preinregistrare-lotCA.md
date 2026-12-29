@@ -47,3 +47,12 @@ mulțimea, prețul **urcă** în următoarele 24h; când sunt anormal de mult ma
 
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 2, clustere pe zi), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+- Date: toate 40 de monedele, ~1.530 de zile cu ambele rapoarte pe monedă. Arhiva nu are coloanele top traderilor
+  pentru cea mai mare parte din 2022, deci evenimentele valide încep în **2023** (nu în mar. 2022, cum s-a declarat;
+  regula de 60 de zile valide anterioare face asta automat, fără nicio alegere).
+- **H1 (long):** 8.870 de evenimente în 1.326 de zile, σ 24h 5,1%, **MDE 0,29%** (ICC 0,2: 0,25%).
+- **H2 (short):** 5.854 de evenimente în 1.238 de zile, σ 24h 4,5%, **MDE 0,31%** (ICC 0,2: 0,24%).
+- Evenimente pe ani: H1 1.944 / 2.561 / 2.539 / 1.826 (2023–2026), H2 1.516 / 1.565 / 1.687 / 1.086.
+- Contorul real a ajuns la 197 înainte de CA; Holm cumulat din cod rămâne 195, iar în raport se dă și pe 199.
