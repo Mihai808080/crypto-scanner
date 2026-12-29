@@ -1,0 +1,8 @@
+H1 n 11021 net -0.033R [-0.069;0.004] p=0.0772 brut 0.014 | nullB -0.046 pct 0.93 | real-null 0.014 p=0.417 | fara top5 -0.130
+  ani {2020: (195, -0.094), 2021: (992, 0.022), 2022: (1723, -0.018), 2023: (2389, -0.095), 2024: (2610, -0.029), 2025: (2285, -0.012), 2026: (827, -0.007)}
+  figuri {'HS': (5735, 0.023, 0.406), 'IHS': (5286, -0.093, 0.0)} {'target': 4306, 'stop': 4330, 'stop_gap': 0, 'time': 2385}
+  VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum157': False}
+H2 n 20805 net -0.033R [-0.055;-0.011] p=0.0038 brut -0.007 | nullB -0.023 pct 0.04 | real-null -0.010 p=0.372 | fara top5 -0.087
+  ani {2020: (338, -0.043), 2021: (2742, 0.002), 2022: (3499, -0.015), 2023: (2985, -0.103), 2024: (4955, -0.036), 2025: (4618, -0.019), 2026: (1668, -0.031)}
+  figuri {'DBOT': (10104, -0.053, 0.001), 'DTOP': (10701, -0.014, 0.45)} {'target': 8813, 'stop': 5660, 'stop_gap': 0, 'time': 6332}
+  VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum157': False}
