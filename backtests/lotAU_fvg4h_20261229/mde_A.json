@@ -1,0 +1,10 @@
+{
+ "n_trades": 16903,
+ "clusters_day": 2109,
+ "share_long": 0.4193338460628291,
+ "mean_cost_R": 0.0384788665419597,
+ "median_risk_pct": 0.04742925468314052,
+ "sigma_assumed": 1.35,
+ "mde_R_deff3_lot": 0.05038674891205407,
+ "mde_R_deff3_cum155": 0.07981921864581652
+}
