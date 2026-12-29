@@ -1,0 +1,10 @@
+R1 1h n 95814 net -0.0027 p=5.98e-34 brut -0.0001 | placebo net -0.0026 | dif 0.0001 p=0.143 | null pct 0.29
+R1 4h n 95814 net -0.0019 p=2.94e-09 brut 0.0007 | placebo net -0.0019 | dif 0.0002 p=0.215 | null pct 1.00
+R1 8h n 95814 net -0.0020 p=7.38e-05 brut 0.0007 | placebo net -0.0019 | dif 0.0001 p=0.756 | null pct 1.00
+R1 24h n 95814 net 0.0000 p=0.962 brut 0.0027 | placebo net -0.0001 | dif 0.0000 p=0.882 | null pct 1.00
+R1 VERDICT {'holm_lot': False, 'beats_null_95': True, 'years_2of3': False, 'no_top5_pos': False, 'CASTIGATOR': False, 'NECONCLUDENT': False, 'bate_placebo': False}
+R2 1h n 53464 net -0.0028 p=1.86e-38 brut -0.0001 | placebo net -0.0029 | dif 0.0002 p=0.381 | null pct 0.15
+R2 4h n 53464 net -0.0033 p=3.25e-14 brut -0.0006 | placebo net -0.0032 | dif -0.0002 p=0.506 | null pct 0.00
+R2 8h n 53464 net -0.0031 p=2.02e-05 brut -0.0004 | placebo net -0.0032 | dif -0.0001 p=0.721 | null pct 0.03
+R2 24h n 53464 net -0.0050 p=9.11e-05 brut -0.0023 | placebo net -0.0046 | dif -0.0002 p=0.703 | null pct 0.00
+R2 VERDICT {'holm_lot': False, 'beats_null_95': False, 'years_2of3': False, 'no_top5_pos': False, 'CASTIGATOR': False, 'NECONCLUDENT': False, 'bate_placebo': False}
