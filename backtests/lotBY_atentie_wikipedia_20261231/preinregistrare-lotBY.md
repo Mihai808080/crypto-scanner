@@ -48,3 +48,12 @@ aproape”): după o zi cu atenție anormal de mare, moneda **scade** în următ
 
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+| Ipoteza | evenimente | σ 24h | MDE 24h (deff 3, m = 2) | decizie |
+|---|---|---|---|---|
+| H1 BTC atenție mare → short | 329 | 3,6% | 1,05% | se rulează |
+| H2 ETH atenție mare → short | 306 | 4,7% | 1,44% | se rulează |
+
+- Evenimentele sunt pe toți anii 2020–2026 (BTC 20–75 pe an, ETH 13–75 pe an). MDE pe 72h e 1,7% / 2,4%, deci
+  72h rămâne descriptiv.
