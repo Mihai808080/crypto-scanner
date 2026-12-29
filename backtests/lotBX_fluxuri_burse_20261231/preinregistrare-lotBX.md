@@ -55,3 +55,14 @@ dinspre burse de **creșterea** ei.
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 4), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.** Ipotezele fără putere se
 sar și nu se numără.
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: TOATE CU PUTERE
+| Ipoteza | evenimente | σ 24h | MDE 24h (deff 3, m = 4) | decizie |
+|---|---|---|---|---|
+| H1 BTC intrare → short | 271 | 3,1% | 1,08% | se rulează |
+| H2 ETH intrare → short | 268 | 5,0% | 1,76% | se rulează |
+| H3 BTC ieșire → long | 259 | 2,9% | 1,05% | se rulează |
+| H4 ETH ieșire → long | 262 | 4,0% | 1,42% | se rulează |
+
+- Evenimentele sunt pe toți anii 2020–2026, 29–47 pe an. `RUN_HYPS` rămâne toate patru.
+- MDE pe 72h e 1,9–2,9%, deci 72h rămâne doar descriptiv, cum s-a declarat.
