@@ -20,9 +20,12 @@ mean = lambda xs: sum(xs) / len(xs) if xs else None
 def load():
     T = []
     for h in ("A", "B"):
+        lv = {(x["symbol"], x["signal_ts"]): x["ratio"] for x in
+              json.load(open(os.path.join(CACHE, "..", "lotAX", f"levels_{h}.json")))}
         for t in json.load(open(os.path.join(CACHE, f"trades_{h}.json"))):
             T.append({"half": h, "symbol": t["symbol"], "dir": t["dir"], "open": t["fills"][0][2], "exit": t["exit_ts"],
                       "net": t["net"], "tw": t["filled_weight"], "liq": t["liq"], "why": t["exit_reason"]})
+            T[-1]["rp"] = t["net"] * t["filled_weight"] * lv[(t["symbol"], t["signal_ts"])]
     return T
 
 
@@ -47,15 +50,16 @@ def cl(vals, keys):
     return {"n": n, "mean": m, "ci": [m - tq * se, m + tq * se], "G": G, "p": stats2.t_two_sided_p(m / se, G - 1)}
 
 
-def profile(taken):
-    ev = sorted((t["exit"], t["net"] * t["tw"]) for t in taken)
+def profile(taken, u="rw"):
+    U = (lambda t: t["rp"]) if u == "rp" else (lambda t: t["net"] * t["tw"])
+    ev = sorted((t["exit"], U(t)) for t in taken)
     eq = peak = dd = 0.0; dd_start = dd_end = None; pk_t = ev[0][0] if ev else None
     for ts, x in ev:
         eq += x
         if eq > peak: peak = eq; pk_t = ts
         if peak - eq > dd: dd = peak - eq; dd_start, dd_end = pk_t, ts
     bym = {}
-    for t in taken: bym[MON(t["exit"])] = bym.get(MON(t["exit"]), 0.0) + t["net"] * t["tw"]
+    for t in taken: bym[MON(t["exit"])] = bym.get(MON(t["exit"]), 0.0) + U(t)
     first = min(t["open"] for t in taken); last = max(t["exit"] for t in taken); yrs = (last - first) / (365.25 * 86400000)
     # cele mai lungi serii de pierderi (pe tranzactii, ordonate dupa iesire)
     streak = cur = 0
@@ -90,13 +94,14 @@ def stage_run():
         yrs = {}
         for t in tk: yrs.setdefault(YR(t["open"]), []).append(t["net"])
         srt = sorted(t["net"] for t in tk)
-        pr = profile(tk)
+        pr = profile(tk, "rp"); prw = profile(tk, "rw")
+        primp = cl([t["rp"] for t in tk], [MON(t["open"]) for t in tk])
         risk = {}
         for r in (0.0025, 0.005, 0.01):
             risk[str(r)] = {"ret_per_year_pct": 100 * r * pr["Rw_per_year"], "maxDD_pct": 100 * r * pr["maxDD_Rw"],
                             "worst_month_pct": 100 * r * pr["worst_month_Rw"]}
         rstar = 0.20 / pr["maxDD_Rw"] if pr["maxDD_Rw"] > 0 else None
-        out[str(cap)] = {"R": prim, "Rw": primw, "years": {y: [len(v), mean(v)] for y, v in sorted(yrs.items())},
+        out[str(cap)] = {"R": prim, "Rw": primw, "Rp": primp, "profile_Rw": prw, "years": {y: [len(v), mean(v)] for y, v in sorted(yrs.items())},
                          "years_pos_share": sum(1 for v in yrs.values() if len(v) >= 30 and mean(v) > 0) / max(1, sum(1 for v in yrs.values() if len(v) >= 30)),
                          "mean_without_top5pct": mean(srt[: int(len(srt) * 0.95)]), "profile": pr, "by_risk": risk,
                          "risk_for_DD20_pct": 100 * rstar if rstar else None,
@@ -116,7 +121,7 @@ def stage_run():
     for cap in CAPS:
         v = out[str(cap)]; p = v["profile"]
         print("cap", cap if cap < 10 ** 9 else "inf", "n", v["R"]["n"], "R %.3f p=%.3g" % (v["R"]["mean"], v["R"]["p"]), "Rw %.3f" % v["Rw"]["mean"],
-              "| Rw/an %.1f DD %.1f (%s..%s) luna min %.1f neg %d/%d ret/DD %.1f serie %d" % (p["Rw_per_year"], p["maxDD_Rw"], p["dd_from"], p["dd_to"],
+              "Rp %.3f p=%.3g" % (v["Rp"]["mean"], v["Rp"]["p"]), "| Rp/an %.1f DD %.1f (%s..%s) luna min %.1f neg %d/%d ret/DD %.1f serie %d" % (p["Rw_per_year"], p["maxDD_Rw"], p["dd_from"], p["dd_to"],
               p["worst_month_Rw"], p["neg_months"], p["months"], p["ret_over_dd"] or 0, p["max_loss_streak"]),
               "| risc pt DD20 %.2f%% -> %.0f%%/an" % (v["risk_for_DD20_pct"], v["ret_per_year_at_DD20_pct"]),
               "| A %.3f B %.3f" % (v["by_half"]["A"], v["by_half"]["B"]), "| fara top5 %.3f" % v["mean_without_top5pct"],
