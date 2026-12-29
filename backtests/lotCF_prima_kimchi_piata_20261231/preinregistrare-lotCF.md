@@ -42,3 +42,11 @@ coreeană anormal de mare, piața **scade** în următoarele 24h.
 
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+- Verificarea semnalului (nesemnat): K = +16,3% pe 5 apr. 2021 și +6,9% pe 10 mar. 2024 (perioadele cunoscute de
+  manie coreeană), ~0–2% în rest. 2.526 de zile cu primă, 2.466 cu percentilă.
+| Ipoteza | evenimente | σ 24h | MDE 24h (deff 3, m = 2) | decizie |
+|---|---|---|---|---|
+| H1 short BTC | 374 (2020–2026, 37–86 pe an) | 4,0% | 1,11% | se rulează |
+| H2 short coș A∪B | 307 (2021–2026) | 5,5% | 1,68% | se rulează |
