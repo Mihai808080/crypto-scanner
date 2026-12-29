@@ -45,3 +45,11 @@ cererea de „bilete de loterie” umflă prețul monedelor agitate. Testez dac�
 MDE 72h nesemnat, în două variante, ca la BR: (a) deff 3, m = 2; (b) pe clustere: abaterea pătratică a mediilor pe
 formare în jurul lui 0, × (z(1 − 0,05/4) + z(0,8)) / √G. **O ipoteză se rulează doar dacă AMBELE variante dau
 MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+| Ipoteza | evenimente | formări (clustere) | σ 72h | MDE 72h deff 3 | MDE 72h clustere | decizie |
+|---|---|---|---|---|---|---|
+| H1 IVOL mare → short | 8.054 | 704 | 26% | 1,57% | 1,38% | se rulează |
+| H2 IVOL mic → long | 8.688 | 704 | 9,4% | 0,54% | 0,93% | se rulează |
+
+- Formările valide încep în 2021 (în 2020 nu există încă 50 de monede eligibile). Evenimente pe ani: 703–2.044.
