@@ -100,13 +100,16 @@ def summarize(s, nm):
             "win": sum(1 for v in net if v > 0) / len(net)}
 
 
+RUN_HYPS = ("H1",)  # H2 (ETH) sarit la etapa MDE (2,71% > 2%); Holm in lot ramane pe m = 2
+
+
 def stage_run():
     out, ps = {}, {}
-    for hyp in HYP:
+    for hyp in RUN_HYPS:
         s, info = events_for(hyp)
         out[hyp] = {"info": info, **{nm: summarize(s, nm) for nm in HZ}}; ps[hyp] = out[hyp][PRIM]["primary"]["p"]
     hl = K.stats2.holm(ps, 0.05, 2); hc = K.stats2.holm(ps, 0.05, M_CUM)
-    for hyp in HYP:
+    for hyp in RUN_HYPS:
         v = out[hyp][PRIM]
         c = {"holm_lot": bool(hl[hyp]) and v["primary"]["mean"] > 0, "bate_nullB_95": v["nullB_pct"] >= 0.95,
              "dif_nullB_p05": v["minus_nullB"]["mean"] > 0 and v["minus_nullB"]["p"] < 0.05,
@@ -114,7 +117,7 @@ def stage_run():
              "ani_2din3": v["years_pos_share_n20"] >= 2 / 3, "fara_top5_pozitiv": v["mean_without_top5pct"] > 0}
         c["CASTIGATOR"] = all(c.values()); c["holm_cum"] = bool(hc[hyp]); out[hyp]["verdict"] = c
     json.dump(out, open(os.path.join(HERE, "results_lotBW.json"), "w"), indent=1)
-    for hyp in HYP:
+    for hyp in RUN_HYPS:
         print(hyp, out[hyp]["info"])
         for nm in HZ:
             v = out[hyp][nm]; p = v["primary"]; b = v["minus_nullB"]; cc = v["minus_nullC"] or {"mean": float("nan"), "p": float("nan")}

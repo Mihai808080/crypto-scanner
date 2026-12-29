@@ -34,3 +34,10 @@ zi cu emisiune netă anormal de mare e urmată de **creștere** în următoarele
 
 ## Puterea testului
 MDE 24h (deff 3, lot), nesemnat. **Se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn
+- Sunt 92 de zile cu emisiune anormală (z ≥ 2) în fereastră, câte 7–27 pe an.
+- **H1 (BTC):** σ 24h 3,1%, **MDE 1,71%**, deci se rulează.
+- **H2 (ETH):** σ 24h 4,9%, **MDE 2,71%**, deci **sărit**.
+- Holm în lot rămâne pe m = 2, conservator. Contorul real crește cu 1.
+- Doar 2 ani au ≥ 20 de evenimente, deci criteriul „ani pozitivi ≥ 2/3” se judecă pe acei 2 ani.
