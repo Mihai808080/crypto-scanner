@@ -16,8 +16,8 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | BJ | Funding Hyperliquid − Binance (+ H3 = confirmarea BL) | descărcare în curs | *de completat* |
 
 ## Ce reiese
-- **Mecanismul BC (val coreean → scădere) nu se transferă.** Pe Bybit (BI) nu dă nimic, iar pe Coinbase (BF) nu
-  are putere. Ce a găsit BC rămâne specific pieței coreene și **neconfirmat**.
+- **Mecanismul BC (val coreean → scădere) nu se transferă.** Pe Bybit (BI) și pe orele asiatice de pe Binance (BS)
+  nu dă nimic, iar pe Coinbase (BF) și pe weekend (BP) nu are putere. Ce a găsit BC rămâne specific pieței coreene și **neconfirmat**.
 - **BL a produs singura observație nouă:** după zilele cu funding Bybit mult peste Binance (față de celelalte
   monede și de propria istorie), prețul **urcă**. Un short pierde 1,11% net. În toți anii rezultatul e negativ,
   sub null B și sub null C.
@@ -33,6 +33,9 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | BN | Șocul de volum (prima de volum mare de pe acțiuni) | 6.104 / 1.137 ev., MDE 1,25%/1,54% | **respins**: H1 long −0,41%, H2 short −0,38% |
 | BO | Primul record pe 365 de zile (continuare) | 848 ev., MDE 6,3%/2,7% | **sărit** |
 | BP | Ponderea volumului din weekend (val de retail) | 1.825 ev. în 297 de luni, MDE 2,3%/2,8% | **sărit** |
+| BQ | Retragerea retailului coreean (coada de jos a BC) → long | 615 ev., MDE 2,21% | **sărit** |
+| BR | Momentum săptămânal transversal (613 monede) | 302 săptămâni-cluster, MDE 2,9% / 2,08% | **sărit** |
+| BS | Ponderea volumului din orele asiatice (00–08 UTC) | 2.906 / 6.243 ev., MDE 1,08%/1,45% | **respins**: H1 short +0,13% (p = 0,66), H2 long −0,53%, ambele cât null B |
 
 ## Candidatul BC (#117), imaginea de portofoliu (post-hoc, descriptiv; `portofoliu_bc.py`)
 Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se socotește net de costuri și funding.
@@ -58,7 +61,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **174**: BH +2, BI +1, BK +1, BL +2, BN +2. BG, BM, BO și BP,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **176**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. BJ va adăuga +3. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
