@@ -37,6 +37,18 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | BR | Momentum săptămânal transversal (613 monede) | 302 săptămâni-cluster, MDE 2,9% / 2,08% | **sărit** |
 | BS | Ponderea volumului din orele asiatice (00–08 UTC) | 2.906 / 6.243 ev., MDE 1,08%/1,45% | **respins**: H1 short +0,13% (p = 0,66), H2 long −0,53%, ambele cât null B |
 
+## Cele trei idei ale lui Mihai (31 dec.)
+| Lot | Ideea | Putere | Rezultat |
+|---|---|---|---|
+| BT | Congestie on-chain: comision mediu pe tranzacție ≥ percentila 90 pe 90 de zile (Coin Metrics) → long ETH / BTC 24h | 372 / 294 ev., MDE 1,49%/1,33% | **respins**: ETH +0,32% (p = 0,26), BTC −0,14%; niciunul nu bate null B sau null C |
+| BU | Dispersia de preț spot Binance/Bybit/OKX la nivelul pieței → revenirea coșului în 12h | *descărcare în curs* | *de completat* |
+| — | RSI(14) zilnic < 20 / > 80 pe universul larg → revenire 3–7 zile | — | **duplicat, nenumărat**: același mecanism ca M1 (RSI14 zilnic extrem, revenire), testat deja pe cele 320 de perpetue nevăzute în loturile A, AO, AQ, AX (în bani +0,03 pe setup) și ca F1/F4 în AM (respinse) |
+
+- BT, descriptiv: ETH pe 168h face +2,2%, dar zilele aleatoare din același regim fac aproape la fel (diferență
+  +0,68%, p = 0,31). E deriva ETH din perioadele cu comisioane mari, nu efectul comisionului.
+- BU testează doar varianta pe piață. Varianta pe o singură monedă („moneda desincronizată revine”) e mecanismul
+  primelor deja testate (AZ Upbit, BA/BB Coinbase), deci nu se numără din nou.
+
 ## Candidatul BC (#117), imaginea de portofoliu (post-hoc, descriptiv; `portofoliu_bc.py`)
 Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se socotește net de costuri și funding.
 - **Câștig:** total **+14,4 N** în 6 ani (1.144 de tranzacții). Fiecare an e pozitiv: 2021 +1,2 N, 2022 +1,7,
@@ -61,9 +73,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **176**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2. BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **178**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. BJ va adăuga +3. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse).
