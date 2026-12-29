@@ -54,6 +54,20 @@ Fișierul e `descriptiv_bc.json`.
   Efectul e mania coreeană **pe o zi de creștere**. Null C (aceeași mișcare, volum coreean normal) arată că
   nu e doar „moneda a pompat”.
 
+### Descompunerea semnalului (post-hoc, `descompunere_bc.py` / `descompunere_bc.json`)
+Pentru fiecare eveniment am calculat z-ul propriu pe 30 de zile pentru volumul Upbit și, separat, pentru
+volumul Binance.
+- **Volumul Binance:** la eveniment, z-ul median e +0,84. Volumul Binance e de obicei **peste** normal,
+  nu căzut.
+  - Cele 86 de evenimente cu volum Binance căzut (z ≤ −1) dau −0,04% (p = 0,96).
+  - Restul, 1.058 de evenimente, dau **+1,36%** (p = 0,0007).
+  - Efectul **nu** vine din „Binance a pierdut interesul”.
+- **Volumul Upbit:** z-ul median e +1,95.
+  - Cu salt Upbit propriu z ≥ 2: +0,96% (p = 0,07, 561 de evenimente).
+  - Fără un salt extrem: +1,54% (p = 0,0005, 583).
+- **Lectura:** contează creșterea **ponderii** coreene într-o zi deja activă la nivel global, adică un val
+  coreean peste o mișcare globală. Nu contează doar mărimea volumului Upbit.
+
 ## Lot BD — confirmarea pe Bithumb: FĂRĂ PUTERE, deci BC H2 rămâne NECONFIRMAT
 **Planul:** regulile au fost împinse înainte de colectarea datelor și de analiza descriptivă (dfbd855). Testul era
 aceeași regulă pe Bithumb, cu ziua 15:00–15:00 UTC și intrarea la 16:00 UTC. Criteriu: +72h > 0 cu p < 0,05, plus
@@ -97,6 +111,8 @@ Regulile au fost împinse înainte de date (5025852). Semnalul BC nu a fost calc
 `backtests/lotBB_coinbase_premium_20261229/preinregistrare-lotBB.md`.
 
 **Contor:** 164 → **166** (BC). BB, BD, BD2 și BE nu se adună (fără putere, nerulate).
+
+**Lot BF** (ramura următoare, `claude/lotBF-volum-coinbase`): același mecanism pe ponderea volumului Coinbase (SUA). 674 de evenimente, MDE 2,22% peste pragul de 2%, deci **sărit fără putere**.
 
 ## Fișiere
 - `backtests/lotBC_volum_coreean_20261229/`: `lotbc.py`, `preinregistrare-lotBC.md`, `mde_BC_ZT2.5.json`,
