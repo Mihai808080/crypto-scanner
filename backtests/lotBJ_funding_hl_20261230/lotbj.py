@@ -114,7 +114,7 @@ def stage_mde():
     for tag in ("H1", "H2", "H3"):
         s = [e for e in ev if e["hyp"] == tag]
         if len(s) > 20:
-            out[tag] = K.mde(s, ["72"], ckey=K.day_key, m_lot=2, m_cum=M_CUM)
+            out[tag] = K.mde(s, ["72"], ckey=K.day_key, m_lot=3, m_cum=M_CUM)
             out[tag]["years"] = {y: sum(1 for e in s if YEAR(e["t"]) == y) for y in sorted({YEAR(e["t"]) for e in s})}
     json.dump(out, open(os.path.join(HERE, "mde_BJ.json"), "w"), indent=1); print(json.dumps(out, indent=1))
 
@@ -139,13 +139,16 @@ def summarize(s, nm):
             "win": sum(1 for v in net if v > 0) / len(net)}
 
 
+RUN_HYPS = ("H1", "H3")  # H2 sarit la etapa MDE (2,21% > 2%); Holm in lot ramane pe m = 3
+
+
 def stage_run():
     ev, info = events(); out = {"info": info}; ps = {}
-    for tag in ("H1", "H2", "H3"):
+    for tag in RUN_HYPS:
         s = [e for e in ev if e["hyp"] == tag]
         out[tag] = {nm: summarize(s, nm) for nm in HZ}; ps[tag] = out[tag]["72"]["primary"]["p"]
     hl = K.stats2.holm(ps, 0.05, 3); hc = K.stats2.holm(ps, 0.05, M_CUM)
-    for tag in ("H1", "H2", "H3"):
+    for tag in RUN_HYPS:
         v = out[tag]["72"]
         c = {"holm_lot": bool(hl[tag]) and v["primary"]["mean"] > 0, "bate_nullB_95": v["nullB_pct"] >= 0.95,
              "dif_nullB_p05": v["minus_nullB"]["mean"] > 0 and v["minus_nullB"]["p"] < 0.05,
@@ -154,7 +157,7 @@ def stage_run():
         c["CASTIGATOR"] = all(c.values()); c["holm_cum"] = bool(hc[tag]); out[tag]["verdict"] = c
     json.dump(out, open(os.path.join(HERE, "results_lotBJ.json"), "w"), indent=1)
     print(json.dumps(info))
-    for tag in ("H1", "H2", "H3"):
+    for tag in RUN_HYPS:
         for nm in HZ:
             v = out[tag][nm]; p = v["primary"]; b = v["minus_nullB"]; cc = v["minus_nullC"] or {"mean": float("nan"), "p": float("nan")}
             print(tag, nm + "h n", p["n"], "G", p["G"], "net %.4f [%.4f;%.4f] p=%.3g" % (p["mean"], *p["ci"], p["p"]),

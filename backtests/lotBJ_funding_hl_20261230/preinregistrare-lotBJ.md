@@ -65,3 +65,12 @@ opus, ieșire după 72h.
 - Holm în lot e acum pe **m = 3**. Contorul cumulat folosit e **178**, conservator (real: 172 după BL, plus 3).
 - Criteriile de câștigător sunt aceleași 6 condiții. Pentru „confirmat” se cere și Holm cumulat (178).
 - Etapa MDE și regula de putere (≤ 2%) se aplică și lui H3.
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn
+- Datele Hyperliquid: 124 de monede, 1.232 de zile cu mediană, 3.818 evenimente, anii 2023–2026.
+- Codul MDE folosea încă m = 2 din versiunea de dinainte de H3. L-am corectat la **m = 3**, cum cere completarea de
+  mai sus, înainte de orice rezultat cu semn.
+- **H1 (SHORT):** 1.443 de evenimente în 695 de zile-cluster, σ 72h 12,7%, **MDE 1,87%**, deci se rulează.
+- **H2 (LONG, z ≤ −2,5):** 932 de evenimente în 511 zile-cluster, σ 72h 12,0%, **MDE 2,21%**, deci **sărit**.
+- **H3 (LONG, z ≥ 2,5):** aceleași 1.443 de evenimente ca H1, **MDE 1,87%**, deci se rulează.
+- Holm în lot rămâne pe m = 3, conservator. Contorul real crește cu 2 (H1, H3), nu cu 3.
