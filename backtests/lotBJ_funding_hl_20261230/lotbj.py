@@ -9,7 +9,7 @@ import evkit as K  # noqa
 
 H, DAY = K.H, K.DAY
 HZ = {"24": 24 * H, "72": 72 * H, "168": 168 * H}
-ZT = 2.5; NNULL = 100; NCTL = 20; COOL = 3; WIN = 30; MINW = 20; MIN_TOK = 10; M_CUM = 171
+ZT = 2.5; NNULL = 100; NCTL = 20; COOL = 3; WIN = 30; MINW = 20; MIN_TOK = 10; M_CUM = 178
 START = int(datetime(2020, 3, 1, tzinfo=timezone.utc).timestamp() * 1000); LAST = K.END_MS - 8 * DAY
 CDIR = os.path.join(K.data.CACHE, "hl")
 YEAR = lambda t: datetime.fromtimestamp(t / 1000, timezone.utc).year
@@ -59,36 +59,37 @@ def job(arg):
     for D in zs:                      # randamentul monedei in ziua D (D 00:00 -> D+1 00:00)
         a, b = c.open_at(D), c.open_at(D + DAY)
         if a and b: ret[D] = b / a - 1
-    ev, last = [], {"H1": -10 ** 15, "H2": -10 ** 15}
+    ev, last = [], {"H1": -10 ** 15, "H2": -10 ** 15, "H3": -10 ** 15}
     for D in sorted(zs):
         if not (START <= D <= LAST) or D not in ret: continue
         z = zs[D]
-        if z >= ZT: d, hyp = -1, "H1"
-        elif z <= -ZT: d, hyp = 1, "H2"
+        if z >= ZT: cands = [(-1, "H1"), (1, "H3")]      # H3 (adaugat inainte de date): acelasi semnal, LONG
+        elif z <= -ZT: cands = [(1, "H2")]
         else: continue
-        if D - last[hyp] < COOL * DAY: continue
-        e0 = D + DAY + H; e = c.event(D + DAY, e0, d, HZ)
-        if e is None: continue
-        last[hyp] = D; e.update({"hyp": hyp, "z": z, "y": x[D], "ret_D": ret[D]})
-        i0 = c.idx[e0]; above = em[i0 - 1] is not None and R[i0 - 1][4] > em[i0 - 1]
-        rng = random.Random(f"BJ-{sy}-{D}"); yr = YEAR(D)
-        pool = [t for t in ret if YEAR(t) == yr and abs(t - D) > 14 * DAY and (t + DAY + H) in c.idx]
-        pool = [t for t in pool if em[c.idx[t + DAY + H] - 1] is not None and
-                (R[c.idx[t + DAY + H] - 1][4] > em[c.idx[t + DAY + H] - 1]) == above]
-        e["nullB"] = {nm: [] for nm in HZ}
-        for _ in range(NNULL if pool else 0):
-            t = pool[rng.randrange(len(pool))]; y = c.event(t + DAY, t + DAY + H, d, HZ)
-            if y:
-                for nm in HZ: e["nullB"][nm].append(y["r" + nm] - y["cost"])
-        band = max(0.01, 0.25 * abs(ret[D]))
-        cp = [t for t in ret if abs(zs.get(t, 9)) < 1 and abs(ret[t] - ret[D]) <= band and abs(t - D) > 7 * DAY]
-        rng.shuffle(cp); e["nullC"] = {nm: [] for nm in HZ}
-        for t in cp[:NCTL * 2]:
-            y = c.event(t + DAY, t + DAY + H, d, HZ)
-            if y:
-                for nm in HZ: e["nullC"][nm].append(y["r" + nm] - y["cost"])
-            if len(e["nullC"]["72"]) >= NCTL: break
-        ev.append(e)
+        for d, hyp in cands:
+            if D - last[hyp] < COOL * DAY: continue
+            e0 = D + DAY + H; e = c.event(D + DAY, e0, d, HZ)
+            if e is None: continue
+            last[hyp] = D; e.update({"hyp": hyp, "z": z, "y": x[D], "ret_D": ret[D]})
+            i0 = c.idx[e0]; above = em[i0 - 1] is not None and R[i0 - 1][4] > em[i0 - 1]
+            rng = random.Random(f"BJ-{sy}-{D}-{hyp}"); yr = YEAR(D)
+            pool = [t for t in ret if YEAR(t) == yr and abs(t - D) > 14 * DAY and (t + DAY + H) in c.idx]
+            pool = [t for t in pool if em[c.idx[t + DAY + H] - 1] is not None and
+                    (R[c.idx[t + DAY + H] - 1][4] > em[c.idx[t + DAY + H] - 1]) == above]
+            e["nullB"] = {nm: [] for nm in HZ}
+            for _ in range(NNULL if pool else 0):
+                t = pool[rng.randrange(len(pool))]; y = c.event(t + DAY, t + DAY + H, d, HZ)
+                if y:
+                    for nm in HZ: e["nullB"][nm].append(y["r" + nm] - y["cost"])
+            band = max(0.01, 0.25 * abs(ret[D]))
+            cp = [t for t in ret if abs(zs.get(t, 9)) < 1 and abs(ret[t] - ret[D]) <= band and abs(t - D) > 7 * DAY]
+            rng.shuffle(cp); e["nullC"] = {nm: [] for nm in HZ}
+            for t in cp[:NCTL * 2]:
+                y = c.event(t + DAY, t + DAY + H, d, HZ)
+                if y:
+                    for nm in HZ: e["nullC"][nm].append(y["r" + nm] - y["cost"])
+                if len(e["nullC"]["72"]) >= NCTL: break
+            ev.append(e)
     return ev, len(zs)
 
 
@@ -105,12 +106,12 @@ def events():
     ev = [e for r, _ in res for e in r]
     return ev, {"coins": nprot, "coins_with_x": len(args), "coin_days_with_z": sum(n for _, n in res),
                 "days_with_median": len(med), "events": len(ev),
-                "H1": sum(1 for e in ev if e["hyp"] == "H1"), "H2": sum(1 for e in ev if e["hyp"] == "H2")}
+                "H1": sum(1 for e in ev if e["hyp"] == "H1"), "H2": sum(1 for e in ev if e["hyp"] == "H2"), "H3": sum(1 for e in ev if e["hyp"] == "H3")}
 
 
 def stage_mde():
     ev, info = events(); out = {"info": info}
-    for tag in ("H1", "H2"):
+    for tag in ("H1", "H2", "H3"):
         s = [e for e in ev if e["hyp"] == tag]
         if len(s) > 20:
             out[tag] = K.mde(s, ["72"], ckey=K.day_key, m_lot=2, m_cum=M_CUM)
@@ -140,11 +141,11 @@ def summarize(s, nm):
 
 def stage_run():
     ev, info = events(); out = {"info": info}; ps = {}
-    for tag in ("H1", "H2"):
+    for tag in ("H1", "H2", "H3"):
         s = [e for e in ev if e["hyp"] == tag]
         out[tag] = {nm: summarize(s, nm) for nm in HZ}; ps[tag] = out[tag]["72"]["primary"]["p"]
-    hl = K.stats2.holm(ps, 0.05, 2); hc = K.stats2.holm(ps, 0.05, M_CUM)
-    for tag in ("H1", "H2"):
+    hl = K.stats2.holm(ps, 0.05, 3); hc = K.stats2.holm(ps, 0.05, M_CUM)
+    for tag in ("H1", "H2", "H3"):
         v = out[tag]["72"]
         c = {"holm_lot": bool(hl[tag]) and v["primary"]["mean"] > 0, "bate_nullB_95": v["nullB_pct"] >= 0.95,
              "dif_nullB_p05": v["minus_nullB"]["mean"] > 0 and v["minus_nullB"]["p"] < 0.05,
@@ -153,7 +154,7 @@ def stage_run():
         c["CASTIGATOR"] = all(c.values()); c["holm_cum"] = bool(hc[tag]); out[tag]["verdict"] = c
     json.dump(out, open(os.path.join(HERE, "results_lotBJ.json"), "w"), indent=1)
     print(json.dumps(info))
-    for tag in ("H1", "H2"):
+    for tag in ("H1", "H2", "H3"):
         for nm in HZ:
             v = out[tag][nm]; p = v["primary"]; b = v["minus_nullB"]; cc = v["minus_nullC"] or {"mean": float("nan"), "p": float("nan")}
             print(tag, nm + "h n", p["n"], "G", p["G"], "net %.4f [%.4f;%.4f] p=%.3g" % (p["mean"], *p["ci"], p["p"]),

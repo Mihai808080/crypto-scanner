@@ -54,3 +54,14 @@ rulează doar dacă MDE ≤ 2%.**
 - Hyperliquid există doar din 2023, deci fereastra e scurtă și anii sunt puțini.
 - Funding-ul HL e plafonat. La monedele mici, prețul HL poate urmări greu indexul.
 - Lista de monede HL e cea de azi, inclusiv monedele scoase, cu tot istoricul lor de funding.
+
+## Completare (30 dec. 2026, adăugată ÎNAINTE de terminarea descărcării HL și de orice rezultat BJ)
+**H3 (test de confirmare al observației post-hoc din lotul BL):** z ≥ 2,5 → **LONG**, același semnal ca H1 în sens
+opus, ieșire după 72h.
+- **De unde vine:** în BL, după zilele cu funding Bybit mult peste Binance, prețul a urcat (short −1,11%,
+  p = 0,002). Observația vine de pe Bybit. Datele Hyperliquid ale lui BJ nu au fost văzute, deci H3 e un test
+  curat al acelei observații pe altă bursă.
+- H1 și H3 au aceleași zile și semne opuse, deci cel mult una dintre ele poate câștiga.
+- Holm în lot e acum pe **m = 3**. Contorul cumulat folosit e **178**, conservator (real: 172 după BL, plus 3).
+- Criteriile de câștigător sunt aceleași 6 condiții. Pentru „confirmat” se cere și Holm cumulat (178).
+- Etapa MDE și regula de putere (≤ 2%) se aplică și lui H3.

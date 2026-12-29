@@ -18,7 +18,7 @@ def post(body, tries=8):
                                          headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=30) as r: return json.loads(r.read())
         except Exception:
-            time.sleep(3 * (k + 1))
+            time.sleep(15 * (k + 1))   # refuz de limita: asteptare lunga
     raise RuntimeError(str(body)[:120])
 
 
@@ -41,7 +41,7 @@ def match():
         day = c[-1]["t"]; hl = float(c[-1]["c"]) * sc; bn = binance_close(sym, day)
         if bn and abs(hl / bn - 1) <= 0.10: ok.append({"hl": n, "binance": sym, "check_day": day})
         else: bad.append([n, sym, hl, bn])
-        time.sleep(0.3)
+        time.sleep(1.5)
     json.dump({"ok": ok, "bad": bad}, open(os.path.join(OUT, "match.json"), "w"), indent=0)
     print("potrivite", len(ok), "respinse", len(bad), bad[:10], flush=True)
     return ok
@@ -56,14 +56,14 @@ def one(m):
         if not d: break
         out += [[x["time"], float(x["fundingRate"])] for x in d]
         if len(d) < 500: break
-        st = d[-1]["time"] + 1; time.sleep(0.5)
+        st = d[-1]["time"] + 1; time.sleep(2.5)   # ritm fix sub limita API (~45 greutate/cerere, 1200/min)
     json.dump(out, open(p + ".tmp", "w")); os.replace(p + ".tmp", p)
     return n, len(out)
 
 
 if __name__ == "__main__":
     ok = match()
-    with ThreadPoolExecutor(2) as ex:
+    with ThreadPoolExecutor(1) as ex:
         for i, (n, k) in enumerate(ex.map(one, ok)):
             if i % 20 == 0: print(i, len(ok), n, k, flush=True)
     print("gata")
