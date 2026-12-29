@@ -39,3 +39,9 @@ cu activitate anormal de mică precede **scăderea**.
 
 ## Puterea testului
 MDE 72h (deff 3, lot), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat): FĂRĂ PUTERE, SĂRIT
+- Sunt 33 de rețele din universul A ∪ seif, cu 1.425 de evenimente.
+- **H1 (LONG):** 1.054 de evenimente în 801 zile-cluster, σ 72h 13,5%, **MDE 2,22%**, deci nu se rulează.
+- **H2 (SHORT):** 371 de evenimente în 263 de zile-cluster, σ 72h 8,9%, **MDE 2,46%**, deci nu se rulează.
+- Etapa cu semn nu s-a rulat, iar contorul nu crește. Pragul nu se relaxează după vederea MDE.
