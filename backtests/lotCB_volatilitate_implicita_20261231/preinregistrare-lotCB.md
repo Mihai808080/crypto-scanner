@@ -54,3 +54,17 @@ deci puterea e la limită și se decide strict după MDE.
 - Datele: 1.234 de zile pe fiecare activ (20 iun. 2023 – 30 nov. 2026), fără goluri. Evenimente pe ani: BTC 13 / 35 /
   44 / 32 (2023–2026), ETH 15 / 44 / 38 / 43. Anul 2023 are sub 20 de evenimente, deci nu intră în criteriul „ani”.
 - MDE pe 72h e 2,1% / 2,8%, deci 72h rămâne descriptiv.
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 BTC → long | 124 | +0,30% | 0,25 | +0,38% (p 0,15) | +0,36% (p 0,15) | 2/3 | −0,15% | **RESPINS** |
+| H2 ETH → long | 140 | +0,08% | 0,81 | +0,30% (p 0,39) | +0,11% (p 0,75) | 2/3 | −0,45% | **RESPINS** |
+
+- BTC bate media zilelor aleatoare (percentila 96% față de null B), dar diferența nu e semnificativă și dispare fără
+  primele 5% din zile. Pică 4 din 6 criterii.
+- **Observație descriptivă, nepromovată:** BTC pe 72h face +0,75% (p 0,057), +1,12% peste zilele cu aceeași mișcare de
+  preț (null C, p 0,006) și rămâne pozitiv fără primele 5% (+0,13%). Dar 72h nu e orizontul primar, 2026 e negativ
+  (−0,62%), iar istoricul are doar 3,4 ani. Nu devine regulă și nu se reia pe aceleași date. O confirmare ar cere
+  date noi (forward), nu altă variantă pe istoric.
+- Contorul cumulat de ipoteze testate: 189 → **191** (fără BU și CA, încă în descărcare).

@@ -47,7 +47,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | BV | Adrese active anormale (Coin Metrics, 33 de rețele din universul nevăzut) → long / short 72h | 1.054 / 371 ev., MDE 2,22%/2,46% | **sărit** (idee proprie, nu din lista lui Mihai) |
 | BW | Emisiuni nete USDT+USDC anormale (DeFiLlama) → long BTC / ETH 24h | 92 ev., MDE 1,71% (BTC) / 2,71% (ETH) | **respins**: BTC −0,35% (p = 0,29), sub ambele null-uri; ETH sărit |
 | — | Fear & Greed zilnic | — | **duplicat, nenumărat**: testat negativ în runda „ochi noi” din 22 dec. |
-| — | Volatilitatea implicită Deribit (DVOL) | — | **fără date**: API-ul Deribit e oprit |
+| — | Volatilitatea implicită Deribit (DVOL) | — | **fără date** la Deribit (API oprit); testată prin BVOL Binance în lotul CB |
 | — | RSI(14) zilnic < 20 / > 80 pe universul larg → revenire 3–7 zile | — | **duplicat, nenumărat**: același mecanism ca M1 (RSI14 zilnic extrem, revenire), testat deja pe cele 320 de perpetue nevăzute în loturile A, AO, AQ, AX (în bani +0,03 pe setup) și ca F1/F4 în AM (respinse) |
 
 - BT, descriptiv: ETH pe 168h face +2,2%, dar zilele aleatoare din același regim fac aproape la fel (diferență
@@ -61,6 +61,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | BX | Fluxul net BTC/ETH spre burse (Coin Metrics) ≥ percentila 90 → short; ≤ percentila 10 → long, 24h | 259–271 ev. pe ipoteză, MDE 1,05–1,76% (m = 4) | **respins**, toate patru: net 24h −0,07% / +0,03% / 0,00% / +0,02%; brutul e cât costul |
 | BY | Atenția publicului: vizualizări Wikipedia „Bitcoin”/„Ethereum” ≥ percentila 90 pe 90 de zile → short 24h | 329 / 306 ev., MDE 1,05% / 1,44% | **respins**: BTC −0,22% (p = 0,26), ETH −0,56% (semn opus), dar cât null B și null C: e deriva regimului, nu atenția |
 | BZ | Efectul zilei de luni (literatura 2013–2017): long luni 00:00 → marți 00:00 UTC, BTC și coșul A∪B | 352 / 302 zile, MDE 1,07% / 1,64% | **respins**: BTC +0,26% (p = 0,19), coș −0,41%; miercurea face cât lunea pe BTC |
+| CB | Salt de frică în opțiuni: BVOL Binance (echivalentul DVOL) cu salt zilnic ≥ percentila 90 → long BTC / ETH 24h | 124 / 140 ev., MDE 1,39% / 1,83% | **respins**: BTC +0,30% (p = 0,25), ETH +0,08%; descriptiv BTC 72h +0,75%, peste null C (p = 0,006), dar orizont neprimar, 2026 negativ, doar 3,4 ani |
 | — | Gap-ul CME de weekend | — | **duplicat, nenumărat**: testat în lotul O (183 de gap-uri) |
 | — | Deblocări prin oferta Coin Metrics | — | **nepotrivit**: oferta totală a tokenilor ERC-20 nu se schimbă la deblocare, doar 36 de monede în univers |
 | — | Open interest pe zile (acumulare sau scădere de poziții) | — | **duplicat, nenumărat**: același mecanism ca S (lichidare + OI pe 5m), AA (impuls cu OI în creștere) și „OI bani noi 4h” din runda „ochi noi” |
@@ -92,9 +93,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **189**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2. BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **191**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL).
