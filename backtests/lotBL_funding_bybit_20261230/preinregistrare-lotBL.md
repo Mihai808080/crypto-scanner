@@ -1,0 +1,36 @@
+# Lot BL — preînregistrare: diferența de funding Bybit − Binance pe aceeași monedă (30 dec. 2026)
+
+**Unitatea:** bani, % din notional, net de comision, slippage și funding real Binance, o singură intrare. Null-urile
+sunt în aceeași unitate.
+
+## Ideea
+Aceeași ipoteză ca BJ (aglomerarea poziționării pe o altă bursă), cu Bybit în locul lui Hyperliquid. Bybit are
+istoric din 2020 și aproape tot universul, deci mult mai multă putere.
+
+- Mecanismul presupus: când longii de pe Bybit plătesc pentru o monedă mult peste longii de pe Binance (față de
+  celelalte monede și de propria istorie), pozițiile long sunt aglomerate acolo, iar prețul revine.
+- BL e o ipoteză **separată** de BJ, socotită separat în contor. Nu e o confirmare a lui BJ: loturile se rulează
+  independent și ambele s-au preînregistrat înainte de orice rezultat cu semn. Datele de funding Bybit nu au fost
+  folosite niciodată.
+
+## Regula (identică cu BJ, alta e doar sursa)
+- f_BY(i,D) = suma ratelor de funding Bybit din ziua D, 00–24 UTC, același simbol (`fetch_bybit_funding.py`).
+- f_BN(i,D) = suma ratelor Binance din aceeași zi.
+- s = f_BY − f_BN. y = s − mediana zilei (≥ 10 monede). z = standardizare pe 30 de zile anterioare (≥ 20 valide).
+  Contează doar zilele cu ≥ 3 decontări Bybit.
+- **H1:** z ≥ 2,5 → **SHORT**. **H2:** z ≤ −2,5 → **LONG**.
+- Intrarea e la D+1 01:00 UTC, **ieșirea după 72h (primar)**, cu pauză de 3 zile. Universul A ∪ seif, fereastra
+  1 mar. 2020 – 23 nov. 2026, costurile din evkit.
+
+## Ipoteze, contor, null-uri, criterii
+- Familia lotului are 2 ipoteze, cu Holm pe 2 în lot. Contorul cumulat e **175** (după BK = 173).
+- Null B (regim) și null C (aceeași mișcare, diferență normală), identice cu BJ.
+- Criteriul de câștigător e cel din BJ (6 condiții). Holm cumulat se raportează separat.
+
+## Puterea testului
+MDE 72h (deff 3, lot) se calculează doar din numărători și dispersie nesemnată. **O ipoteză se rulează doar dacă
+MDE ≤ 2%.**
+
+## Limitări
+- Bybit și Binance au clientelă asemănătoare, deci diferențele de funding pot fi doar zgomot de arbitraj.
+- Pasul de decontare diferă între burse (8h, 4h sau 1h). Suma pe zi normalizează asta.
