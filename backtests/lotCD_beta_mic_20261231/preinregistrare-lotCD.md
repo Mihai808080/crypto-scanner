@@ -33,3 +33,9 @@ pârghie ieftin, deci efectul ar putea lipsi. Testez ambele capete.
 ## Puterea testului
 MDE 72h nesemnat, în cele două variante de la CC (deff 3 și clustere pe formare). **O ipoteză se rulează doar dacă
 AMBELE variante dau MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+| Ipoteza | evenimente | formări | σ 72h | MDE 72h deff 3 | MDE 72h clustere | decizie |
+|---|---|---|---|---|---|---|
+| H1 β mare → short | 8.054 | 704 | 16,8% | 1,00% | 1,25% | se rulează |
+| H2 β mic → long | 8.688 | 704 | 19,8% | 1,13% | 1,00% | se rulează |
