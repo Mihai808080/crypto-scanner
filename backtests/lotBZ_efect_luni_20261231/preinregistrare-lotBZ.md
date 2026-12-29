@@ -41,3 +41,11 @@ Testez dacă efectul există în afara perioadei acelor studii (2020–2026), ne
 
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+| Ipoteza | zile de luni | σ 24h | MDE 24h (deff 3, m = 2) | decizie |
+|---|---|---|---|---|
+| H1 BTC long luni | 352 (2020–2026) | 3,8% | 1,07% | se rulează |
+| H2 coș A∪B long luni | 302 (2021–2026) | 5,3% | 1,64% | se rulează |
+
+- Coșul începe în 2021: în 2020 nu există încă 50 de monede lichide în ziua respectivă.
