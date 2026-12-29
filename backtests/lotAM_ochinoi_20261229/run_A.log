@@ -1,0 +1,5 @@
+F1: n=5927 net=-0.122% CI[-0.530;+0.286] p=0.5572 brut=+0.162% WR=46.2% nullA=0.95 nullB=0.46 ani=0.71 fara_top5=-0.807% pre2024=-0.394% -> RESPINS
+F2: n=7732 net=-0.027% CI[-0.558;+0.504] p=0.9209 brut=+0.234% WR=51.3% nullA=0.99 nullB=0.63 ani=0.43 fara_top5=-0.892% pre2024=-0.253% -> RESPINS
+F3: n=9073 net=-0.089% CI[-0.748;+0.570] p=0.7904 brut=+0.208% WR=58.9% nullA=0.98 nullB=0.01 ani=0.29 fara_top5=-0.872% pre2024=-0.526% -> RESPINS
+F4: n=5992 net=-0.149% CI[-0.686;+0.388] p=0.5849 brut=+0.139% WR=49.5% nullA=0.93 nullB=0.82 ani=0.57 fara_top5=-0.937% pre2024=-0.141% -> RESPINS
+F8: n=11885 net=-0.203% CI[-0.552;+0.146] p=0.2531 brut=+0.081% WR=50.4% nullA=0.94 nullB=0.74 ani=0.43 fara_top5=-0.793% pre2024=-0.081% -> RESPINS
