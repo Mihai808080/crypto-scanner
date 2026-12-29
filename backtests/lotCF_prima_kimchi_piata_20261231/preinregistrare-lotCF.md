@@ -1,0 +1,44 @@
+# Lot CF — preînregistrare: prima coreeană la nivelul pieței („kimchi premium”) (31 dec. 2026)
+
+**Unitatea:** bani, % din notional, net de comision, slippage și funding real, o singură intrare. Null-urile sunt
+în aceeași unitate.
+
+## Verificarea registrului
+- AZ a testat prima **idiosincratică** a fiecărei monede pe Upbit, după ce a scăzut mediana zilei. Scăderea medianei
+  elimină exact prima comună („kimchi”), deci componenta de piață n-a fost testată niciodată.
+- BC (singurul candidat) folosește volumul coreean pe monedă, nu prețul.
+- CF e o ipoteză nouă și se socotește în contor.
+
+## Ideea (legată de mecanismul BC)
+Coreea are control de capital, deci arbitrajul cu restul lumii e lent. Când retailul coreean intră în manie, BTC și
+ETH ajung mai scumpe în Coreea decât în restul lumii: prima „kimchi” crește. Dacă BC prinde mania pe monede
+individuale, prima comună ar trebui să prindă mania la nivelul întregii piețe. Ipoteza: după o zi cu prima
+coreeană anormal de mare, piața **scade** în următoarele 24h.
+
+## Datele
+- Upbit, lumânări zilnice KRW-BTC și KRW-ETH (cache-ul din AZ/BC, zi UTC 00:00–24:00).
+- Perpetuele Binance BTCUSDT și ETHUSDT (evkit), prețul de la sfârșitul zilei = open la D+1 00:00 UTC.
+- Cursul USD/KRW = EUR/KRW ÷ EUR/USD, cursurile de referință BCE (zile lucrătoare, ora 14:15 CET). În weekend și în
+  zilele libere se păstrează ultimul curs publicat, care e cunoscut la momentul semnalului. (FRED nu a fost accesibil.)
+
+## Semnalul (fără privire în viitor)
+- P_X(D) = ln(închiderea Upbit KRW-X în ziua D / (prețul Binance X la D+1 00:00 × USD/KRW)), pentru X = BTC, ETH.
+- K(D) = media lui P_BTC(D) și P_ETH(D): prima coreeană de piață.
+- p(D) = proporția din cele 90 de zile anterioare (minimum 60 valide) cu K < K(D).
+- **Eveniment:** p(D) ≥ 0,90, cu pauză de 1 zi.
+- **H1:** **SHORT BTC** (BTCUSDT), intrare la D+1 01:00 UTC, **ieșire după 24h (primar)**; 72h descriptiv.
+- **H2:** **SHORT pe coșul egal ponderat** al perpetuelor A∪B (aceleași date ca la BZ: lichiditate ≥ 10M, minimum 50 de
+  monede), intrare la D+1 00:00 UTC, ieșire după 24h.
+- Fereastra: 1 mar. 2020 – 23 nov. 2026 (coșul din 2021).
+
+## Null-uri
+- **Null B (regim):** 100 de zile aleatoare din același an, la mai mult de 14 zile distanță, cu BTC de aceeași parte a
+  EMA200 orare, aceeași direcție și aceleași ore.
+- **Null C (potrivit):** până la 20 de zile cu primă normală (0,25 ≤ p ≤ 0,75), la mai mult de 7 zile distanță, cu
+  randamentul zilei D apropiat (BTC pentru H1, coșul pentru H2; bandă max(1%, 25% din |ret|)), aceeași direcție.
+
+## Criterii, contor
+- Cele 6 condiții, Holm pe 2 în lot. Holm cumulat pe **215** (conservator; contorul real e 199 înainte de CF).
+
+## Puterea testului
+MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
