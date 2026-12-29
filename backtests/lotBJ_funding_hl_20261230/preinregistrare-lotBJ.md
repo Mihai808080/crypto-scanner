@@ -74,3 +74,18 @@ opus, ieșire după 72h.
 - **H2 (LONG, z ≤ −2,5):** 932 de evenimente în 511 zile-cluster, σ 72h 12,0%, **MDE 2,21%**, deci **sărit**.
 - **H3 (LONG, z ≥ 2,5):** aceleași 1.443 de evenimente ca H1, **MDE 1,87%**, deci se rulează.
 - Holm în lot rămâne pe m = 3, conservator. Contorul real crește cu 2 (H1, H3), nu cu 3.
+
+## Rezultatul (rulare cu semn, 72h primar): RESPINS, inclusiv H3
+| Ipoteza | n (zile) | net 72h | p | − null B | − null C | ani + | mediana | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| H1 SHORT | 1.443 (695) | −1,04% | 0,044 | −1,40% | −1,35% | 1/4 | +0,19% | −2,26% | **RESPINS** |
+| H3 LONG (confirmarea BL) | 1.443 (695) | +0,51% | 0,32 | +1,37% (p 0,007) | +1,28% (p 0,016) | 3/4 | −0,68% | −1,33% | **RESPINS** (4 din 6 criterii) |
+
+- **Direcția observată în BL se repetă pe Hyperliquid:** după zilele cu funding HL mult peste Binance, prețul se
+  descurcă mai bine decât în zilele aleatoare de același regim. Diferența față de null B și null C e semnificativă.
+- **În bani nu ajunge:** media netă nu se distinge de zero (p 0,32, Holm în lot picat), mediana e negativă, iar fără
+  cele mai bune 5% din evenimente rezultatul devine −1,33%. Câștigul vine din câteva salturi mari, nu dintr-o
+  deplasare a întregii distribuții.
+- **Concluzie:** observația din BL nu se confirmă ca strategie. Nu se păstrează pentru 4 ianuarie și nu se reia cu
+  alți parametri.
+- Contorul cumulat de ipoteze testate: 178 → **180** (H1, H3; H2 sărit).

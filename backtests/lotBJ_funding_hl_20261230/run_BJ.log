@@ -1,0 +1,15 @@
+{"coins": 124, "coins_with_x": 124, "coin_days_with_z": 100777, "days_with_median": 1232, "events": 3818, "H1": 1443, "H2": 932, "H3": 1443}
+H1 24h n 1443 G 695 net -0.0062 [-0.0124;0.0000] p=0.0518 brut -0.0035 cost 0.0026 | -nullB -0.0055 p=0.0817 pct 0.01 | -nullC -0.0047 p=0.154 | med 0.0001 castig 50% fara top5 -0.0137
+    ani {2023: (66, -0.0052), 2024: (495, -0.0102), 2025: (655, -0.005), 2026: (227, -0.001)}
+H1 72h n 1443 G 695 net -0.0104 [-0.0205;-0.0003] p=0.0439 brut -0.0078 cost 0.0026 | -nullB -0.0140 p=0.00603 pct 0.00 | -nullC -0.0135 p=0.0117 | med 0.0019 castig 51% fara top5 -0.0226
+    ani {2023: (66, -0.0158), 2024: (495, -0.0214), 2025: (655, -0.0085), 2026: (227, 0.0096)}
+H1 168h n 1443 G 695 net -0.0019 [-0.0149;0.0111] p=0.779 brut 0.0008 cost 0.0026 | -nullB -0.0132 p=0.0475 pct 0.08 | -nullC -0.0133 p=0.056 | med 0.0201 castig 55% fara top5 -0.0177
+    ani {2023: (66, -0.0241), 2024: (495, -0.0329), 2025: (655, 0.0128), 2026: (227, 0.0301)}
+H1 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H3 24h n 1443 G 695 net 0.0009 [-0.0053;0.0071] p=0.779 brut 0.0035 cost 0.0026 | -nullB 0.0052 p=0.0971 pct 0.99 | -nullC 0.0039 p=0.226 | med -0.0054 castig 46% fara top5 -0.0090
+    ani {2023: (66, 0.0006), 2024: (495, 0.0052), 2025: (655, -0.0004), 2026: (227, -0.0047)}
+H3 72h n 1443 G 695 net 0.0051 [-0.0050;0.0152] p=0.321 brut 0.0078 cost 0.0026 | -nullB 0.0137 p=0.00682 pct 1.00 | -nullC 0.0128 p=0.0162 | med -0.0068 castig 47% fara top5 -0.0133
+    ani {2023: (66, 0.0111), 2024: (495, 0.0164), 2025: (655, 0.003), 2026: (227, -0.0153)}
+H3 168h n 1443 G 695 net -0.0034 [-0.0164;0.0096] p=0.606 brut -0.0008 cost 0.0026 | -nullB 0.0139 p=0.0338 pct 0.95 | -nullC 0.0122 p=0.0779 | med -0.0254 castig 44% fara top5 -0.0293
+    ani {2023: (66, 0.0194), 2024: (495, 0.028), 2025: (655, -0.0182), 2026: (227, -0.0358)}
+H3 VERDICT {'holm_lot': False, 'bate_nullB_95': True, 'dif_nullB_p05': True, 'dif_nullC_p05': True, 'ani_2din3': True, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
