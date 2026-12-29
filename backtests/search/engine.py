@@ -18,6 +18,9 @@ Convenții (identice cu PB2–PB6 unde există; restul scrise în registru înai
   stop/semnal/time: taker + slippage.
 - Costuri: taker FEE=0,05%/leg + SLIP=0,02%/leg; maker MAKER_FEE=0,02%/leg (ipoteză neverificată pe contul real).
   R net = brut − fee_r − slip_r + funding_r (funding real MEXC unde există, altfel estimare marcată).
+- Scară DCA (`resolve_ladder`), de la 29 dec. 2026: toate câmpurile R sunt în BANI pe riscul TOTAL alocat al
+  scării (Σ pe TOATE nivelurile w·|nivel − stop|; `backtests/money.py`), nu pe partea umplută. R-ul vechi, pe
+  partea umplută, rămâne în `r_net_filled` / `r_gross_filled` doar pentru comparație.
 - Porți (toate se acumulează în jurnal): filtrele evenimentului (`filter:<nume>`), `no_entry_bar`,
   `stop_too_tight` (< 0,15%), `cost` (cost_R de poartă > 0,25), `bad_geometry` (țintă de partea greșită),
   `position_open`, `no_fill`.
@@ -30,6 +33,7 @@ Convenții (identice cu PB2–PB6 unde există; restul scrise în registru înai
 """
 
 import features
+from backtests import money
 from backtests.pb3 import sim as s3
 
 from . import signals
@@ -177,12 +181,16 @@ def resolve_ladder(d, bars, e, cap, ev, hyp, funding):
         slipnum += w * risk_i * slip_r
         den += w * risk_i
     avg_entry = sum(w * p for (_, p, _, w) in fills) / sum(w for (_, _, _, w) in fills)
+    # Unitatea raportată (de la 29 dec. 2026, lotul AX): BANI pe riscul TOTAL alocat al scării (toate nivelurile,
+    # umplute sau nu), nu R pe partea umplută. Vechea unitate rămâne în câmpurile *_filled, doar pentru comparație.
+    alloc = money.allocated_risk([(lv[0], lv[1]) for lv in ev["ladder"]], stop)
     return {"entry": avg_entry, "stop": stop, "entry_ts": bars[fills[0][0]]["t"], "exit_idx": exit_idx,
             "exit_ts": exit_ts, "exit_reason": reason, "exit_px": px, "period_end": reason == "PERIOD_END",
             "sl_pct": (den / sum(w for (_, _, _, w) in fills)) / avg_entry, "entry_kind": "ladder",
-            "r_gross": gnum / den, "fee_r": feenum / den, "slip_r": slipnum / den, "funding_r": fnum / den,
-            "funding_est": True, "r_net": num / den, "hold_ms": exit_ts - bars[fills[0][0]]["t"],
-            "n_fills": len(fills)}
+            "r_gross": gnum / alloc, "fee_r": feenum / alloc, "slip_r": slipnum / alloc, "funding_r": fnum / alloc,
+            "funding_est": True, "r_net": num / alloc, "hold_ms": exit_ts - bars[fills[0][0]]["t"],
+            "n_fills": len(fills), "risk_filled_share": den / alloc,
+            "r_net_filled": num / den, "r_gross_filled": gnum / den}
 
 
 def process(symbol, bars, funding, hyp, eval_start_ms, eval_end_ms=None, ctx_bars=None):

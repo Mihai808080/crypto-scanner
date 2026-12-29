@@ -16,12 +16,18 @@ Rules exactly as received from Mihai 2026-12-24. Declared interpretations:
 - Expiry: limit orders live signal+1 .. signal+30 inclusive.
 - Cost 0.07% per side on filled weight. No funding (Binance futures API 451 here).
 - Trade % return = sum_i w_i*dir*(exit-entry_i)/entry_i - 0.0007*(sum w_i + sum w_i)
-  (allocation-weighted, as author PF). R uses filled-weight-normalised average entry:
-  R = dir*(exit-avg_entry)/|avg_entry-stop| - 0.0007*(avg_entry+exit)/|avg_entry-stop|.
+  (allocation-weighted, as author PF).
+- R (from 2026-12-29, lot AX, Mihai's rule): MONEY on the TOTAL allocated risk of the ladder,
+  R = tw*|avg_entry-stop| * R_filled / sum_all_levels(w*|level-stop|), so a full fill stopped out loses 1.
+  The old filled-part unit R_filled = dir*(exit-avg_entry)/|avg_entry-stop| - 0.0007*(avg_entry+exit)/|avg_entry-stop|
+  is kept as R_filled for comparison only (it counts partial fills, which win by construction, at full weight).
 """
 import gzip, json, math, os, random, statistics, time
 from datetime import datetime, timezone
 import requests
+import sys as _sys
+_sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
+from backtests import money
 
 SYMBOLS = ["BTC","ETH","SOL","DOGE","XRP","ADA","LINK","AVAX","DOT","NEAR","ARB","LTC"]
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -177,6 +183,7 @@ def run_symbol(sym, bars, cfg):
 
 def recompute(setup,cfg):
     d,base,peak=setup["dir"],setup["base"],setup["peak"]; length=abs(peak-base)
+    setup["level_weights"]=list(cfg["weights"])
     if d==1:
         setup["level_prices"]=[peak-lv*length for lv in cfg["levels"]]
         setup["target"]=peak+cfg["ext"]*length
@@ -189,11 +196,13 @@ def close_trade(sym,setup,exit_price,reason,exit_i,bars):
     avg=sum(w*p for w,p,_ in fills)/tw
     risk=abs(avg-setup["stop"])
     pct=sum(w*d*(exit_price-p)/p for w,p,_ in fills) - 0.0007*2*tw
-    R=d*(exit_price-avg)/risk - 0.0007*(avg+exit_price)/risk
+    R_filled=d*(exit_price-avg)/risk - 0.0007*(avg+exit_price)/risk
+    alloc=money.allocated_risk(list(zip(setup["level_prices"],setup["level_weights"])),setup["stop"])
+    R=money.to_money(R_filled,tw*risk,alloc)
     return dict(symbol=sym,dir=d,signal_ts=bars[setup["signal"]][0],
                 first_fill_ts=bars[setup["first_fill"]][0],exit_ts=bars[exit_i][0],
                 exit_reason=reason,avg_entry=avg,stop=setup["stop"],target=setup["target"],
-                exit=exit_price,filled_weight=tw,n_fills=len(fills),pct=pct,R=R,
+                exit=exit_price,filled_weight=tw,n_fills=len(fills),pct=pct,R=R,R_filled=R_filled,risk_filled_share=tw*risk/alloc,
                 stop_pct=risk/avg*100, stop_atr=risk/setup["atr"],
                 hold_candles=exit_i-setup["first_fill"])
 

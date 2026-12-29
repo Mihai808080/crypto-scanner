@@ -11,6 +11,7 @@ import journal2  # noqa
 from backtests.search import data, engine, hypotheses as H
 from backtests.pb2 import stats
 from backtests.pb3 import sim as s3
+from backtests import money
 
 END_MS = 1797206400000
 CACHE = os.path.join(REPO, "backtests/search/.cache")
@@ -29,8 +30,8 @@ def agg(ts):
             "pf": stats.profit_factor(rs), "win": sum(1 for r in rs if r > 0)/len(ts),
             "sumR": sum(rs), "maxDD": dd, "reasons": reasons}
 
-def combine(d, bars, fills, stop, exits, funding):
-    """exits: [(frac, px, exit_ts, kind)] kind maker|taker. R ponderat pe risc ca baza."""
+def combine(d, bars, fills, stop, exits, funding, ladder):
+    """exits: [(frac, px, exit_ts, kind)] kind maker|taker. R in BANI pe riscul total alocat al scarii (29 dec. 2026, backtests/money.py), ca motorul de baza."""
     num = den = 0.0
     for (m, entry_px, kind, w) in fills:
         risk_i = abs(entry_px - stop)
@@ -44,7 +45,7 @@ def combine(d, bars, fills, stop, exits, funding):
             net_i += frac * (gross - (fee_in + fee_out)/sl_pct - (slip_in + slip_out)/sl_pct + f_r)
         num += w * risk_i * net_i
         den += w * risk_i
-    return num / den
+    return num / money.allocated_risk([(lv[0], lv[1]) for lv in ladder], stop)
 
 def sim_variant(variant, d, bars, e, cap, ev, hyp, funding):
     """Re-simulează ieșirea unui setup DCA. None dacă nicio umplere (ca baza)."""
@@ -149,7 +150,7 @@ def sim_variant(variant, d, bars, e, cap, ev, hyp, funding):
         else:
             exits.append((1.0, bars[m]["c"], bars[m]["t"] + step, "taker"))
             reason, exit_idx = "PERIOD_END", m
-    r_net = combine(d, bars, fills, stop, exits, funding)
+    r_net = combine(d, bars, fills, stop, exits, funding, ev["ladder"])
     return {"r_net": r_net, "exit_reason": reason, "exit_idx": exit_idx,
             "entry_ts": bars[fills[0][0]]["t"], "exit_ts": exits[-1][2],
             "n_fills": len(fills)}
