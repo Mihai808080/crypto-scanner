@@ -45,6 +45,9 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | BT | Congestie on-chain: comision mediu pe tranzacție ≥ percentila 90 pe 90 de zile (Coin Metrics) → long ETH / BTC 24h | 372 / 294 ev., MDE 1,49%/1,33% | **respins**: ETH +0,32% (p = 0,26), BTC −0,14%; niciunul nu bate null B sau null C |
 | BU | Dispersia de preț spot Binance/Bybit/OKX la nivelul pieței → revenirea coșului în 12h | *descărcare în curs* | *de completat* |
 | BV | Adrese active anormale (Coin Metrics, 33 de rețele din universul nevăzut) → long / short 72h | 1.054 / 371 ev., MDE 2,22%/2,46% | **sărit** (idee proprie, nu din lista lui Mihai) |
+| BW | Emisiuni nete USDT+USDC anormale (DeFiLlama) → long BTC / ETH 24h | 92 ev., MDE 1,71% (BTC) / 2,71% (ETH) | **respins**: BTC −0,35% (p = 0,29), sub ambele null-uri; ETH sărit |
+| — | Fear & Greed zilnic | — | **duplicat, nenumărat**: testat negativ în runda „ochi noi” din 22 dec. |
+| — | Volatilitatea implicită Deribit (DVOL) | — | **fără date**: API-ul Deribit e oprit |
 | — | RSI(14) zilnic < 20 / > 80 pe universul larg → revenire 3–7 zile | — | **duplicat, nenumărat**: același mecanism ca M1 (RSI14 zilnic extrem, revenire), testat deja pe cele 320 de perpetue nevăzute în loturile A, AO, AQ, AX (în bani +0,03 pe setup) și ca F1/F4 în AM (respinse) |
 
 - BT, descriptiv: ETH pe 168h face +2,2%, dar zilele aleatoare din același regim fac aproape la fel (diferență
@@ -76,9 +79,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **180**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **181**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin).

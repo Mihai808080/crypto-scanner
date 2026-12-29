@@ -41,3 +41,11 @@ MDE 24h (deff 3, lot), nesemnat. **Se rulează doar dacă MDE ≤ 2%.**
 - **H2 (ETH):** σ 24h 4,9%, **MDE 2,71%**, deci **sărit**.
 - Holm în lot rămâne pe m = 2, conservator. Contorul real crește cu 1.
 - Doar 2 ani au ≥ 20 de evenimente, deci criteriul „ani pozitivi ≥ 2/3” se judecă pe acei 2 ani.
+
+## Rezultatul (rulare cu semn): RESPINS
+| Ipoteza | n | net 24h | p | − null B | − null C | mediana | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 BTC long | 92 | −0,35% | 0,29 | −0,26% | −0,25% | −0,31% | −0,69% | **RESPINS** |
+
+- Descriptiv: la 72h și 168h rezultatul e ușor pozitiv (+0,59% / +0,82%), dar cât null B (p ≥ 0,37).
+- Contorul cumulat de ipoteze testate: 180 → **181**.
