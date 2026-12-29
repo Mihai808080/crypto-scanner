@@ -15,3 +15,4 @@ backtests/pb2b/.cache/
 backtests/pb2b/out_dry/
 backtests/search/.cache/
 backtests/search/out_dry/
+backtests/perp_univ/.cache/
