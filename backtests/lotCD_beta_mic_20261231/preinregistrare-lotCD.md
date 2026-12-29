@@ -39,3 +39,17 @@ AMBELE variante dau MDE ≤ 2%.**
 |---|---|---|---|---|---|---|
 | H1 β mare → short | 8.054 | 704 | 16,8% | 1,00% | 1,25% | se rulează |
 | H2 β mic → long | 8.688 | 704 | 19,8% | 1,13% | 1,00% | se rulează |
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n (formări) | net 72h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 β mare → short | 8.054 (704) | −0,29% | 0,50 | +0,06% (p 0,89) | −0,09% (p 0,67) | 2/6 | −1,79% | **RESPINS** |
+| H2 β mic → long | 8.688 (704) | −0,11% | 0,73 | −0,29% (p 0,37) | +0,22% (p 0,36) | 4/6 | −2,36% | **RESPINS** |
+
+- Nici beta mare, nici beta mic nu fac mai bine decât mijlocul pieței din aceeași zi (null C ≈ 0 la 24h și 72h).
+  Pe crypto pârghia e ieftină, deci nu există cererea forțată de beta mare care produce anomalia pe acțiuni.
+- Descriptiv: H2 pe 168h bate null C (+0,91%, p 0,028), dar e sub null B, are mediana −1,7% și nu e orizontul primar.
+  Nu se reia.
+- Suprapunerea cu decilele IVOL din CC: 33% pentru β mare, 7% pentru β mic. CD e deci în mare parte un test separat,
+  cu același rezultat.
+- Contorul cumulat de ipoteze testate: 193 → **195** (fără BU și CA, încă în descărcare).

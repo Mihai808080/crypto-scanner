@@ -63,6 +63,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | BZ | Efectul zilei de luni (literatura 2013–2017): long luni 00:00 → marți 00:00 UTC, BTC și coșul A∪B | 352 / 302 zile, MDE 1,07% / 1,64% | **respins**: BTC +0,26% (p = 0,19), coș −0,41%; miercurea face cât lunea pe BTC |
 | CB | Salt de frică în opțiuni: BVOL Binance (echivalentul DVOL) cu salt zilnic ≥ percentila 90 → long BTC / ETH 24h | 124 / 140 ev., MDE 1,39% / 1,83% | **respins**: BTC +0,30% (p = 0,25), ETH +0,08%; descriptiv BTC 72h +0,75%, peste null C (p = 0,006), dar orizont neprimar, 2026 negativ, doar 3,4 ani |
 | CC | Anomalia volatilității idiosincratice (Ang et al. 2006), 613 perpetue, formare la 3 zile: decila IVOL mare → short, decila IVOL mic → long, 72h | 8.054 / 8.688 ev. în 704 formări, MDE 1,57% / 0,54% | **respins**: −0,44% / −0,37%, cât mijlocul pieței din aceeași zi; short-ul are profil de loterie (mediana +1,6%, media negativă) |
+| CD | „Betting against beta” (Frazzini–Pedersen 2014), aceeași formare ca CC, sortare după β: β mare → short, β mic → long, 72h | 8.054 / 8.688 ev. în 704 formări, MDE 1,00–1,25% | **respins**: −0,29% / −0,11%, cât mijlocul pieței; suprapunere cu decilele IVOL 33% / 7% |
 | — | Gap-ul CME de weekend | — | **duplicat, nenumărat**: testat în lotul O (183 de gap-uri) |
 | — | Deblocări prin oferta Coin Metrics | — | **nepotrivit**: oferta totală a tokenilor ERC-20 nu se schimbă la deblocare, doar 36 de monede în univers |
 | — | Open interest pe zile (acumulare sau scădere de poziții) | — | **duplicat, nenumărat**: același mecanism ca S (lichidare + OI pe 5m), AA (impuls cu OI în creștere) și „OI bani noi 4h” din runda „ochi noi” |
@@ -94,7 +95,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **193**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2. BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **195**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
