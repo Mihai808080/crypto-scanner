@@ -13,7 +13,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | BK | Decalajul față de cele 10 monede cele mai corelate | H1 sărit (MDE 2,15%); H2 4.649 ev. | **respins**: H2 −0,27%, brut 0,00% |
 | BL | Funding Bybit − Binance pe aceeași monedă | 4.761 / 3.977 ev., MDE 1,1%/1,3% | **respins**: H1 short −1,11% (p = 0,002, **semn opus**), H2 long +0,30% din coadă |
 | BM | Deblocări cliff echipă/investitori (DeFiLlama) | 306 ev., MDE 5,4%/3,6% | **sărit** |
-| BJ | Funding Hyperliquid − Binance (+ H3 = confirmarea BL) | descărcare în curs | *de completat* |
+| BJ | Funding Hyperliquid − Binance (+ H3 = confirmarea BL) | 1.443 / 932 ev., MDE 1,87% / 2,21% (m = 3) | **respins**: H1 short −1,04%; H3 long +0,51% (p = 0,32), bate null B/C, dar mediana −0,68% și −1,33% fără top 5%; H2 sărit |
 
 ## Ce reiese
 - **Mecanismul BC (val coreean → scădere) nu se transferă.** Pe Bybit (BI) și pe orele asiatice de pe Binance (BS)
@@ -22,8 +22,10 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
   monede și de propria istorie), prețul **urcă**. Un short pierde 1,11% net. În toți anii rezultatul e negativ,
   sub null B și sub null C.
   - Direcția nu a fost declarată, deci nu se poate numi câștigătoare pe aceleași date.
-  - Testul curat e **BJ H3**: același semnal, LONG, pe Hyperliquid, cu date nevăzute, declarat înainte ca
-    datele să fie complete.
+  - Testul curat a fost **BJ H3**: același semnal, LONG, pe Hyperliquid, cu date nevăzute, declarat înainte.
+  - **Rezultatul BJ H3:** direcția se repetă față de null-uri (+1,37% peste null B, p = 0,007), dar în bani
+    media e doar +0,51% (p = 0,32), cu mediana negativă. E negativă fără cele mai bune 5% din cazuri.
+  - **Nu e o strategie și nu se păstrează pentru 4 ianuarie.**
 - BH și BK confirmă lecția veche: după zilele mari pe altcoin-uri, prețul revine ușor, indiferent de semnal.
   Semnalele nu adaugă nimic peste null B.
 
@@ -74,8 +76,8 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **178**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2. BG, BM, BO, BP, BQ și BR,
-sărite fără putere, nu se adună. BJ va adăuga +3. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **180**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit). BG, BM, BO, BP, BQ și BR,
+sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
