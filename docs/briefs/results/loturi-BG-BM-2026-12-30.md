@@ -44,6 +44,16 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   explodat. Cele mai bune 10 tranzacții aduc 3,5 N din cele 14,4 N.
 - **Exemplu pe cont:** cu N = 5% din cont, ar fi ~+72% în 6 ani, adică ~9–10% pe an, cu o scădere maximă de ~13% și
   −4% dintr-o singură tranzacție în cel mai rău caz.
+- **Stop de siguranță** (post-hoc, descriptiv; `stop_bc.py`; ieșire la nivelul stopului plus 0,5% slippage suplimentar):
+
+  | Variantă | Medie pe tranzacție | Stopuri atinse | Cea mai rea tranzacție |
+  |---|---|---|---|
+  | fără stop | +1,26% | 0 | −81% |
+  | stop 40% | +1,11% | 19 | −42% |
+  | stop 25% | +1,02% | 51 | −27% |
+  | stop 15% | +0,89% | 153 | −19% |
+
+  Stopul taie coada cu un cost mic. Nivelul e ales după date, deci nu e o regulă validată.
 - Statutul rămâne **„câștigător pe lot, NECONFIRMAT”**: nu trece Holm pe contorul cumulat, iar fără primele 5%
   rămâne doar +0,05%.
 
