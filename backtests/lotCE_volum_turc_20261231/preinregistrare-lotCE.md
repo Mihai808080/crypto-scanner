@@ -41,3 +41,10 @@ real (evkit). Null-urile sunt în aceeași unitate.
 
 ## Puterea testului
 MDE 72h (deff 3, lot, m = 1), nesemnat. **Se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: CU PUTERE (la limită)
+- 133 de perechi potrivite, 123 cu z; 64.259 de zile-monedă; 2.045 de zile cu mediană.
+- **793 de evenimente** în 576 de zile (2021: 62, 2022: 117, 2023: 149, 2024: 189, 2025: 220, 2026: 56). Cost mediu
+  0,25%.
+- **H1 (72h):** σ 11,5%, **MDE 1,98%** (ICC 0,2: 1,19%), sub pragul de 2%, deci se rulează. 24h (descriptiv): σ 6,9%,
+  MDE 1,19%.
