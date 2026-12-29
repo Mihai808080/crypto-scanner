@@ -60,6 +60,9 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 |---|---|---|---|
 | BX | Fluxul net BTC/ETH spre burse (Coin Metrics) ≥ percentila 90 → short; ≤ percentila 10 → long, 24h | 259–271 ev. pe ipoteză, MDE 1,05–1,76% (m = 4) | **respins**, toate patru: net 24h −0,07% / +0,03% / 0,00% / +0,02%; brutul e cât costul |
 | BY | Atenția publicului: vizualizări Wikipedia „Bitcoin”/„Ethereum” ≥ percentila 90 pe 90 de zile → short 24h | 329 / 306 ev., MDE 1,05% / 1,44% | **respins**: BTC −0,22% (p = 0,26), ETH −0,56% (semn opus), dar cât null B și null C: e deriva regimului, nu atenția |
+| BZ | Efectul zilei de luni (literatura 2013–2017): long luni 00:00 → marți 00:00 UTC, BTC și coșul A∪B | 352 / 302 zile, MDE 1,07% / 1,64% | **respins**: BTC +0,26% (p = 0,19), coș −0,41%; miercurea face cât lunea pe BTC |
+| — | Gap-ul CME de weekend | — | **duplicat, nenumărat**: testat în lotul O (183 de gap-uri) |
+| — | Deblocări prin oferta Coin Metrics | — | **nepotrivit**: oferta totală a tokenilor ERC-20 nu se schimbă la deblocare, doar 36 de monede în univers |
 | — | Open interest pe zile (acumulare sau scădere de poziții) | — | **duplicat, nenumărat**: același mecanism ca S (lichidare + OI pe 5m), AA (impuls cu OI în creștere) și „OI bani noi 4h” din runda „ochi noi” |
 
 - BX: istoricul Coin Metrics e revizuit retroactiv (adrese de bursă descoperite mai târziu), ceea ce ar fi trebuit
@@ -89,7 +92,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **187**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2. BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **189**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)

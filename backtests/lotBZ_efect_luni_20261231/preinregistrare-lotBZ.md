@@ -49,3 +49,17 @@ MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE 
 | H2 coș A∪B long luni | 302 (2021–2026) | 5,3% | 1,64% | se rulează |
 
 - Coșul începe în 2021: în 2020 nu există încă 50 de monede lichide în ziua respectivă.
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 BTC long luni | 352 | +0,26% | 0,19 | +0,35% (p 0,08) | +0,31% (p 0,13) | 3/7 | −0,26% | **RESPINS** |
+| H2 coș long luni | 302 | −0,41% | 0,18 | −0,25% (p 0,41) | −0,13% (p 0,69) | 1/6 | −1,03% | **RESPINS** |
+
+- BTC lunea bate media zilelor aleatoare (percentila 100% față de null B), dar diferența nu e semnificativă
+  (p 0,08), vine din 2020 și 2024 și dispare fără primele 5% din zile. Pică 4 din 6 criterii.
+- Descriptiv, toate zilele (net 24h, BTC / coș): luni +0,26% / −0,41%, marți −0,17% / −0,35%, miercuri +0,31% /
+  −0,05%, joi −0,37% / −0,44%, vineri −0,10% / +0,05%, sâmbătă −0,10% / −0,04%, duminică −0,11% / −0,37%.
+  Lunea nu iese în evidență: miercurea face cât ea pe BTC, iar pe coș nicio zi nu acoperă costul (0,27% pe zi).
+  Nu se aleg alte zile din tabel.
+- Contorul cumulat de ipoteze testate: 187 → **189** (fără BU, încă în descărcare).
