@@ -10,6 +10,7 @@ import journal2  # noqa
 from backtests.search import data, engine, hypotheses as H
 from backtests.pb2 import stats
 from backtests.pb3 import sim as s3
+from backtests import money
 
 END_MS = 1797206400000
 CACHE = os.path.join(REPO, "backtests/search/.cache")
@@ -79,7 +80,8 @@ def sim_flip(d, bars, e, cap, ev, hyp, funding):
         exit_px, exit_ts, reason = b["c"], b["t"] + step, "FLIP_PERIOD_END"
     # mărime: cantitate = suma ponderilor umplute; risc total original Σ w·risc_i
     qty = sum(w for (_, _, _, w) in fills)
-    den = sum(w * abs(px - stop) for (_, px, _, w) in fills)
+    # unitatea setup-ului original = BANI pe riscul total alocat al scarii (29 dec. 2026, backtests/money.py)
+    den = money.allocated_risk([(lv[0], lv[1]) for lv in ev["ladder"]], stop)
     gross_cur = qty * fd * (exit_px - tp)
     fee_out, slip_out = (MAKER_FEE, 0.0) if reason == "FLIP_TP" else (FEE, SLIP)
     cost_cur = qty * ((FEE + SLIP) * tp + (fee_out + slip_out) * exit_px)
