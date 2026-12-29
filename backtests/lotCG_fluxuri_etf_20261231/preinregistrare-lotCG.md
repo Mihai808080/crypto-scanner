@@ -36,3 +36,10 @@ contor.
 
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+| Ipoteza | evenimente (2024 / 2025 / 2026) | σ 24h | MDE 24h | decizie |
+|---|---|---|---|---|
+| H1 intrări mari → long | 90 (31 / 27 / 32) | 2,0% | 1,11% | se rulează |
+| H2 ieșiri mari → short | 91 (29 / 31 / 31) | 2,3% | 1,27% | se rulează |
+- 719 sesiuni cu percentilă. Fiecare an are ≥ 27 de evenimente, deci criteriul „ani pozitivi” se judecă pe 3 ani.

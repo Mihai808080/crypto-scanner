@@ -40,3 +40,11 @@
 
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 3), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn
+| Ipoteza | evenimente | σ 24h | MDE 24h (m = 3) | decizie |
+|---|---|---|---|---|
+| H1 arderi → short | 50 (2–18 pe an) | 2,6% | 2,07% | **sărită** (nu se numără) |
+| H2 bani pe burse → long | 147 (2023–2026: 30 / 46 / 36 / 35) | 2,8% | 1,31% | se rulează |
+| H3 retrageri de pe burse → short | 162 (32 / 46 / 38 / 46) | 2,1% | 0,93% | se rulează |
+- Holm în lot rămâne pe m = 3, conservator. Contorul real crește cu 2.

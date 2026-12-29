@@ -3,7 +3,7 @@ import glob, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import sigcore as S  # noqa
 
-M_LOT, M_CUM = 3, 220; RUN_HYPS = ("H1", "H2", "H3")
+M_LOT, M_CUM = 3, 220; RUN_HYPS = ("H2", "H3")  # H1 sarita la MDE (2,07% > 2%); Holm in lot ramane pe m = 3
 C = os.path.join(S.REPO, "backtests", "perp_univ", ".cache")
 
 
