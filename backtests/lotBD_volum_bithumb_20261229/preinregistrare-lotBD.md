@@ -61,3 +61,22 @@ construcție”.
 - Doar piețele Bithumb active azi și doar perpetuele vii azi.
 - Volumele Bithumb au fost, istoric, suspectate de umflare (wash trading) pe unele monede. Mediana zilei și
   standardizarea pe aceeași monedă atenuează nivelul, dar nu și salturile artificiale.
+
+## Rezultatul etapei MDE pentru BD (doar numărători și dispersie nesemnată): FĂRĂ PUTERE
+- 316 perechi, din care 276 de monede cu z, dar doar **26.477 de zile-monedă** (Upbit: 75.266), pentru că
+  volumele Bithumb sunt mici și pragul de 1 mld. KRW elimină multe zile. Rămân **345 de evenimente**
+  (2023: doar 6).
+- σ 72h 12,3%, **MDE 72h 3,55%** (deff 3; calculat conservator cu m = 2), peste efectul de 1,3% de confirmat.
+  **BD = neconcludent prin construcție.** Etapa cu semn nu se rulează, iar contorul nu crește pentru BD.
+
+## BD2 — aceeași confirmare, cu pragul de volum ales DOAR din numărători (scris înainte de calcul)
+Nu am văzut niciun rezultat cu semn pe Bithumb. Singura schimbare e pragul zilnic de volum Bithumb, ales după
+regula următoare, fixată acum:
+- Candidați, în ordine: 1 mld., 0,5 mld., 0,2 mld. KRW.
+- Aleg **cel mai mare prag** la care MDE 72h (deff 3, m = 2, ca mai sus) ≤ 1,3%.
+- Dacă niciunul nu ajunge, confirmarea pe Bithumb e imposibilă cu datele existente și BC H2 rămâne
+  „neconfirmat”.
+
+Restul regulilor și criteriile de confirmare rămân identice cu BD. Contorul crește cu 1 (167) doar dacă BD2
+se rulează. Pragul scăzut aduce monede mai puțin lichide pe Bithumb, cu mai mult zgomot și posibil volum
+artificial. E o limitare declarată: un eșec al BD2 cântărește mai puțin decât un succes.
