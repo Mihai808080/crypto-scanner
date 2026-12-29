@@ -1,0 +1,6 @@
+   pereche real-nullB: +0.173R CI[+0.065;+0.281] p=0.0020 G=81
+A: n=11546 M1 net=+0.189R | null B mean=+0.016R p95=+0.037R -> M1 bate 100% | long +0.127 vs -0.077 (100%) | short +0.230 vs +0.076 (100%)
+   pereche real-nullB: +0.164R CI[+0.064;+0.265] p=0.0016 G=80
+B: n=9682 M1 net=+0.176R | null B mean=+0.010R p95=+0.030R -> M1 bate 100% | long +0.095 vs -0.097 (100%) | short +0.226 vs +0.077 (100%)
+A+B pereche real-nullB: +0.169R CI[+0.066;+0.272] p=0.0016
+{'A_beats_nullB_95': True, 'B_beats_nullB_95': True, 'M1_TRECE_NULL_REGIM': True}

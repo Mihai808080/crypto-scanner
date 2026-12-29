@@ -1,0 +1,10 @@
+cap 20 n 3742
+  umplere 0.3: cota 10%, R net 1.727, Rp 0.632, castig 99%, iesiri {'target': 0.8, 'stop': 0.0, 'time': 0.2}
+  umplere 0.6: cota 9%, R net 1.741, Rp 1.169, castig 99%, iesiri {'target': 0.66, 'stop': 0.0, 'time': 0.34}
+  umplere 1.0: cota 81%, R net -0.149, Rp -0.150, castig 28%, iesiri {'target': 0.19, 'stop': 0.69, 'time': 0.13}
+  alte ponderi: 0
+cap inf n 21228
+  umplere 0.3: cota 9%, R net 1.742, Rp 0.638, castig 99%, iesiri {'target': 0.81, 'stop': 0.0, 'time': 0.19}
+  umplere 0.6: cota 9%, R net 1.875, Rp 1.257, castig 99%, iesiri {'target': 0.75, 'stop': 0.0, 'time': 0.25}
+  umplere 1.0: cota 82%, R net -0.162, Rp -0.162, castig 27%, iesiri {'target': 0.19, 'stop': 0.7, 'time': 0.11}
+  alte ponderi: 0
