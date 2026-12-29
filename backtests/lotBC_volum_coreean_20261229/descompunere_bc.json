@@ -1,0 +1,35 @@
+{
+ "n_total": 1144,
+ "median_z_upbit": 1.952789124673471,
+ "median_z_binance": 0.8381571455955857,
+ "upbit_z>=2": {
+  "n": 561,
+  "mean": 0.0096,
+  "p": 0.0721
+ },
+ "upbit_z<2": {
+  "n": 583,
+  "mean": 0.0154,
+  "p": 0.0005
+ },
+ "binance_z<=-1": {
+  "n": 86,
+  "mean": -0.0004,
+  "p": 0.9623
+ },
+ "binance_z>-1": {
+  "n": 1058,
+  "mean": 0.0136,
+  "p": 0.0007
+ },
+ "upbit_sus_binance_normal": {
+  "n": 555,
+  "mean": 0.0111,
+  "p": 0.0377
+ },
+ "upbit_normal_binance_jos": {
+  "n": 80,
+  "mean": 0.0094,
+  "p": 0.2067
+ }
+}
