@@ -48,3 +48,17 @@ MDE 72h (deff 3, lot, m = 1), nesemnat. **Se rulează doar dacă MDE ≤ 2%.**
   0,25%.
 - **H1 (72h):** σ 11,5%, **MDE 1,98%** (ICC 0,2: 1,19%), sub pragul de 2%, deci se rulează. 24h (descriptiv): σ 6,9%,
   MDE 1,19%.
+
+## Rezultatul (rulare cu semn): RESPINS, BC NU se confirmă pe retailul turc
+| Ipoteza | n (zile) | net 72h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 short 72h | 793 (576) | +0,52% | 0,29 | +0,22% (p 0,66) | −0,01% (p 0,99) | 4/6 | −0,64% | **RESPINS** |
+
+- Semnul e același ca la BC, dar efectul e de peste două ori mai mic (BC: +1,26% pe 72h) și nu se deosebește de
+  control. Zilele cu aceeași mișcare de preț și volum turc normal (null C) dau exact același rezultat, deci vârful de
+  volum turc nu adaugă nimic peste „moneda tocmai a urcat”.
+- Descriptiv, 24h: +0,40% (p 0,16), toți cei 6 ani pozitivi, +0,49% peste null B (p 0,09), dar nu bate null C
+  (p 0,35) și cade fără primele 5%. Nu se promovează.
+- **Pentru BC:** statutul rămâne „câștigător pe lot, NECONFIRMAT”. Mecanismul nu se generalizează la retailul turc,
+  deci concluzia „specific Upbit” se întărește.
+- Contorul cumulat de ipoteze testate: 195 → **196** (fără BU și CA, încă în descărcare).
