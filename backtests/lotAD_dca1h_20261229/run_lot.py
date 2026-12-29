@@ -21,5 +21,6 @@ if __name__ == "__main__":
         c = x["verdict"]; c["holm_lot"] = bool(hl[v]) and x["primary"]["mean"] > 0
         c["CASTIGATOR"] = all(c[k] for k in ("holm_lot", "beats_null_95", "years_2of3", "no_top5_pos"))
         c["NECONCLUDENT"] = (not c["CASTIGATOR"]) and x["primary"]["mean"] > 0 and x["primary"]["p"] >= 0.05
-    json.dump(out, open(f"results_lotAD_{half}.json", "w"), indent=1, default=str)
+    out["sens"] = SENS
+    json.dump(out, open(f"results_lotAD_{half}" + (f"_sens_{SENS}" if SENS else "") + ".json", "w"), indent=1, default=str)
     print(json.dumps(out, indent=1, default=str))

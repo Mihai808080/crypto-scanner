@@ -13,6 +13,28 @@ import journal2  # noqa  (inainte de motor: altfel import circular, ca in exits2
 from backtests.search import engine, hypotheses as HY, data as sdata  # noqa
 
 VAR = {"1": HY.BY_ID_LOT6["DCA-1H"], "2": HY.BY_ID_LOT8["DW3"]}
+
+# Sensibilitati FARA VOT (addendum de confirmare, publicat inainte de seif). Motorul ramane neschimbat pe disc; aici se
+# inlocuiesc in memorie doua functii, doar daca AD_SENS e setat:
+#   "fill": ordinul limita se umple doar daca pretul trece de nivel cu >= 0,1% (ca Z2 la M1);
+#   "bar":  pe o bara care atinge si TP-ul, si stopul (cu umpleri deja facute), se ia STOPUL (motorul ia TP-ul);
+#   "both": amandoua.
+SENS = os.environ.get("AD_SENS", "")
+if SENS in ("fill", "both"):
+    def _fill_pes(d, b, limit_px):
+        if d == 1:
+            if b["o"] <= limit_px: return b["o"], "marketable"
+            return (limit_px, "maker") if b["l"] <= limit_px * 0.999 else None
+        if b["o"] >= limit_px: return b["o"], "marketable"
+        return (limit_px, "maker") if b["h"] >= limit_px * 1.001 else None
+    engine.entry_fill = _fill_pes
+if SENS in ("bar", "both"):
+    import inspect, textwrap
+    _src = textwrap.dedent(inspect.getsource(engine.resolve_ladder))
+    _old = 'if fills and ((b["h"] > tp) if d == 1 else (b["l"] < tp)):'
+    assert _src.count(_old) == 1
+    _src = _src.replace(_old, 'if fills and ((b["h"] > tp) if d == 1 else (b["l"] < tp)) and not ((b["l"] <= stop) if d == 1 else (b["h"] >= stop)):')
+    exec(compile(_src, engine.__file__, "exec"), engine.__dict__)  # redefineste engine.resolve_ladder
 B4 = 4 * H
 
 
