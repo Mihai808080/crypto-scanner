@@ -53,3 +53,18 @@ MDE ≤ 2%.**
 | H2 IVOL mic → long | 8.688 | 704 | 9,4% | 0,54% | 0,93% | se rulează |
 
 - Formările valide încep în 2021 (în 2020 nu există încă 50 de monede eligibile). Evenimente pe ani: 703–2.044.
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n (formări) | net 72h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 IVOL mare → short | 8.054 (704) | −0,44% | 0,33 | +0,54% (p 0,23) | −0,31% (p 0,34) | 2/6 | −2,24% | **RESPINS** |
+| H2 IVOL mic → long | 8.688 (704) | −0,37% | 0,25 | +0,25% (p 0,44) | +0,03% (p 0,82) | 2/6 | −1,55% | **RESPINS** |
+
+- Decila extremă nu face mai bine decât mijlocul pieței din aceeași zi (null C ≈ 0 pe toate orizonturile, p 0,25–0,89):
+  anomalia din acțiuni nu există pe perpetuele crypto, nici într-o direcție, nici în cealaltă.
+- H1 are profilul de loterie: short-ul câștigă des (mediana +1,6%, 56% câștigătoare), dar pierde mult în puținele
+  cazuri în care moneda agitată explodează, deci media e negativă. E același profil de coadă ca la BC, dar aici fără
+  avantaj față de piață.
+- Ambele bat null B (percentila ≥ 99%) doar pentru că regimul 2021–2026 a fost slab pentru altcoin-uri. Diferența nu
+  e semnificativă (p 0,23 / 0,44).
+- Contorul cumulat de ipoteze testate: 191 → **193** (fără BU și CA, încă în descărcare).
