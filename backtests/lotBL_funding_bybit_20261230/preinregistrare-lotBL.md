@@ -34,3 +34,8 @@ MDE ≤ 2%.**
 ## Limitări
 - Bybit și Binance au clientelă asemănătoare, deci diferențele de funding pot fi doar zgomot de arbitraj.
 - Pasul de decontare diferă între burse (8h, 4h sau 1h). Suma pe zi normalizează asta.
+
+## Etapa MDE (doar numărători și dispersie nesemnată), înainte de rularea cu semn: CU PUTERE
+- 568 de monede cu funding Bybit (563 cu z), 441.603 zile-monedă, 8.738 de evenimente.
+- **H1 (SHORT):** 4.761 de evenimente în 1.391 de zile-cluster, σ 72h 14,3%, **MDE 1,11%**, deci se rulează.
+- **H2 (LONG):** 3.977 de evenimente în 1.309 zile-cluster, σ 72h 15,0%, **MDE 1,27%**, deci se rulează.
