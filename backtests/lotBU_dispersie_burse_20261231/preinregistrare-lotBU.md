@@ -52,3 +52,12 @@ următoare.
 
 ## Puterea testului
 MDE 12h (deff 3, lot), nesemnat. **Se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: CU PUTERE
+- Date: 40 de monede pe Binance, Bybit și OKX, ore din 24 dec. 2020 (VET lipsește pe OKX; se folosesc cele 2 burse
+  rămase). 52.017 ore cu index, 51.897 cu z.
+- **174 de evenimente** (coșuri), fiecare un cluster (2021: 36, 2022: 32, 2023: 21, 2024: 37, 2025: 29, 2026: 19),
+  în medie 38 de monede pe coș. Cost mediu 0,20%.
+- **H1 (12h):** σ 4,1%, **MDE 1,51%** (ICC 0,2: 0,87%), sub pragul de 2%, deci se rulează.
+- Notă: contorul real a ajuns la 196 înainte de BU, peste pragul conservator de 190 din preînregistrare. Codul rămâne
+  neschimbat (190); în raport se dă și Holm pe contorul real, 197.

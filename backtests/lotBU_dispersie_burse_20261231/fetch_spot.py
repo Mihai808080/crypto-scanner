@@ -31,7 +31,11 @@ def binance(c):
 def bybit(c):
     out, st = {}, T0
     while st < T1:
-        d = get(f"https://api.bybit.com/v5/market/kline?category=spot&symbol={c}USDT&interval=60&start={st}&end={st + 1000 * H - 1}&limit=1000")
+        url = f"https://api.bybit.com/v5/market/kline?category=spot&symbol={c}USDT&interval=60&start={st}&end={st + 1000 * H - 1}&limit=1000"
+        for k in range(8):                       # cod de eroare (ex. limita de cereri) -> asteptare si reincercare
+            d = get(url)
+            if d and d.get("retCode") == 0: break
+            print("bybit retry", c, st, (d or {}).get("retCode"), (d or {}).get("retMsg"), flush=True); time.sleep(5 * (k + 1))
         if not d or d.get("retCode") != 0: break
         for r in d["result"]["list"]: out[int(r[0])] = [float(r[4]), float(r[6])]
         st += 1000 * H; time.sleep(0.12)
