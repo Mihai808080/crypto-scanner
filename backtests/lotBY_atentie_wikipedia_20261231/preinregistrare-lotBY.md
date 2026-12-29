@@ -57,3 +57,16 @@ MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE 
 
 - Evenimentele sunt pe toți anii 2020–2026 (BTC 20–75 pe an, ETH 13–75 pe an). MDE pe 72h e 1,7% / 2,4%, deci
   72h rămâne descriptiv.
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 BTC → short | 329 | −0,22% | 0,26 | +0,13% (p 0,51) | +0,20% (p 0,32) | 4/7 | −0,67% | **RESPINS** |
+| H2 ETH → short | 306 | −0,56% | 0,038 | −0,21% (p 0,44) | −0,29% (p 0,29) | 2/7 | −1,11% | **RESPINS**, semn opus |
+
+- După vârfurile de atenție prețul tinde să **urce**: short-ul pierde −1,7% (BTC) și −2,5% (ETH) pe 168h.
+- Asta **nu** e un efect al atenției. Zilele aleatoare din același regim (null B) și zilele cu aceeași mișcare de preț
+  (null C) urcă aproape la fel; niciuna dintre diferențe nu e semnificativă (p 0,12–0,96 pe toate orizonturile).
+  Vârfurile de atenție vin în perioade de piață bullish, iar deriva e a regimului. Un long „pe atenție” nu se
+  propune.
+- Contorul cumulat de ipoteze testate: 185 → **187** (fără BU, încă în descărcare).
