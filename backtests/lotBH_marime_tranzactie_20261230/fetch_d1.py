@@ -13,6 +13,14 @@ OUT = os.path.join(K.data.CACHE, "lotBH"); os.makedirs(OUT, exist_ok=True)
 def one(sym):
     p = os.path.join(OUT, f"d1_{sym}.json")
     if os.path.exists(p): return sym, -1
+    if not sym.isascii(): return sym, -2
+    try:
+        return _one(sym, p)
+    except Exception:
+        return sym, -3
+
+
+def _one(sym, p):
     rows = K.data.klines(sym)
     months = sorted({datetime.fromtimestamp(r[0] / 1000, timezone.utc).strftime("%Y-%m") for r in rows})
     out = {}

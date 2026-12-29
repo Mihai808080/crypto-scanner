@@ -57,3 +57,11 @@ ipoteză doar dacă MDE ≤ 2%.**
   algoritmii care sparg ordinele. Standardizarea pe 30 de zile și mediana zilei atenuează efectul, dar nu îl
   elimină.
 - Doar perpetuele vii azi.
+
+## Etapa MDE (doar numărători și dispersie nesemnată), înainte de rularea cu semn: CU PUTERE
+- 610 monede (609 cu z), 512.908 zile-monedă, 7.413 evenimente.
+- **H1 (val de retail → SHORT):** 3.104 evenimente în 1.376 de zile-cluster, σ 72h 12,4%, **MDE 1,19%** ≤ 2%,
+  deci se rulează.
+- **H2 (flux mare → continuare):** 4.309 evenimente în 1.770 de zile-cluster, σ 72h 23,3%, **MDE 1,90%** ≤ 2%,
+  deci se rulează.
+- Contorul cumulat: 166 → 168.
