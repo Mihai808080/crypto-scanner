@@ -49,3 +49,14 @@ MDE 24h (deff 3, lot), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.
 - **H1 (ETH):** 372 de evenimente, σ 24h 5,4%, **MDE 1,49%**, deci se rulează.
 - **H2 (BTC):** 294 de evenimente, σ 24h 4,3%, **MDE 1,33%**, deci se rulează.
 - Evenimentele sunt pe toți anii 2020–2026 (ETH: 20–101 pe an; BTC: 16–72 pe an).
+
+## Rezultatul (rulare cu semn): RESPINS, ambele ipoteze
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 ETH long | 372 | +0,32% | 0,26 | +0,20% (p 0,46) | +0,35% (p 0,19) | 3/7 | −0,39% | **RESPINS** |
+| H2 BTC long | 294 | −0,14% | 0,57 | −0,12% | −0,22% | 4/7 | −0,64% | **RESPINS** |
+
+- Descriptiv: ETH pe 168h face +2,2%, dar null B (zile aleatoare de același regim) face aproape la fel
+  (diferență +0,68%, p 0,31). Este deriva ETH din perioadele cu comisioane mari, nu efectul comisionului.
+  Orizontul nu e cel primar și nu se reia.
+- Contorul cumulat de ipoteze testate: 176 → **178**.
