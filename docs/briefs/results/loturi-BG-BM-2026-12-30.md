@@ -42,6 +42,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 |---|---|---|---|
 | BT | Congestie on-chain: comision mediu pe tranzacție ≥ percentila 90 pe 90 de zile (Coin Metrics) → long ETH / BTC 24h | 372 / 294 ev., MDE 1,49%/1,33% | **respins**: ETH +0,32% (p = 0,26), BTC −0,14%; niciunul nu bate null B sau null C |
 | BU | Dispersia de preț spot Binance/Bybit/OKX la nivelul pieței → revenirea coșului în 12h | *descărcare în curs* | *de completat* |
+| BV | Adrese active anormale (Coin Metrics, 33 de rețele din universul nevăzut) → long / short 72h | 1.054 / 371 ev., MDE 2,22%/2,46% | **sărit** (idee proprie, nu din lista lui Mihai) |
 | — | RSI(14) zilnic < 20 / > 80 pe universul larg → revenire 3–7 zile | — | **duplicat, nenumărat**: același mecanism ca M1 (RSI14 zilnic extrem, revenire), testat deja pe cele 320 de perpetue nevăzute în loturile A, AO, AQ, AX (în bani +0,03 pe setup) și ca F1/F4 în AM (respinse) |
 
 - BT, descriptiv: ETH pe 168h face +2,2%, dar zilele aleatoare din același regim fac aproape la fel (diferență
