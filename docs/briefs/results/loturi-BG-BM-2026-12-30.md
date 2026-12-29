@@ -27,9 +27,29 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 - BH și BK confirmă lecția veche: după zilele mari pe altcoin-uri, prețul revine ușor, indiferent de semnal.
   Semnalele nu adaugă nimic peste null B.
 
+## Loturi noi (31 dec.)
+| Lot | Ideea | Putere | Rezultat la 72h |
+|---|---|---|---|
+| BN | Șocul de volum (prima de volum mare de pe acțiuni) | 6.104 / 1.137 ev., MDE 1,25%/1,54% | **respins**: H1 long −0,41%, H2 short −0,38% |
+| BO | Primul record pe 365 de zile (continuare) | 848 ev., MDE 6,3%/2,7% | **sărit** |
+| BP | Ponderea volumului din weekend (val de retail) | 1.825 ev. în 297 de luni, MDE 2,3%/2,8% | **sărit** |
+
+## Candidatul BC (#117), imaginea de portofoliu (post-hoc, descriptiv; `portofoliu_bc.py`)
+Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se socotește net de costuri și funding.
+- **Câștig:** total **+14,4 N** în 6 ani (1.144 de tranzacții). Fiecare an e pozitiv: 2021 +1,2 N, 2022 +1,7,
+  2023 +0,9, 2024 +3,1, 2025 +4,8, 2026 +2,6.
+- **Scădere maximă:** −2,5 N. **Luni:** 48 din 72 pozitive. Sharpe lunar anualizat **1,15**. Cel mult **11** poziții
+  simultane.
+- **Risc de coadă:** cea mai rea tranzacție a pierdut **−81% din notional**, un short fără stop pe o monedă care a
+  explodat. Cele mai bune 10 tranzacții aduc 3,5 N din cele 14,4 N.
+- **Exemplu pe cont:** cu N = 5% din cont, ar fi ~+72% în 6 ani, adică ~9–10% pe an, cu o scădere maximă de ~13% și
+  −4% dintr-o singură tranzacție în cel mai rău caz.
+- Statutul rămâne **„câștigător pe lot, NECONFIRMAT”**: nu trece Holm pe contorul cumulat, iar fără primele 5%
+  rămâne doar +0,05%.
+
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **172**: BH +2, BI +1, BK +1, BL +2. BG și BM, sărite
-fără putere, nu se adună. BJ va adăuga +3. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **174**: BH +2, BI +1, BK +1, BL +2, BN +2. BG, BM, BO și BP,
+sărite fără putere, nu se adună. BJ va adăuga +3. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
