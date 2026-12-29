@@ -61,3 +61,16 @@ MDE 12h (deff 3, lot), nesemnat. **Se rulează doar dacă MDE ≤ 2%.**
 - **H1 (12h):** σ 4,1%, **MDE 1,51%** (ICC 0,2: 0,87%), sub pragul de 2%, deci se rulează.
 - Notă: contorul real a ajuns la 196 înainte de BU, peste pragul conservator de 190 din preînregistrare. Codul rămâne
   neschimbat (190); în raport se dă și Holm pe contorul real, 197.
+
+## Rezultatul (rulare cu semn): RESPINS
+| Ipoteza | n | net 12h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 revenirea coșului | 174 | −0,10% | 0,74 | +0,08% (p 0,79) | −0,18% (p 0,57) | 3/6 | −0,56% | **RESPINS** |
+
+- Brutul e +0,10%, sub cost (0,20%). Pe 4h și 24h e la fel (net +0,08% / −0,04%, p ≥ 0,79). Dispersia de preț între
+  burse nu anunță o revenire.
+- Descriptiv (volatilitate): |randamentul coșului| în 12h e 3,0% după evenimente, față de 2,2% la orele aleatoare din
+  același regim și 2,8% la orele cu aceeași mișcare anterioară. Dispersia marchează stres, dar aproape tot efectul e
+  al mișcării mari care o însoțește. Nu e un semnal de tranzacționare.
+- Holm pe contorul real (197) nu schimbă nimic. Contorul cumulat de ipoteze testate: 196 → **197** (fără CA, încă în
+  descărcare).

@@ -43,7 +43,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | Lot | Ideea | Putere | Rezultat |
 |---|---|---|---|
 | BT | Congestie on-chain: comision mediu pe tranzacție ≥ percentila 90 pe 90 de zile (Coin Metrics) → long ETH / BTC 24h | 372 / 294 ev., MDE 1,49%/1,33% | **respins**: ETH +0,32% (p = 0,26), BTC −0,14%; niciunul nu bate null B sau null C |
-| BU | Dispersia de preț spot Binance/Bybit/OKX la nivelul pieței → revenirea coșului în 12h | *descărcare în curs* | *de completat* |
+| BU | Dispersia de preț spot Binance/Bybit/OKX la nivelul pieței → revenirea coșului în 12h | 174 ev., MDE 1,51% | **respins**: −0,10% (p = 0,74), brutul sub cost; descriptiv, volatilitatea 3,0% față de 2,2% (orele aleatoare) și 2,8% (aceeași mișcare): stresul vine din mișcare, nu din dispersie |
 | BV | Adrese active anormale (Coin Metrics, 33 de rețele din universul nevăzut) → long / short 72h | 1.054 / 371 ev., MDE 2,22%/2,46% | **sărit** (idee proprie, nu din lista lui Mihai) |
 | BW | Emisiuni nete USDT+USDC anormale (DeFiLlama) → long BTC / ETH 24h | 92 ev., MDE 1,71% (BTC) / 2,71% (ETH) | **respins**: BTC −0,35% (p = 0,29), sub ambele null-uri; ETH sărit |
 | — | Fear & Greed zilnic | — | **duplicat, nenumărat**: testat negativ în runda „ochi noi” din 22 dec. |
@@ -98,7 +98,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **196**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1. BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **197**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
