@@ -66,6 +66,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | CD | „Betting against beta” (Frazzini–Pedersen 2014), aceeași formare ca CC, sortare după β: β mare → short, β mic → long, 72h | 8.054 / 8.688 ev. în 704 formări, MDE 1,00–1,25% | **respins**: −0,29% / −0,11%, cât mijlocul pieței; suprapunere cu decilele IVOL 33% / 7% |
 | CA | Top traderii Binance față de mulțime (arhiva metrics 2023–2026, 40 de monede): divergența ≥ percentila 90 → long, ≤ percentila 10 → short, 24h | 8.870 / 5.854 ev., MDE 0,29% / 0,31% | **respins**: −0,14% / −0,21%, brutul ≈ 0; panoul Smart Money rămâne informativ, nu semnal (testul nu acoperă datele Hyperliquid) |
 | CE | **Confirmarea lui BC pe retailul turc**: regula BC neschimbată pe BtcTurk (133 de monede, ≥ 100.000 USD/zi) → short 72h | 793 ev., MDE 1,98% | **respins**: +0,52% (p = 0,29), cât null C (−0,01%); BC rămâne neconfirmat, „specific Upbit” se întărește |
+| CF | Prima coreeană la nivelul pieței („kimchi”, Upbit BTC+ETH față de Binance × curs BCE) ≥ percentila 90 → short BTC / coș 24h | 374 / 307 ev., MDE 1,11% / 1,68% | **respins**: −0,14% / −0,25%, brutul 0; mania coreeană de piață nu face ce face BC pe monede |
 | — | Gap-ul CME de weekend | — | **duplicat, nenumărat**: testat în lotul O (183 de gap-uri) |
 | — | Deblocări prin oferta Coin Metrics | — | **nepotrivit**: oferta totală a tokenilor ERC-20 nu se schimbă la deblocare, doar 36 de monede în univers |
 | — | Open interest pe zile (acumulare sau scădere de poziții) | — | **duplicat, nenumărat**: același mecanism ca S (lichidare + OI pe 5m), AA (impuls cu OI în creștere) și „OI bani noi 4h” din runda „ochi noi” |
@@ -99,9 +100,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **199**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2. BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **201**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE).

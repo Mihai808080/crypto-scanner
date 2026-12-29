@@ -1,0 +1,10 @@
+H1 {'days_with_p': 2466, 'events': 374}
+H1 24h n 374 net -0.0014 [-0.0055;0.0027] p=0.515 brut 0.0000 cost 0.0014 | -nullB 0.0015 p=0.461 pct 0.84 | -nullC 0.0034 p=0.0877 | med -0.0022 castig 44% fara top5 -0.0065
+    ani {2020: (49, 0.0017), 2021: (86, -0.0045), 2022: (37, 0.0021), 2023: (53, -0.005), 2024: (46, 0.0003), 2025: (53, -0.0015), 2026: (50, 0.001)}
+H1 72h n 374 net -0.0041 [-0.0107;0.0025] p=0.226 brut -0.0027 cost 0.0014 | -nullB 0.0013 p=0.701 pct 0.74 | -nullC 0.0042 p=0.205 | med -0.0048 castig 45% fara top5 -0.0130
+    ani {2020: (49, -0.0055), 2021: (86, -0.006), 2022: (37, 0.014), 2023: (53, -0.0202), 2024: (46, -0.0045), 2025: (53, -0.0002), 2026: (50, 0.0007)}
+H1 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H2 {'days': 2114, 'events': 307}
+H2 24h n 307 net -0.0025 [-0.0087;0.0037] p=0.428 brut 0.0001 cost 0.0026 | -nullB 0.0008 p=0.796 pct 0.65 | -nullC 0.0025 p=0.435 | med -0.0066 castig 42% fara top5 -0.0101
+    ani {2021: (74, -0.0045), 2022: (37, 0.0043), 2023: (53, -0.0077), 2024: (46, -0.0096), 2025: (53, 0.0045), 2026: (44, 0.0003)}
+H2 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

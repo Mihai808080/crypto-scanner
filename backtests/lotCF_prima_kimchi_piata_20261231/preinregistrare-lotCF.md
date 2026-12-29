@@ -50,3 +50,15 @@ MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE 
 |---|---|---|---|---|
 | H1 short BTC | 374 (2020–2026, 37–86 pe an) | 4,0% | 1,11% | se rulează |
 | H2 short coș A∪B | 307 (2021–2026) | 5,5% | 1,68% | se rulează |
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 short BTC | 374 | −0,14% | 0,52 | +0,15% (p 0,46) | +0,34% (p 0,09) | 4/7 | −0,65% | **RESPINS** |
+| H2 short coș | 307 | −0,25% | 0,43 | +0,08% (p 0,80) | +0,25% (p 0,44) | 3/6 | −1,01% | **RESPINS** |
+
+- Brutul e 0,00% / +0,01%: o primă coreeană anormal de mare nu anunță scăderea pieței nici în 24h, nici în 72h
+  (BTC −0,41%, descriptiv).
+- Pentru BC: mania coreeană la nivelul întregii piețe nu face ce face pe monede individuale. Efectul BC rămâne
+  specific volumului Upbit pe monedă și neconfirmat.
+- Contorul cumulat de ipoteze testate: 199 → **201**.
