@@ -62,7 +62,7 @@ Cod: `lotax.py`, `levels.py`, `breakdown.py`, `pieces.py`; rezultate: `results_l
   (Σ w·risc·R / Σ w·risc, doar pe nivelurile umplute), deci au aceeași problemă de construcție. Calculul în
   bani pentru ele e secțiunea următoare (AX-b).
 
-## Verdict pentru 4 ianuarie
+## Verdict pentru 4 ianuarie (M1; pentru DW3 / DCA-1H vezi AX-b)
 - **M1 NU e un edge demonstrat în bani.** În bani face +0,03 pe setup (nesemnificativ), cât un trade la
   întâmplare în direcția regimului (+0,01).
 - Plafonul 40 arată +0,08 (p = 0,05), cel mai bun dintre plafoane. E însă o singură valoare din cinci,
@@ -79,3 +79,34 @@ Cod: `lotax.py`, `levels.py`, `breakdown.py`, `pieces.py`; rezultate: `results_l
   inițial. Preînregistrarea definea intenția („P&L în unități de risc PLANIFICAT, o umplere completă
   riscă 1 unitate”); Rp e implementarea exactă a acestei definiții. Tranzacțiile regenerate sunt
   identice cu cele din AS (verificat: 11.546 / 9.682, aceleași semnale, ieșiri și R).
+
+## AX-b — DW3 și DCA-1H măsurate în bani (descriptiv, fără contor; `dca_money.py`, `dca_money.log`)
+Am refăcut tranzacțiile din lotul AP cu același motor, aceleași filtre și aceleași costuri. Sunt
+identice: n și media R net se potrivesc exact (DCA-1H 14.526 / 12.605, R +0,100 / +0,089; DW3 14.524 /
+12.605, R +0,127 / +0,116).
+
+În plus am calculat riscul planificat al scării complete. Rp = R × riscul umplut / riscul planificat,
+adică P&L-ul când scara e dimensionată astfel încât o umplere completă oprită să piardă 1.
+
+| | n | R pe partea umplută (cum s-a raportat) | **Rp = P&L în risc planificat** | p (zi / lună) | null B din AP (o intrare, deja în bani) | Rp − null B |
+|---|---:|---:|---|---|---:|---:|
+| DCA-1H A | 14.526 | +0,100 | **−0,046** [−0,069; −0,022] | 0,0002 / 0,0001 | −0,064 | +0,018 |
+| DCA-1H seif B | 12.605 | +0,089 | **−0,055** [−0,078; −0,032] | 3·10⁻⁶ / 1·10⁻⁶ | −0,059 | +0,004 |
+| DW3 A | 14.524 | +0,127 | **−0,047** [−0,071; −0,022] | 0,0002 / 0,0002 | −0,066 | +0,019 |
+| DW3 seif B | 12.605 | +0,116 | **−0,056** [−0,080; −0,033] | 3·10⁻⁶ / 2·10⁻⁶ | −0,061 | +0,005 |
+
+**Pe adâncimea umplerii (DW3 A):**
+- 1 nivel: 17% din tranzacții, R +0,70, Rp **+0,14**;
+- 2 niveluri: 25%, R +0,72, Rp **+0,37**;
+- toate 3: **58%**, R −0,29, Rp **−0,28**.
+
+La DCA-1H imaginea e aceeași.
+
+**Ce înseamnă:**
+- **În bani, DW3 și DCA-1H pierd ~0,05 din riscul planificat pe tranzacție, pe ambele jumătăți**
+  (semnificativ, p ≤ 0,0002).
+- „+0,19R peste null-ul de regim” din AP compară, ca la M1, metrica umflată cu un null în bani. În bani,
+  avantajul față de regim e de doar +0,004…+0,019.
+- Pentru **lane-urile live** (DW3, DCA1H pe Telegram/CryptoIntel): dacă statistica live calculează R tot
+  pe riscul umplut, cifrele afișate sunt umflate la fel. Nu am schimbat nimic la lane-uri; **decizia e a
+  lui Mihai**.

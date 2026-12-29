@@ -1,0 +1,8 @@
+A DCA-1H: n=14526 (AD 14526) real=+0.100R | null B -0.064R p95 -0.048 -> bate 100% | pereche +0.168R CI[+0.139;+0.197] p=3.2e-29 | B0 -0.055R (100%) | long +0.112 vs -0.094 | short +0.088 vs -0.033
+A DW3: n=14524 (AD 14524) real=+0.127R | null B -0.066R p95 -0.049 -> bate 100% | pereche +0.199R CI[+0.169;+0.228] p=2.5e-37 | B0 -0.057R (100%) | long +0.140 vs -0.098 | short +0.115 vs -0.034
+B DCA-1H: n=12605 (AD 12605) real=+0.089R | null B -0.059R p95 -0.042 -> bate 100% | pereche +0.153R CI[+0.125;+0.181] p=1.9e-26 | B0 -0.051R (100%) | long +0.091 vs -0.089 | short +0.087 vs -0.029
+B DW3: n=12605 (AD 12605) real=+0.116R | null B -0.061R p95 -0.043 -> bate 100% | pereche +0.183R CI[+0.154;+0.212] p=1.2e-34 | B0 -0.054R (100%) | long +0.119 vs -0.092 | short +0.113 vs -0.030
+A+B DCA-1H pereche real-nullB: +0.161R CI[+0.136;+0.187] p=1.9e-34
+DCA-1H {'A_beats_nullB_95': True, 'B_beats_nullB_95': True, 'TRECE_NULL_REGIM': True}
+A+B DW3 pereche real-nullB: +0.191R CI[+0.165;+0.218] p=1.1e-44
+DW3 {'A_beats_nullB_95': True, 'B_beats_nullB_95': True, 'TRECE_NULL_REGIM': True}
