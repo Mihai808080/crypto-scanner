@@ -51,3 +51,12 @@ MDE la 72h (deff 3, calculat conservator cu m = 2, ca la BD), doar din numărăt
   volatilitatea, ar fi aici mai mic decât 1,3%. Un eșec cântărește deci mai puțin decât un succes, la fel ca
   la BD2.
 - Doar piețele Upbit active azi.
+
+## Rezultatul etapei MDE (doar numărători și dispersie nesemnată): FĂRĂ PUTERE
+- 42 de perechi, din care 38 de monede cu z; 40.996 de zile-monedă; **690 de evenimente** pe 36 de monede
+  (2021: 74 … 2025: 142). Cost mediu 0,19%.
+- σ 72h 10,0%, **MDE 72h 2,04%** (deff 3, m = 2; cu ICC 0,2: 1,23%), peste pragul de 1,3% fixat mai sus.
+  **BE = fără putere.** Etapa cu semn nu se rulează, iar contorul rămâne 166.
+- **Concluzie despre confirmare:** cu datele existente, BC H2 nu poate fi confirmat după standardul
+  programului. Bithumb (BD, BD2) și monedele mari (BE) nu au destule evenimente. Mă opresc aici cu căutarea
+  unui set de confirmare, ca să nu aleg un test după ce îi văd puterea.

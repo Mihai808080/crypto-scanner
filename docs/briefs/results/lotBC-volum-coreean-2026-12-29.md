@@ -1,4 +1,4 @@
-# Lotul BC (ponderea volumului coreean) și confirmarea BD pe Bithumb (29 dec. 2026)
+# Lotul BC (ponderea volumului coreean) și încercările de confirmare BD, BD2, BE (29 dec. 2026)
 
 **Unitatea:** bani, adică % din notional, net de comision, slippage și funding real. Fiecare tranzacție are o
 singură intrare, toată umplută, fără stop. Null-urile sunt în aceeași unitate.
@@ -70,6 +70,13 @@ null B, null C, ani și coadă.
   Niciun prag nu ajunge la 1,3%, deci confirmarea pe Bithumb e imposibilă cu datele existente.
 - Etapa cu semn **nu s-a rulat** pe Bithumb. Nu am văzut niciun rezultat Bithumb, iar contorul rămâne 166.
 
+## Lot BE — confirmarea pe cele 42 de monede mari scoase din univers („văzute”): FĂRĂ PUTERE
+Regulile au fost împinse înainte de date (5025852). Semnalul BC nu a fost calculat niciodată pe aceste monede
+(BTC, ETH, SOL, XRP, DOGE, ADA, AVAX, LINK…), iar referința zilnică e mediana universului BC.
+- Au ieșit **690 de evenimente** pe 36 de monede, cu MDE 72h **2,04%**, peste pragul de 1,3%. Etapa cu semn nu
+  s-a rulat.
+- Cu asta mă opresc din căutarea unui set de confirmare, ca să nu aleg testul după putere.
+
 ## Ce înseamnă pentru 4 ianuarie
 - **BC H2 e cel mai bun rezultat în bani din program după corectura de unitate.**
   - Short la 72h după un salt al ponderii volumului coreean: **+1,26% net pe tranzacție**, ~170 de tranzacții
@@ -78,7 +85,7 @@ null B, null C, ani și coadă.
     universului. Răspunde la doză.
 - **Dar e NECONFIRMAT:**
   - nu trece Holm pe contorul cumulat de 166;
-  - nu există date nevăzute pe care să-l confirm: Bithumb nu are putere, iar seiful e deja inclus;
+  - nu există date nevăzute cu putere suficientă: Bithumb (BD, BD2) și monedele mari (BE) au prea puține evenimente, iar seiful e deja inclus;
   - fără primele 5% evenimente media scade la +0,05%.
 - **Propunerea:** îl prezint lui Mihai pe 4 ianuarie ca **„candidat neconfirmat”**, nu ca strategie gata.
   Singura cale de confirmare curată e observarea înainte (paper), fără lane și doar dacă decide Mihai. Ca
@@ -89,11 +96,12 @@ null B, null C, ani și coadă.
 342 / 446 de evenimente, MDE 24h 1,18% / 1,31%, peste pragul de 1% fixat înainte. Detaliile sunt în
 `backtests/lotBB_coinbase_premium_20261229/preinregistrare-lotBB.md`.
 
-**Contor:** 164 → **166** (BC). BB, BD și BD2 nu se adună.
+**Contor:** 164 → **166** (BC). BB, BD, BD2 și BE nu se adună (fără putere, nerulate).
 
 ## Fișiere
 - `backtests/lotBC_volum_coreean_20261229/`: `lotbc.py`, `preinregistrare-lotBC.md`, `mde_BC_ZT2.5.json`,
   `results_lotBC_ZT2.5.json`, `run_BC_ZT2.5.log`, `descriptiv_bc.py`, `descriptiv_bc.json`.
 - `backtests/lotBD_volum_bithumb_20261229/`: `fetch_bithumb_days.py`, `lotbd.py`, `preinregistrare-lotBD.md`,
   `mde_BD_*.json`.
+- `backtests/lotBE_volum_coreean_majore_20261229/`: `lotbe.py`, `preinregistrare-lotBE.md`, `mde_BE.json`.
 - Cache-urile `upbit/` și `bithumb/` sunt în `backtests/perp_univ/.cache/` și nu sunt comise.
