@@ -1,0 +1,6 @@
+AR1: n=79544 net=-0.540R CI[-0.638;-0.442] p=4.5e-26 brut=+0.045R cost=0.59R net%=-0.252% WR brut=15.6% castig/pierdere=5.70 null=1.00 ani=0.00 fara_top1=-0.645R pre2024=-0.574R tinte=4420 -> RESPINS
+AR2: n=2164 net=-0.284R CI[-0.436;-0.132] p=0.00026 brut=+0.135R cost=0.42R net%=-0.086% WR brut=17.5% castig/pierdere=5.49 null=0.23 ani=0.00 fara_top1=-0.388R pre2024=-0.380R tinte=123 -> descriptiv
+AR3: n=72374 net=-0.697R CI[-0.804;-0.590] p=2.2e-35 brut=+0.048R cost=0.74R net%=-0.251% WR brut=12.2% castig/pierdere=7.61 null=1.00 ani=0.00 fara_top1=-0.804R pre2024=-0.866R tinte=5434 -> RESPINS
+AR1_15m: n=84063 net=-0.298R CI[-0.385;-0.211] p=2.9e-11 brut=+0.113R cost=0.41R net%=-0.186% WR brut=23.7% castig/pierdere=3.71 null=1.00 ani=0.17 fara_top1=-0.400R pre2024=-0.299R tinte=2911 -> descriptiv
+AR2_15m: n=2474 net=-0.077R CI[-0.206;+0.051] p=0.24 brut=+0.233R cost=0.31R net%=-0.016% WR brut=27.6% castig/pierdere=3.49 null=1.00 ani=0.33 fara_top1=-0.179R pre2024=+0.027R tinte=80 -> descriptiv
+AR3_15m: n=81135 net=-0.525R CI[-0.609;-0.441] p=4.8e-33 brut=+0.017R cost=0.54R net%=-0.275% WR brut=16.2% castig/pierdere=5.28 null=1.00 ani=0.00 fara_top1=-0.630R pre2024=-0.718R tinte=4019 -> descriptiv
