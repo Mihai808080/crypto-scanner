@@ -66,3 +66,19 @@ sar și nu se numără.
 
 - Evenimentele sunt pe toți anii 2020–2026, 29–47 pe an. `RUN_HYPS` rămâne toate patru.
 - MDE pe 72h e 1,9–2,9%, deci 72h rămâne doar descriptiv, cum s-a declarat.
+
+## Rezultatul (rulare cu semn): RESPINS, toate patru
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 BTC intrare → short | 271 | −0,07% | 0,70 | +0,16% (p 0,39) | +0,41% (p 0,034) | 3/7 | −0,48% | **RESPINS** |
+| H2 ETH intrare → short | 268 | +0,03% | 0,92 | +0,31% (p 0,31) | +0,24% (p 0,44) | 5/7 | −0,65% | **RESPINS** |
+| H3 BTC ieșire → long | 259 | 0,00% | 0,99 | +0,01% | −0,01% | 3/7 | −0,40% | **RESPINS** |
+| H4 ETH ieșire → long | 262 | +0,02% | 0,92 | +0,06% | +0,10% | 5/7 | −0,46% | **RESPINS** |
+
+- Brutul la 24h e +0,07–0,17%, adică exact cât costul: fluxurile spre burse nu mută prețul în ziua următoare.
+- Descriptiv: H1 bate null C (p 0,034), dar e sub zero în bani și pică 4 din 6 criterii. H2 pe 72h face +0,54%
+  (p 0,29) și H3 pe 168h +1,22% (p 0,02), dar nu bat null B, cad fără primele 5% și nu sunt orizontul primar.
+  Nu se reiau.
+- Revizuirea retroactivă a adreselor ar fi trebuit să ajute semnalul. Chiar și așa nu apare nimic, deci tema e
+  închisă.
+- Contorul cumulat de ipoteze testate: 181 → **185** (fără BU, încă în descărcare).

@@ -55,6 +55,15 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 - BU testează doar varianta pe piață. Varianta pe o singură monedă („moneda desincronizată revine”) e mecanismul
   primelor deja testate (AZ Upbit, BA/BB Coinbase), deci nu se numără din nou.
 
+## Idei proprii, după lista lui Mihai (31 dec.)
+| Lot | Ideea | Putere | Rezultat |
+|---|---|---|---|
+| BX | Fluxul net BTC/ETH spre burse (Coin Metrics) ≥ percentila 90 → short; ≤ percentila 10 → long, 24h | 259–271 ev. pe ipoteză, MDE 1,05–1,76% (m = 4) | **respins**, toate patru: net 24h −0,07% / +0,03% / 0,00% / +0,02%; brutul e cât costul |
+| — | Open interest pe zile (acumulare sau scădere de poziții) | — | **duplicat, nenumărat**: același mecanism ca S (lichidare + OI pe 5m), AA (impuls cu OI în creștere) și „OI bani noi 4h” din runda „ochi noi” |
+
+- BX: istoricul Coin Metrics e revizuit retroactiv (adrese de bursă descoperite mai târziu), ceea ce ar fi trebuit
+  să ajute semnalul. Nici așa nu apare nimic, deci tema „intrări pe burse = vânzări” e închisă.
+
 ## Candidatul BC (#117), imaginea de portofoliu (post-hoc, descriptiv; `portofoliu_bc.py`)
 Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se socotește net de costuri și funding.
 - **Câștig:** total **+14,4 N** în 6 ani (1.144 de tranzacții). Fiecare an e pozitiv: 2021 +1,2 N, 2022 +1,7,
@@ -79,9 +88,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **181**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **185**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse).
