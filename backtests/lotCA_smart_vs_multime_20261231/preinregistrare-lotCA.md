@@ -56,3 +56,17 @@ MDE 24h (deff 3, lot, m = 2, clustere pe zi), nesemnat. **O ipoteză se rulează
 - **H2 (short):** 5.854 de evenimente în 1.238 de zile, σ 24h 4,5%, **MDE 0,31%** (ICC 0,2: 0,24%).
 - Evenimente pe ani: H1 1.944 / 2.561 / 2.539 / 1.826 (2023–2026), H2 1.516 / 1.565 / 1.687 / 1.086.
 - Contorul real a ajuns la 197 înainte de CA; Holm cumulat din cod rămâne 195, iar în raport se dă și pe 199.
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n (zile) | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 top traderi mai long → long | 8.870 (1.326) | −0,14% | 0,28 | +0,12% (p 0,37) | +0,08% (p 0,55) | 2/4 | −0,85% | **RESPINS** |
+| H2 top traderi mai short → short | 5.854 (1.238) | −0,21% | 0,14 | +0,06% (p 0,66) | +0,06% (p 0,68) | 1/4 | −0,74% | **RESPINS** |
+
+- Brutul e +0,08% / +0,01% în 24h, deci poziționarea top traderilor Binance față de mulțime nu spune nimic despre
+  ziua următoare. Pe 72h (descriptiv): +0,12% / −0,02%, la fel nimic; H1 bate null B (percentila 100%) doar pentru că
+  semnalul apare mai des în perioadele bune, iar diferența nu e semnificativă (p 0,06).
+- Ce înseamnă pentru CryptoIntel: panoul Smart Money e util ca imagine a pieței, dar raportul „top traderi vs mulțime”
+  de pe Binance nu e un semnal de tranzacționare. Testul **nu** acoperă datele Hyperliquid din colectorul lui Mihai
+  (istoric de doar câteva zile).
+- Contorul cumulat de ipoteze testate: 197 → **199**. Holm pe 199 nu schimbă nimic.
