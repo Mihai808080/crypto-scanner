@@ -44,3 +44,8 @@ monedei rețelei în următoarele 24h.
 
 ## Puterea testului
 MDE 24h (deff 3, lot), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: CU PUTERE
+- **H1 (ETH):** 372 de evenimente, σ 24h 5,4%, **MDE 1,49%**, deci se rulează.
+- **H2 (BTC):** 294 de evenimente, σ 24h 4,3%, **MDE 1,33%**, deci se rulează.
+- Evenimentele sunt pe toți anii 2020–2026 (ETH: 20–101 pe an; BTC: 16–72 pe an).
