@@ -39,3 +39,13 @@ MDE ≤ 2%.**
 - 568 de monede cu funding Bybit (563 cu z), 441.603 zile-monedă, 8.738 de evenimente.
 - **H1 (SHORT):** 4.761 de evenimente în 1.391 de zile-cluster, σ 72h 14,3%, **MDE 1,11%**, deci se rulează.
 - **H2 (LONG):** 3.977 de evenimente în 1.309 zile-cluster, σ 72h 15,0%, **MDE 1,27%**, deci se rulează.
+
+## Rezultat (etapa cu semn): RESPINS pe ambele ipoteze
+- **H1 SHORT:** −1,11% net pe tranzacție, IC [−1,83; −0,40], p = 0,002. Față de null B −1,21% (p = 0,001), față
+  de null C −1,49% (p = 6e-5). Toți anii sunt negativi. Semnul e **opus** ipotezei.
+- **H2 LONG:** +0,30% (p = 0,50). Față de null B +1,03% (p = 0,025), față de null C +1,06% (p = 0,023). Dar fără
+  primele 5% media e −1,81%, deci rezultatul vine din coadă. Respins.
+- **Observație post-hoc, NEDECLARATĂ:** după zilele cu funding Bybit mult peste Binance, prețul urcă (un short
+  pierde brut 0,84%). Direcția inversă nu se poate declara pe aceleași date. Singurul test curat e pe alte date,
+  cu preînregistrare nouă. Lotul BJ (Hyperliquid), preînregistrat înainte de acest rezultat cu ipoteza SHORT,
+  e o verificare independentă a semnului pe altă bursă.
