@@ -17,7 +17,7 @@ import evkit as K  # noqa
 H, DAY = K.H, K.DAY
 HZ = {"24": 24 * H, "72": 72 * H}
 ZT = float(os.environ.get("BD_ZT", "2.5")); NNULL = 100; NCTL = 20; COOL = 3; M_CUM = 167
-MIN_KRW = 1e9; WIN = 30; MINW = 20; SAME_ASSET = math.log(1.2); MIN_COINS = 10
+MIN_KRW = float(os.environ.get("BD_MINKRW", "1e9")); WIN = 30; MINW = 20; SAME_ASSET = math.log(1.2); MIN_COINS = 10
 START = int(datetime(2020, 3, 1, tzinfo=timezone.utc).timestamp() * 1000)
 LAST = K.END_MS - 5 * DAY
 UPDIR = os.path.join(K.data.CACHE, "bithumb"); OFF = 15 * H
@@ -138,7 +138,7 @@ def stage_mde():
     out = {"info": info}
     out["SHORT"] = K.mde(ev, list(HZ), ckey=K.day_key, m_lot=2, m_cum=M_CUM)
     out["SHORT"]["years"] = {y: sum(1 for e in ev if YEAR(e["t"]) == y) for y in sorted({YEAR(e["t"]) for e in ev})}
-    json.dump(out, open(os.path.join(HERE, f"mde_BD_ZT{ZT:g}.json"), "w"), indent=1); print(json.dumps(out, indent=1))
+    json.dump(out, open(os.path.join(HERE, f"mde_BD_ZT{ZT:g}_V{MIN_KRW:g}.json"), "w"), indent=1); print(json.dumps(out, indent=1))
 
 
 def stage_run():
@@ -181,7 +181,7 @@ def stage_run():
     new = [e for e in ev if not any(abs(e["t"] - t) <= 3 * DAY + 15 * H for t in seen.get(e["base"], []))]
     out["new_events_72"] = K.cl([e["r72"] - e["cost"] for e in new], [K.day_key(e) for e in new]) if len(new) > 20 else {"n": len(new)}
     out["overlap"] = {"bd_events": len(ev), "new": len(new), "bc_events": len(bc)}
-    json.dump(out, open(os.path.join(HERE, f"results_lotBD_ZT{ZT:g}.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(HERE, f"results_lotBD_ZT{ZT:g}_V{MIN_KRW:g}.json"), "w"), indent=1)
     print(json.dumps(info))
     for tag in ("SHORT",):
         for nm in HZ:
