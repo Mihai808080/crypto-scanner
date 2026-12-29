@@ -1,0 +1,7 @@
+A 4h: n=23839 net=+0.184R CI[+0.099;+0.269] p=4.5e-05 | null B +0.011R bate 100% | pereche +0.173R p=3.9e-05 | ani 1.00 | fara top5 +0.047R | pre2024 +0.193R -> TRECE
+A 12h: n=7309 net=+0.187R CI[+0.053;+0.321] p=0.0067 | null B +0.014R bate 100% | pereche +0.172R p=0.0077 | ani 1.00 | fara top5 +0.050R | pre2024 +0.217R -> TRECE
+A 1d: n=3148 net=+0.242R CI[+0.092;+0.392] p=0.0019 | null B -0.008R bate 100% | pereche +0.248R p=0.0025 | ani 1.00 | fara top5 +0.109R | pre2024 +0.194R -> TRECE
+B 4h: n=19955 net=+0.167R CI[+0.081;+0.253] p=0.00022 | null B +0.003R bate 100% | pereche +0.163R p=0.00013 | ani 1.00 | fara top5 +0.029R | pre2024 +0.178R -> TRECE
+B 12h: n=6116 net=+0.189R CI[+0.061;+0.317] p=0.0044 | null B +0.009R bate 100% | pereche +0.177R p=0.0045 | ani 0.86 | fara top5 +0.053R | pre2024 +0.198R -> TRECE
+B 1d: n=2572 net=+0.191R CI[+0.050;+0.331] p=0.0086 | null B -0.022R bate 100% | pereche +0.207R p=0.0047 | ani 1.00 | fara top5 +0.057R | pre2024 +0.231R -> TRECE
+{'4h': {'A': True, 'B': True, 'ROBUST': True}, '12h': {'A': True, 'B': True, 'ROBUST': True}, '1d': {'A': True, 'B': True, 'ROBUST': True}}

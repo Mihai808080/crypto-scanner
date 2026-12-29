@@ -1,0 +1,10 @@
+{
+ "symbols": 320,
+ "symbols_with_trades": 317,
+ "n_trades": 11546,
+ "months_G": 81,
+ "sigma_R": 1.5396697266176387,
+ "mde_naive_a05": 0.04014353666233174,
+ "mde_deff3_a05": 0.0695306450946625,
+ "mde_deff3_holm_cum90": 0.10657122069604917
+}
