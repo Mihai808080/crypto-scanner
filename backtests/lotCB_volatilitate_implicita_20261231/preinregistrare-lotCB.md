@@ -44,3 +44,13 @@ frica din opțiuni e exagerată, iar după un salt brusc al volatilității impl
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.** Istoricul e scurt (~3,4 ani),
 deci puterea e la limită și se decide strict după MDE.
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+| Ipoteza | evenimente | σ 24h | MDE 24h (deff 3, m = 2) | decizie |
+|---|---|---|---|---|
+| H1 BTC salt BVOL → long | 124 | 2,9% | 1,39% | se rulează |
+| H2 ETH salt BVOL → long | 140 | 4,1% | 1,83% | se rulează |
+
+- Datele: 1.234 de zile pe fiecare activ (20 iun. 2023 – 30 nov. 2026), fără goluri. Evenimente pe ani: BTC 13 / 35 /
+  44 / 32 (2023–2026), ETH 15 / 44 / 38 / 43. Anul 2023 are sub 20 de evenimente, deci nu intră în criteriul „ani”.
+- MDE pe 72h e 2,1% / 2,8%, deci 72h rămâne descriptiv.
