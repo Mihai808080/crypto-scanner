@@ -1,0 +1,46 @@
+# Lot CB — preînregistrare: șocurile de volatilitate implicită (Binance BVOL) pe BTC și ETH (31 dec. 2026)
+
+**Unitatea:** bani, % din notional, net de comision, slippage și funding real, o singură intrare. Null-urile sunt
+în aceeași unitate.
+
+## Verificarea registrului
+- Volatilitatea implicită din opțiuni nu a fost testată niciodată. Ideea DVOL (Deribit) din 31 dec. a rămas „fără
+  date”, pentru că API-ul Deribit e oprit. Arhiva publică Binance are indicele echivalent **BVOL** din 20 iun. 2023.
+- Fear & Greed (testat negativ pe 22 dec.) e un indice compus: volatilitate realizată, momentum, rețele sociale,
+  dominanță. Nu folosește prețul opțiunilor.
+- „Ziua extremă” a testat mișcarea de preț. Null C de mai jos scoate exact efectul mișcării de preț din ziua
+  semnalului.
+- CB se socotește în contor.
+
+## Ideea (DVOL, cu datele găsite acum)
+Când opțiunile se scumpesc brusc, piața plătește pentru protecție: e frică. Ipoteza clasică (ca VIX pe acțiuni):
+frica din opțiuni e exagerată, iar după un salt brusc al volatilității implicite prețul **urcă** în următoarele 24h.
+
+## Datele
+- Sursa: data.binance.vision, `option/daily/BVOLIndex`, BTCBVOLUSDT și ETHBVOLUSDT, la secundă, 20 iun. 2023 –
+  30 nov. 2026. Se păstrează doar valoarea de la sfârșitul fiecărei zile UTC.
+
+## Semnalul (fără privire în viitor)
+- x(D) = ln(BVOL la sfârșitul zilei D / BVOL la sfârșitul zilei D−1): saltul fricii într-o zi.
+- p(D) = proporția din cele 90 de zile anterioare (minimum 60 valide) cu x < x(D). Ziua D nu intră în propria
+  fereastră.
+- **H1:** BTC, p(D) ≥ 0,90 → **LONG BTC** (perpetual Binance BTCUSDT).
+- **H2:** ETH, p(D) ≥ 0,90 → **LONG ETH** (ETHUSDT).
+- Intrarea e la D+1 01:00 UTC. **Ieșirea e după 24h (primar)**; 72h se raportează descriptiv.
+- Pauza e de 1 zi. Fereastra semnalului e de la primele 60 de zile valide (aug. 2023) până la 23 nov. 2026.
+
+## Null-uri
+- **Null B (regim):** 100 de zile aleatoare din același an, la mai mult de 14 zile distanță, de aceeași parte a
+  EMA200 orare, aceeași direcție.
+- **Null C (potrivit):** până la 20 de zile cu salt normal (0,25 ≤ p ≤ 0,75), la mai mult de 7 zile distanță, cu
+  randament în ziua D apropiat (bandă max(1%, 25% din |ret D|)), aceeași direcție. Null C răspunde la întrebarea
+  centrală: frica din opțiuni adaugă ceva peste căderea de preț care a provocat-o?
+
+## Criterii, contor
+- Criteriul de câștigător are cele 6 condiții (Holm pe 2 în lot, null B ≥ 95%, diferența față de null B și față de
+  null C pozitivă cu p < 0,05, ani pozitivi ≥ 2/3 din anii cu ≥ 20 de evenimente, pozitiv fără primele 5%).
+- Holm se raportează și pe contorul cumulat, **195** (conservator; contorul real e 189 înainte de BU, CA și CB).
+
+## Puterea testului
+MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.** Istoricul e scurt (~3,4 ani),
+deci puterea e la limită și se decide strict după MDE.
