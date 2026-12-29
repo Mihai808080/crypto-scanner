@@ -1,0 +1,35 @@
+# Lot CD — preînregistrare: anomalia „betting against beta” (31 dec. 2026)
+
+**Unitatea:** bani, % din notional, net de comision, slippage și funding real, o singură intrare pe monedă și
+formare. Null-urile sunt în aceeași unitate.
+
+## Verificarea registrului
+- Nicio ipoteză testată până acum nu sortează monedele după beta față de piață.
+- AL (lead-lag pe beta) a testat altceva: altcoin-urile **rămase în urmă** față de mișcarea pe care beta-ul lor o
+  prezicea după o mișcare a BTC, adică recuperarea întârzierii. Aici sortarea e necondiționată.
+- CC (rezultat cunoscut: respins) a sortat după volatilitatea **reziduală**. CD sortează după **beta**, din aceeași
+  regresie. Cele două sunt corelate (monedele cu beta mare sunt adesea agitate), dar sunt anomalii publicate separat.
+  Raportez descriptiv cât se suprapun decilele.
+- CD se socotește în contor.
+
+## Ideea (anomalie clasică din acțiuni)
+Frazzini și Pedersen (2014): activele cu beta mic au randamente ajustate la risc mai mari decât cele cu beta mare,
+pentru că investitorii care nu se pot îndatora cumpără beta mare ca să obțină expunere. Pe crypto, perpetuele dau
+pârghie ieftin, deci efectul ar putea lipsi. Testez ambele capete.
+
+## Semnalul (fără privire în viitor)
+- Identic cu CC: univers A∪B, formare la fiecare 3 zile la 00:00 UTC, regresie r(d) = α + β·m(d) + e(d) pe zilele
+  F−30 … F−1 (minimum 25 valide), lichiditate ≥ 10M, cel puțin 50 de monede eligibile.
+- Se sortează după **β** în decile.
+- **H1:** decila de sus (β mare) → **SHORT**.
+- **H2:** decila de jos (β mic) → **LONG**.
+- Intrarea e la F 01:00 UTC, **ieșirea după 72h (primar)**; 24h și 168h descriptiv.
+
+## Null-uri, criterii, contor
+- Null B și null C exact ca la CC (alte formări ale aceleiași monede în același regim; decilele 5–6 la aceeași
+  formare).
+- Cele 6 condiții, Holm pe 2 în lot; Holm cumulat pe **200** (conservator; contorul real e 193 înainte de BU, CA și CD).
+
+## Puterea testului
+MDE 72h nesemnat, în cele două variante de la CC (deff 3 și clustere pe formare). **O ipoteză se rulează doar dacă
+AMBELE variante dau MDE ≤ 2%.**
