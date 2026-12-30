@@ -1,0 +1,6 @@
+H1 {'shock_days_total': 130, 'events': 254, 'BTC': 127, 'ETH': 127, 'gold_up': 118}
+H1 24h n 254 net -0.0049 [-0.0154;0.0056] p=0.357 brut -0.0035 cost 0.0014 | -nullB -0.0031 p=0.562 pct 0.09 | -nullC 0.0040 p=0.43 | med -0.0018 castig 48% fara top5 -0.0125
+    ani {2020: (86, -0.0062), 2021: (14, -0.0133), 2022: (92, -0.0035), 2023: (4, 0.0025), 2024: (14, -0.0029), 2025: (26, -0.0076), 2026: (18, 0.0014)}
+H1 72h n 254 net -0.0051 [-0.0212;0.0110] p=0.529 brut -0.0037 cost 0.0014 | -nullB -0.0033 p=0.697 pct 0.21 | -nullC 0.0032 p=0.704 | med -0.0023 castig 48% fara top5 -0.0164
+    ani {2020: (86, -0.0119), 2021: (14, -0.0186), 2022: (92, -0.0049), 2023: (4, 0.0347), 2024: (14, -0.0148), 2025: (26, 0.031), 2026: (18, -0.0169)}
+H1 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
