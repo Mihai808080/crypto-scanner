@@ -15,12 +15,21 @@ def g(p):
     raise RuntimeError("429 persistent")
 what = sys.argv[1]; OUT = os.path.join(C, "lotEV", what + ".jsonl")
 EP = {"liq": "liquidation-history?symbols={q}&interval=daily&from=1546300800&to=1796083200&convert_to_usd=true",
+      "oi6": "open-interest-history?symbols={q}&interval=daily&from=1546300800&to=1796083200&convert_to_usd=true",
+      "oiH": "open-interest-history?symbols={q}&interval=daily&from=1546300800&to=1796083200&convert_to_usd=true",
       "oi": "open-interest-history?symbols={q}&interval=daily&from=1546300800&to=1796083200&convert_to_usd=true"}[what]
 done = set()
 if os.path.exists(OUT):
     for ln in open(OUT, encoding="utf-8"): done.add(json.loads(ln)["s"])
-mk = {x["symbol_on_exchange"]: x["symbol"] for x in g("future-markets") if x.get("exchange") == "A" and x.get("is_perpetual") and x.get("quote_asset") == "USDT"}
-syms = [s for s in json.load(open(os.path.join(C, "lotCS", "jobs.json"))) if s in mk and s not in done and s.isascii()]
+M = g("future-markets")
+if what in ("oi6", "oiH"):
+    # OI pe Bybit (USDT perp) / Hyperliquid (perp USD), potrivit pe activul de baza al perpetuei Binance din universul CS
+    bn = {x["symbol_on_exchange"]: x["base_asset"] for x in M if x.get("exchange") == "A" and x.get("is_perpetual") and x.get("quote_asset") == "USDT"}
+    code = what[2:]; other = {x["base_asset"]: x["symbol"] for x in M if x.get("exchange") == code and x.get("is_perpetual") and (code == "H" or x.get("quote_asset") == "USDT")}
+    mk = {s: other[bn[s]] for s in bn if bn[s] in other}
+else:
+    mk = {x["symbol_on_exchange"]: x["symbol"] for x in M if x.get("exchange") == "A" and x.get("is_perpetual") and x.get("quote_asset") == "USDT"}
+syms = [s for s in json.load(open(os.path.join(C, "lotCS", "jobs.json"))) if s in mk and s not in done and s.isascii() and mk[s].isascii()]
 print(what, "de luat", len(syms), flush=True); f = open(OUT, "a", encoding="utf-8")
 for i in range(0, len(syms), 5):
     b = syms[i:i + 5]; inv = {mk[s]: s for s in b}; r = None
