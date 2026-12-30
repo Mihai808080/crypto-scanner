@@ -998,6 +998,17 @@ def compute_confluence_score(price, cls15, kl15, kl1h, kl4h, bar_ts=None):
 # ─────────────────────────────────────────────
 # TELEGRAM
 # ─────────────────────────────────────────────
+def _log_delivered(kind, data):
+    """Urmă în log pentru fiecare mesaj confirmat de Telegram (30 dec. 2026).
+
+    Până acum doar eșecurile apăreau în log, așa că din log nu se putea
+    dovedi că o alertă a plecat. Scriem doar tipul și message_id-ul întors de
+    Telegram — niciodată tokenul, id-ul chatului sau textul mesajului.
+    """
+    mid = (data.get("result") or {}).get("message_id")
+    log.info(f"Telegram: mesaj {kind} livrat (message_id={mid})")
+
+
 def send_telegram_photo(png_bytes, caption):
     """Trimite o poză Telegram cu caption HTML. True doar la confirmare.
 
@@ -1021,6 +1032,7 @@ def send_telegram_photo(png_bytes, caption):
             )
             data = r.json()
             if data.get("ok", False):
+                _log_delivered("foto", data)
                 return True
             log.error(f"Telegram photo error: {r.text}")
             if attempt == 0:
@@ -1051,6 +1063,7 @@ def send_telegram(text):
             r = requests.post(url, json={"chat_id": TG_CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=10)
             data = r.json()
             if data.get("ok", False):
+                _log_delivered("text", data)
                 return True
             log.error(f"Telegram error: {r.text}")
             if attempt == 0:

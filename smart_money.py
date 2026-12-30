@@ -493,7 +493,10 @@ def send_telegram(text):
         try:
             r = requests.post(url, json={"chat_id": TG_CHAT_ID, "text": text, "parse_mode": "HTML",
                                          "disable_web_page_preview": True}, timeout=10)
-            if r.json().get("ok"):
+            data = r.json()
+            if data.get("ok"):
+                # urmă de livrare (30 dec. 2026): doar message_id, fără token/chat/text
+                log.info("Telegram: mesaj livrat (message_id=%s)", (data.get("result") or {}).get("message_id"))
                 return True
             log.error("Telegram a refuzat mesajul (cod %s)", r.status_code)
         except Exception as e:  # noqa: BLE001
