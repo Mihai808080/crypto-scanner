@@ -43,3 +43,14 @@ MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE 
 | H1 intrări mari → long | 90 (31 / 27 / 32) | 2,0% | 1,11% | se rulează |
 | H2 ieșiri mari → short | 91 (29 / 31 / 31) | 2,3% | 1,27% | se rulează |
 - 719 sesiuni cu percentilă. Fiecare an are ≥ 27 de evenimente, deci criteriul „ani pozitivi” se judecă pe 3 ani.
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 intrări mari → long | 90 | +0,14% | 0,49 | +0,37% (p 0,08) | +0,50% (p 0,014) | 2/3 | −0,15% | **RESPINS** (neconcludent) |
+| H2 ieșiri mari → short | 91 | +0,02% | 0,92 | +0,28% (p 0,23) | +0,15% (p 0,51) | 2/3 | −0,27% | **RESPINS** |
+
+- H1 bate null B (percentila 96%) și null C (p 0,014), dar câștigul net e mic, nesemnificativ și dispare fără
+  primele 5% din tranzacții. Pe 72h (descriptiv) e +0,47% (p 0,32). Intrările mari în ETF nu sunt un semnal
+  tranzacționabil a doua zi.
+- Contorul cumulat de ipoteze testate: 201 → **203**.

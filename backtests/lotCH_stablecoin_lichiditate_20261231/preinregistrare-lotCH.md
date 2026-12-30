@@ -48,3 +48,18 @@ MDE 24h (deff 3, lot, m = 3), nesemnat. **O ipoteză se rulează doar dacă MDE 
 | H2 bani pe burse → long | 147 (2023–2026: 30 / 46 / 36 / 35) | 2,8% | 1,31% | se rulează |
 | H3 retrageri de pe burse → short | 162 (32 / 46 / 38 / 46) | 2,1% | 0,93% | se rulează |
 - Holm în lot rămâne pe m = 3, conservator. Contorul real crește cu 2.
+
+## Rezultatul (rulare cu semn): H2 RESPINS, H3 NECONCLUDENT (promițător, pică la Holm)
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H2 bani pe burse → long | 147 | 0,00% | 0,99 | +0,02% (p 0,92) | −0,11% (p 0,67) | 3/4 | −0,38% | **RESPINS** |
+| H3 retrageri de pe burse → short | 162 | **+0,33%** | **0,045** | +0,54% (p 0,002), pct 100% | +0,61% (p 0,0002) | **4/4** | +0,05% | **NECONCLUDENT** |
+
+- H3 trece 5 din 6 condiții: bate null B (percentila 100%), diferența față de null B și față de null C e pozitivă
+  și semnificativă, toți cei 4 ani sunt pozitivi și rămâne pozitiv fără primele 5%. **Pică la Holm în lot**:
+  p 0,045 > 0,05/3. Nu e câștigător.
+- Pe 72h (descriptiv): +0,55% (p 0,07), față de null C +1,08% (p 0,0005).
+- Ce înseamnă: când stablecoins pleacă anormal de mult de pe burse, BTC tinde să scadă a doua zi față de zilele
+  comparabile. Ideea e verosimilă (lichiditate retrasă), dar efectul net e mic (+0,33%, cost 0,14%) și are doar
+  4 ani de date. Se cere o confirmare preînregistrată pe date independente (lotul CJ). **Nu e regulă, nu e lane.**
+- Contorul cumulat de ipoteze testate: 203 → **205**.
