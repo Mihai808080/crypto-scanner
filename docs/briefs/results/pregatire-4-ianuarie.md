@@ -21,7 +21,7 @@ BC a fost încercat pe toate piețele de retail separate cu date gratuite:
 | Piață | Lot | Rezultat |
 |---|---|---|
 | Bithumb (Coreea) | BD | fără putere |
-| monedele mari „văzute” | BE | — |
+| monedele mari „văzute” (Upbit) | BE | fără putere |
 | Coinbase (SUA) | BF | fără putere |
 | Bybit | BI | nimic |
 | BtcTurk (Turcia) | CE | cât controlul |
