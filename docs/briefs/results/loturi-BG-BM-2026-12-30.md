@@ -250,6 +250,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | — | Ideea Mihai 1: fluxuri ETF spot BTC → 24–72h | — | **duplicat**, nenumărat: lotul CG (respins) |
 | — | Ideea Mihai 1: fluxuri ETF spot ETH | MDE estimat ~2,6% | **fără date gratuite** (TFTC doar BTC, Farside blochează) și fără putere estimată |
 | — | Ideea Mihai 2: skew 25-delta Deribit din 2020 | — | **fără istoric gratuit**; lotul CI (arhiva din dec. 2024) a fost respins |
+| — | Ideea Mihai 3: deblocări ≥ 1% din oferta în circulație, toate categoriile (regula DA, prag 1%) | 1.673 deblocări, 460 pe perpetue lichide, MDE 72h 3,23% | **sărit** fără putere, nenumărat (`lotDA/putere_prag1pct.py`) |
 | EN | Ideea Mihai 2: prima de varianță DVOL Deribit − volatilitatea realizată 30 de zile (formula CO-H2): H1 BTC sus → long doar 2021–iun. 2023 (confirmarea CO-H2 pe date nevăzute); H2 BTC jos → short; H3 ETH sus → long; H4 ETH jos → short; 24h | 147 / 470 / 464 / 462 ev., MDE 1,75% / 0,70% / 1,10% / 0,92% | **respins**: H1 −0,26% (**CO-H2 neconfirmat**); H2 −0,08%; H3 +0,11% (p 0,55; 72h descriptiv +0,61%, p 0,055, peste null B și C, dar orizont neprimar și negativ fără primele 5%); H4 +0,01% |
 | DA | Deblocări mari de tokeni (≥ 2% din oferta în circulație, toate categoriile cliff în afară de „noncirculating”, DeFiLlama) → short 72h de la D−1 | 1.123 de deblocări, doar 309 pe perpetuu lichid; MDE 4,32% > 2% | **sărit** fără putere (ca BM, la pragul de 1%) |
 
