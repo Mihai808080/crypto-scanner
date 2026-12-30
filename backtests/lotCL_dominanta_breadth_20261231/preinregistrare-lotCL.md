@@ -53,3 +53,15 @@ MDE 48h (deff 3, lot, m = 2), nesemnat, pe randamentul perechii. **O ipoteză se
 |---|---|---|---|---|---|
 | H1 dominanță ↑ + lățime slabă → long BTC / short alts | 138 (24/15/24/17/21/25/12) | 2,8% | 1,26% | 1,60% | se rulează |
 | H2 dominanță ↓ + lățime tare → long alts / short BTC | 115 (4/36/5/16/25/25/4) | 2,8% | 1,41% | 1,84% | se rulează |
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n | net 48h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 dominanță ↑ + lățime slabă → long BTC / short alts | 138 | −0,40% | 0,09 | −0,33% (p 0,17) | −0,26% (p 0,30) | 1/7 | −0,71% | **RESPINS** |
+| H2 dominanță ↓ + lățime tare → long alts / short BTC | 115 | +0,16% | 0,55 | +0,33% (p 0,22) | +0,50% (p 0,06) | 2/3 | −0,22% | **RESPINS** |
+
+- H1: divergența nu anunță o subperformanță a altcoin-urilor. Semnul e chiar opus (altcoin-urile au recuperat ușor față
+  de BTC în 48h), nesemnificativ; pe 120h −0,13%.
+- H2: plusul vine aproape tot din 2021 (36 de evenimente, +1,2%); 2023, 2025 și 2026 sunt pe minus, iar fără top 5%
+  rezultatul e negativ. Pe 120h (descriptiv) +0,32% (p 0,36).
+- Contorul cumulat de ipoteze testate: 211 → **213**.
