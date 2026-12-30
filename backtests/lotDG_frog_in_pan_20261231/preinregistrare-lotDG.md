@@ -34,3 +34,14 @@ aceeași unitate.
 | H2 perdante line → short | 8.187 | 704 | 12,1% | 0,71% | 1,03% | **rulează** |
 
 - Ambele au putere, deci rulează cu semn (Holm m = 2). Contorul urcă de la 271 la 273.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): AMBELE RESPINSE
+| Ipoteza | 72h net (primar) | p | față de null B | față de null C (în salturi) | fără top 5% | 168h (descriptiv) |
+|---|---|---|---|---|---|---|
+| H1 câștigătoare line → long | −0,06% | 0,87 | +0,12% (p 0,74) | +0,42% (p 0,094) | −2,48% | +0,27%; față de null C **+1,07% (p 0,004)** |
+| H2 perdante line → short | −0,06% | 0,86 | +0,02% (p 0,97) | +0,15% (p 0,50) | −1,34% | +0,04% |
+
+- Costul e 0,26%, brutul +0,19–0,20% la 72h. Niciun criteriu de câștigător nu e îndeplinit.
+- Notă descriptivă, nepromovată: pe o săptămână, câștigătoarele line bat câștigătoarele „în salturi” (+1,07%). E din nou
+  o diferență **relativă** (ca la iliciditate în CS și la volumul în creștere în DE): singure, în bani, nu câștigă.
+  Cele trei note relative ar putea forma, *într-un lot nou și pe date de după 30 nov. 2026*, o pereche long-short.
