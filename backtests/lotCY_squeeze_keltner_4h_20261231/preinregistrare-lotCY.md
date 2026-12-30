@@ -55,3 +55,20 @@ MDE nesemnat în R (deff 3, Holm m = 2). **Poarta: MDE ≤ 0,10R** (ca la CQ).
 - H1 are dispersie mare în R pentru că long-ul nu are țintă: câteva spargeri în sus devin mișcări de zeci de R până la
   ieșirea pe SMA20 sau la 30 de bare. Poarta rămâne cea preînregistrată, deci H1 sare. Doar H2 rulează; Holm în lot
   rămâne pe m = 2. Contorul urcă de la 258 la 259.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): RESPINS
+| | H2 short (spargere în jos din squeeze) |
+|---|---|
+| tranzacții | 14.966 (562 de monede, 1.419 zile) |
+| R net / tranzacție | **+0,064R** (p 0,28) |
+| brut / cost / funding | +0,121 / 0,055 / −0,002 R |
+| față de null B (intrări aleatoare) | +0,097R, p 0,10 (peste 95% din mediile null B) |
+| null C (spargeri fără squeeze) | +0,016R; diferența +0,045R, **p 0,44** |
+| ani pozitivi | 4 din 7 (2020 +0,21, 2021 −0,10, 2022 +0,28, 2023 −0,17, 2024 +0,14, 2025 +0,14, 2026 −0,11) |
+| fără primele 5% | **−0,18R** |
+| tranzacții câștigătoare | 36% (risc median 5,3% din preț) |
+
+- Criterii: Holm în lot NU, null B 95% DA, diferența față de null B NU, față de null C NU, ani 2/3 NU, fără top 5% NU.
+  **Respins.** Holm cumulat (280) NU.
+- Concluzie: compresia nu adaugă nimic peste o spargere oarecare. Media pozitivă vine din câteva prăbușiri mari prinse
+  short; fără ele rezultatul e negativ. H1 (long) a fost sărit înainte de semn.

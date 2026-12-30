@@ -61,3 +61,18 @@ AMBELE variante dau MDE ≤ 2%.**
 - Toate patru au putere → rulează cu semn, Holm m = 4; contorul urcă de la 259 la 263.
 - Corecție înainte de prima cifră: prima rulare a etapei de putere s-a oprit pe un câmp lipsă (funding-ul separat, deja
   inclus în brut); l-am pus 0. Nicio cifră cu semn nu s-a văzut.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): TOATE RESPINSE
+| Ipoteza (24h) | net / eveniment | p | față de null B | null C (dispersie mică) | față de null C | fără top 5% |
+|---|---|---|---|---|---|---|
+| H1 câștigătoare → short | −0,15% | 0,60 | −0,22% (p 0,45) | −0,41% | +0,21% (p 0,48) | −1,44% |
+| H2 perdante → long | +0,09% | 0,74 | +0,38% (p 0,20) | −0,21% | +0,33% (p 0,27) | −1,58% |
+| H3 câștigătoare → long | −0,38% | 0,18 | +0,24% (p 0,40) | −0,12% | −0,21% (p 0,48) | −2,31% |
+| H4 perdante → short | −0,60% | 0,035 | −0,37% (p 0,21) | −0,31% | −0,33% (p 0,28) | −1,76% |
+
+- Costul mediu e 0,25–0,26% pe tranzacție. Brutul e între −0,35% și +0,35%, adică în jurul lui zero și sub cost.
+- La 72h (descriptiv) nimic nu se schimbă: de la −0,72% la +0,21%.
+- Niciun criteriu de câștigător nu e îndeplinit în întregime. H2 bate null B (pct 1,00) și are 2/3 ani pozitivi, dar media
+  nu e semnificativă și e negativă fără primele 5%. Holm cumulat (280): niciuna.
+- Concluzie: în zilele cu dispersie mare între monede, nici momentumul, nici revenirea pe o zi nu acoperă costul. Regimul de
+  dispersie nu schimbă nimic față de zilele liniștite.
