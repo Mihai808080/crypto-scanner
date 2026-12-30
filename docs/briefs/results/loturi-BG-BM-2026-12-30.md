@@ -74,6 +74,22 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 - BX: istoricul Coin Metrics e revizuit retroactiv (adrese de bursă descoperite mai târziu), ceea ce ar fi trebuit
   să ajute semnalul. Nici așa nu apare nimic, deci tema „intrări pe burse = vânzări” e închisă.
 
+## Runda a doua de idei de la Mihai (31 dec.)
+| Lot | Ideea | Putere | Rezultat |
+|---|---|---|---|
+| CG | Fluxurile nete zilnice ale ETF-urilor spot BTC (TFTC/SoSoValue, din ian. 2024), cu o zi întârziere: intrări ≥ percentila 90 → long, ieșiri ≤ percentila 10 → short, 24h | 90 / 91 ev., MDE 1,11% / 1,27% | **respins**: +0,14% (p 0,49) / +0,02%; intrările mari bat controalele, dar câștigul net e mic și dispare fără primele 5% |
+| — | ETF-uri spot ETH | — | **fără date**: nicio sursă gratuită descărcabilă |
+| — | Emisiuni mari de stablecoin → long | — | **duplicat, nenumărat**: lotul BW (respins) |
+| CH | Arderi de stablecoin (z ≤ −2) → short BTC | 50 ev., MDE 2,07% | **sărit** (fără putere, nenumărat) |
+| CH | Soldurile USDT+USDC de pe 9 burse (DeFiLlama, din nov. 2022): cresc ≥ p90 → long / scad ≤ p10 → short BTC 24h | 147 / 162 ev., MDE 1,31% / 0,93% | long **respins** (0,00%); short **neconcludent**: +0,33% (p 0,045), 5 din 6 condiții, pică la Holm |
+| CJ | Confirmarea preînregistrată a scăderii soldurilor: semnal **fără Binance** → short BTC (testul); același semnal → short ETH (sprijin) | 164 / 162 ev., MDE 0,88% / 1,25% | **neconfirmat**: fără Binance −0,03% (p 0,88); short ETH +0,54% (p 0,02), câștigător pe lot, dar pe aceleași zile |
+| CI | Skew 25-delta din tranzacțiile publice Deribit înainte de expirarea zilnică (din dec. 2024): put-uri scumpe → long, call-uri scumpe → short, 24h | *descărcare în curs* | *de completat* |
+| — | Pinning la max-pain | — | **fără date**: nu există open interest istoric pe strike (Deribit nu-l dă; arhiva Binance are 5 luni) |
+
+- **Retragerile de stablecoin de pe Binance** (CH-H3 / CJ-H2) devin al doilea candidat pentru 4 ianuarie, **secundar și
+  NECONFIRMAT**. Semnalul vine doar din soldul Binance (~70% din total). Pe celelalte burse nu apare nimic, deci poate
+  fi un efect al operațiunilor interne ale Binance, nu al pieței. Nu e regulă, nu e lane.
+
 ## Candidatul BC (#117), imaginea de portofoliu (post-hoc, descriptiv; `portofoliu_bc.py`)
 Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se socotește net de costuri și funding.
 - **Câștig:** total **+14,4 N** în 6 ani (1.144 de tranzacții). Fiecare an e pozitiv: 2021 +1,2 N, 2022 +1,7,
@@ -100,9 +116,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **201**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2. BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **207**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE), `lotCG/` (fluxuri ETF), `lotCH/` (solduri burse DeFiLlama), `lotCI/` (tranzacții Deribit).
