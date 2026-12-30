@@ -1,0 +1,50 @@
+# Lot CZ — preînregistrare: regimul de dispersie transversală, momentum contra revenire pe 24h (31 dec. 2026)
+
+**Unitatea:** bani, % din notional, net de comision, slippage și funding real, o singură intrare (risc total alocat =
+notionalul). Null-urile sunt în aceeași unitate.
+
+## Verificarea registrului (idee de la Mihai)
+- BU a măsurat dispersia de **preț între burse** (Binance / Bybit / OKX) ca indicator de stres, nu dispersia
+  randamentelor între monede.
+- „Ziua extremă” a luat mișcarea proprie a unei monede, fără regim de piață. BR (momentum săptămânal) și CC/CS
+  (transversale la 3 zile) n-au condiționat pe dispersie.
+- **Nimic nu a condiționat momentumul / revenirea de o zi pe dispersia transversală a pieței.** CZ e nou și se
+  socotește.
+
+## Ideea
+În zilele în care monedele se mișcă foarte diferit între ele (dispersie mare), mișcările individuale sunt fie
+informație nouă (momentum), fie exces de lichiditate (revenire). Testul spune care dintre ele, net de costuri, iar
+controlul pe zilele cu dispersie mică arată dacă regimul contează.
+
+## Regula (fără privire în viitor)
+- r(i, D) = open(D+1, 00:00 UTC) / open(D, 00:00 UTC) − 1 pe perpetuu; eligibile sunt monedele cu lichiditate
+  ≥ 10 mil. USDT/zi la intrare. DS(D) = abaterea standard transversală a lui r(i, D) (≥ 50 de monede).
+- **Dispersie mare:** DS(D) ≥ percentila 80 a lui DS pe D−365 … D−1 (≥ 200 de zile valide). **Dispersie mică:**
+  DS(D) ≤ mediana pe aceeași fereastră.
+- În zilele cu dispersie mare, monedele se sortează după r(i, D) pe decile.
+- **H1:** decila de sus (câștigătoarele zilei) → **SHORT** (revenire).
+- **H2:** decila de jos (perdantele zilei) → **LONG** (revenire).
+- **H3:** decila de sus → **LONG** (momentum).
+- **H4:** decila de jos → **SHORT** (momentum).
+- Intrarea e la D+1 01:00 UTC, **ieșirea după 24h (primar)**; 72h descriptiv. Universul A ∪ seif, fereastra 1 mar. 2020 –
+  23 nov. 2026, costurile din evkit.
+- H3/H4 sunt oglinzile lui H1/H2 (brutul cu semn opus), puse separat pentru că net de costuri nu se pot câștiga ambele;
+  Holm pe 4 le penalizează pe toate.
+
+## Null-uri
+- **Null B (regim de preț):** 100 de zile aleatoare ale aceleiași monede, același an, la > 14 zile, aceeași parte a
+  EMA200 orare, același sens.
+- **Null C (dispersie mică):** zilele cu dispersie mică din același an în care aceeași monedă a fost în aceeași decilă,
+  la > 7 zile, până la 20, același sens. Răspunde la întrebarea „contează regimul de dispersie?”.
+
+## Criterii, contor
+- Câștigător = toate 6 (Holm pe 4 în lot, null B ≥ 95%, diferențele față de null B și față de null C pozitive cu
+  p < 0,05, ani pozitivi ≥ 2/3, pozitiv fără primele 5%). Clusterele sunt zilele.
+- Holm cumulat pe **280** (conservator).
+
+## Puterea testului
+MDE 24h nesemnat, în două variante: (a) deff 3, Holm pe 4; (b) pe clustere (zile). **O ipoteză se rulează doar dacă
+AMBELE variante dau MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn
+(completată după rularea `lotcz.py mde`)

@@ -195,6 +195,11 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
   p < 10⁻⁸), dar long-ul simplu nu se încasează în bani, iar o pereche hedge-uită ar fi o regulă nouă, aleasă după
   cifre: se poate confirma doar pe date viitoare.
 
+## Runda a opta de idei de la Mihai (31 dec.) — loturile CY, CZ, DA
+| Lot | Ideea | Putere | Rezultat |
+|---|---|---|---|
+| DA | Deblocări mari de tokeni (≥ 2% din oferta în circulație, toate categoriile cliff în afară de „noncirculating”, DeFiLlama) → short 72h de la D−1 | 1.123 de deblocări, doar 309 pe perpetuu lichid; MDE 4,32% > 2% | **sărit** fără putere (ca BM, la pragul de 1%) |
+
 ## Zidurile false din registrul de ordine (idee Mihai, evaluare)
 - **Nu se poate testa cinstit cu bookDepth**: fotografii la ~30 s, doar sume pe benzi ±1–5% (±0,2% abia din 2026);
   nu se vede zidul la un preț anume, nu se poate deosebi anularea (spoofing) de umplere, iar benzile se mută cu prețul.
@@ -241,7 +246,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **258**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2 (CM, CN, CR, CT și CW sărite; CX-H2 sărită; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **258**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2 (CM, CN, CR, CT, CW și DA sărite; CX-H2 sărită; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
