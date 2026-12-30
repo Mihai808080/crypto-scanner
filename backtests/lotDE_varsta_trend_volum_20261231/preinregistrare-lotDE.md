@@ -39,3 +39,16 @@ aceeași unitate.
 | H2 volum în creștere → long | 7.249 | 699 | 17,0% | 1,07% | 1,18% | **rulează** |
 
 - Ambele au putere, deci rulează cu semn (Holm m = 2). Contorul urcă de la 266 la 268.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): AMBELE RESPINSE
+| Ipoteza | 72h net (primar) | p | față de null B | față de null C (decilele 5–6) | fără top 5% | ani pozitivi |
+|---|---|---|---|---|---|---|
+| H1 cele mai noi → short | **−0,38%** | 0,37 | −0,14% (p 0,74) | −0,14% (p 0,61) | −1,83% | 2 din 6 |
+| H2 volum în creștere → long | **+0,03%** | 0,93 | +0,32% (p 0,40) | **+0,57% (p 0,009)** | −2,51% | 3 din 6 |
+
+- Costul e 0,24–0,26%. H1 n-are nimic: perpetuele noi nu scad mai mult decât restul.
+- H2 îndeplinește 2 criterii din 6 (null B 98%, diferența față de null C). Media în bani e însă zero, negativă fără primele
+  5%, și Holm în lot nu trece. **Respins.**
+- Notă descriptivă, nepromovată: volumul în creștere e o primă **relativă** față de mijlocul clasamentului (+0,57% / 72h).
+  Ca la iliciditatea din CS, doar o pereche long-short ar putea s-o folosească, iar asta ar cere un lot nou, pe date de
+  după 30 nov. 2026.
