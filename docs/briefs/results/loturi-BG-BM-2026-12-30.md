@@ -209,6 +209,11 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
   nu se vede zidul la un preț anume, nu se poate deosebi anularea (spoofing) de umplere, iar benzile se mută cu prețul.
 - Ar cere colectare live (websocket Binance cu registrul complet la 100 ms + tranzacții, BTC/ETH), 2–3 săptămâni de
   date pentru praguri, preînregistrare, apoi confirmare pe săptămânile următoare. Nepornit: e decizia lui Mihai.
+- **30 dec.: aprobat de Mihai și PORNIT pe PC** (`D:\FalseWalls`, codul în `tools/false_walls/`). BTC/ETH, doar
+  evenimente (zid apare / dispare, retras sau consumat, plus urmărirea la 1h/4h/24h/72h), ~70 MB memorie, câțiva MB pe zi,
+  curățenie automată, butoane de pornire/oprire/stare pe Desktop. Nu face tranzacții și nu are lane. Testul e preînregistrat
+  în `backtests/lotDD_ziduri_false_live/`: 14 zile de calibrare doar pe mărimi nesemnate, apoi H1–H4. Contorul nu crește
+  până la rularea cu semn.
 
 ## Gaussian Channel zilnic (video Michael Automates) — lotul CR: sărit fără putere
 - H1 long-only: MDE 4,63% (A) / 4,06% (seif) per tranzacție, peste poarta de 2%; H3 long + short: 2,35% / 2,11%;
