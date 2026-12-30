@@ -35,3 +35,17 @@ aceeași unitate.
 | H2 au scăzut cel mai mult → long | 3.265 | 266 | 16,9% | 1,57% | **2,21%** | **sărită** (> 2%) |
 
 - Rulează doar H1, cu Holm în lot tot pe m = 2. Contorul urcă de la 273 la 274.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): H1 RESPINS
+| H1 au scăzut cel mai puțin → long | 24h | **72h (primar)** |
+|---|---|---|
+| net / tranzacție | −0,35% (p 0,35) | **−0,30%** (p 0,59) |
+| brut / cost | −0,09% / 0,26% | −0,04% / 0,26% |
+| față de null B | −0,11% (p 0,77) | −0,04% (p 0,94) |
+| față de null C (decilele 5–6, aceeași zi) | −0,18% (p 0,41) | −0,38% (p 0,27) |
+| fără primele 5% | −1,76% | −2,64% |
+
+- Anii la 72h: 2021 +1,69%, 2022 −2,05%, 2023 +1,60%, 2024 −0,64%, 2025 −0,69%, 2026 −1,45%. Niciun criteriu de
+  câștigător nu e îndeplinit.
+- Concluzie: rezistența într-o zi de prăbușire nu prezice nimic. Monedele care au rezistat se descurcă puțin mai rău decât
+  mijlocul clasamentului.
