@@ -38,3 +38,12 @@
 
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+- 696 de zile cu skew valid, din 21 nov. 2024 (prima zi cu tranzacții în arhivă). Skew median +3,2 puncte de
+  volatilitate (put-urile mai scumpe), p10 −1,9, p90 +8,8. 656 de zile cu percentilă.
+| Ipoteza | evenimente (2025 / 2026) | σ 24h | MDE 24h | decizie |
+|---|---|---|---|---|
+| H1 put-uri scumpe → long | 119 (70 / 49) | 2,4% | 1,19% | se rulează |
+| H2 call-uri scumpe → short | 84 (35 / 49) | 2,4% | 1,39% | se rulează |
+- Sunt doar 2 ani, deci criteriul „ani pozitivi ≥ 2/3” cere ca ambii ani să fie pozitivi.
