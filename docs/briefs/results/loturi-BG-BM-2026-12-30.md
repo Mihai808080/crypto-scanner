@@ -252,6 +252,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | — | Ideea Mihai 2: skew 25-delta Deribit din 2020 | — | **fără istoric gratuit**; lotul CI (arhiva din dec. 2024) a fost respins |
 | — | Ideea Mihai 3: deblocări ≥ 1% din oferta în circulație, toate categoriile (regula DA, prag 1%) | 1.673 deblocări, 460 pe perpetue lichide, MDE 72h 3,23% | **sărit** fără putere, nenumărat (`lotDA/putere_prag1pct.py`) |
 | EN | Ideea Mihai 2: prima de varianță DVOL Deribit − volatilitatea realizată 30 de zile (formula CO-H2): H1 BTC sus → long doar 2021–iun. 2023 (confirmarea CO-H2 pe date nevăzute); H2 BTC jos → short; H3 ETH sus → long; H4 ETH jos → short; 24h | 147 / 470 / 464 / 462 ev., MDE 1,75% / 0,70% / 1,10% / 0,92% | **respins**: H1 −0,26% (**CO-H2 neconfirmat**); H2 −0,08%; H3 +0,11% (p 0,55; 72h descriptiv +0,61%, p 0,055, peste null B și C, dar orizont neprimar și negativ fără primele 5%); H4 +0,01% |
+| EO | Funding Deribit mult peste Binance (z ≥ 2,5) → long BTC / ETH 72h (direcția BL / BJ H3, a treia bursă) | 65 / 49 ev., MDE 3,0% / 5,1% | **sărit** fără putere |
 | DA | Deblocări mari de tokeni (≥ 2% din oferta în circulație, toate categoriile cliff în afară de „noncirculating”, DeFiLlama) → short 72h de la D−1 | 1.123 de deblocări, doar 309 pe perpetuu lichid; MDE 4,32% > 2% | **sărit** fără putere (ca BM, la pragul de 1%) |
 
 ## Zidurile false din registrul de ordine (idee Mihai, evaluare)
@@ -305,7 +306,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **320**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1, DJ +3, DK +1, DL +1, DM +2, DN +2, DO +2, DP +4, DQ +3, DS +1, DU +1, DV +2, DW +2, DX +1, DY +2, EA +1, EC +2, ED +1, EE +2, EF +1, EH +2, EJ +2, EL +2, EM +2, EN +4 (CM, CN, CR, CT, CW, DA, DI, DT, DZ, EB, DR, EG, EI și EK sărite; CX-H2, CY-H1, DH-H2, DK-H1 și DM-H3 și ED-H2 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **320**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1, DJ +3, DK +1, DL +1, DM +2, DN +2, DO +2, DP +4, DQ +3, DS +1, DU +1, DV +2, DW +2, DX +1, DY +2, EA +1, EC +2, ED +1, EE +2, EF +1, EH +2, EJ +2, EL +2, EM +2, EN +4 (CM, CN, CR, CT, CW, DA, DI, DT, DZ, EB, DR, EG, EI, EK și EO sărite; CX-H2, CY-H1, DH-H2, DK-H1 și DM-H3 și ED-H2 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
