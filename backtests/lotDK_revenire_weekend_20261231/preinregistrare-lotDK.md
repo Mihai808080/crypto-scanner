@@ -37,3 +37,14 @@ trebui să se corecteze când revin banii instituționali, de luni.
 | H2 au scăzut cel mai mult → long | 3.726 | 302 | 17,6% | 1,54% | 1,78% | **rulează** |
 
 - Rulează doar H2, cu Holm în lot tot pe m = 2. Contorul urcă de la 277 la 278.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): H2 RESPINS
+| H2 au scăzut cel mai mult în weekend → long | 24h | **72h (primar)** |
+|---|---|---|
+| net / tranzacție | −0,31% (p 0,43) | **−0,11%** (p 0,85) |
+| brut / cost | −0,06% / 0,25% | +0,14% / 0,25% |
+| față de null B | −0,17% (p 0,66) | −0,09% (p 0,88) |
+| față de null C (decilele 5–6) | +0,15% (p 0,42) | +0,10% (p 0,74) |
+| fără primele 5% | −1,77% | −2,54% |
+
+- Niciun criteriu de câștigător nu e îndeplinit. Perdantele din weekend nu revin luni mai mult decât restul pieței.
