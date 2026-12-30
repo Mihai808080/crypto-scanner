@@ -45,4 +45,13 @@ real.
 MDE nesemnat în R (deff 3, Holm m = 2). **Poarta: MDE ≤ 0,10R** (ca la CQ).
 
 ## Etapa MDE (nesemnat), înainte de rularea cu semn
-(completată după rularea `lotcy.py mde`)
+| Ipoteza | tranzacții | monede | zile (clustere) | σ R | MDE (R) | decizie |
+|---|---|---|---|---|---|---|
+| H1 squeeze → spargere în sus, long | 14.559 | 550 | 1.872 | 2,75 | 0,122 | **sărită** (> 0,10R) |
+| H2 squeeze → spargere în jos, short | 14.966 | 562 | 1.419 | 1,52 | 0,066 | **rulează** |
+
+- Evenimente pe ani: H1 288 / 1.837 / 2.048 / 2.726 / 3.534 / 3.050 / 1.076 (2020–2026); H2 224 / 1.415 / 2.428 / 2.536 /
+  3.588 / 3.344 / 1.431. Control (spargere fără squeeze) la 14.362 / 14.784 de tranzacții.
+- H1 are dispersie mare în R pentru că long-ul nu are țintă: câteva spargeri în sus devin mișcări de zeci de R până la
+  ieșirea pe SMA20 sau la 30 de bare. Poarta rămâne cea preînregistrată, deci H1 sare. Doar H2 rulează; Holm în lot
+  rămâne pe m = 2. Contorul urcă de la 258 la 259.

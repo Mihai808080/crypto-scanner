@@ -47,4 +47,17 @@ MDE 24h nesemnat, în două variante: (a) deff 3, Holm pe 4; (b) pe clustere (zi
 AMBELE variante dau MDE ≤ 2%.**
 
 ## Etapa MDE (nesemnat), înainte de rularea cu semn
-(completată după rularea `lotcz.py mde`)
+- 1.918 zile au regim calculabil (de la începutul lui 2021: e nevoie de 200 de zile anterioare și de ≥ 50 de monede);
+  **477 de zile cu dispersie mare**, 853 cu dispersie mică.
+
+| Ipoteza | evenimente | zile (clustere) | σ 24h | MDE 24h deff 3 | MDE 24h clustere | null C disponibil | decizie |
+|---|---|---|---|---|---|---|---|
+| H1 câștigătoare → short | 6.134 | 477 | 13,4% | 0,99% | 0,93% | 5.616 | **rulează** |
+| H2 perdante → long | 6.571 | 477 | 13,5% | 0,96% | 0,97% | 6.026 | **rulează** |
+| H3 câștigătoare → long | 6.134 | 477 | 13,4% | 0,99% | 0,93% | 5.616 | **rulează** |
+| H4 perdante → short | 6.571 | 477 | 13,5% | 0,96% | 0,97% | 6.026 | **rulează** |
+
+- Evenimente pe ani (H1): 2021: 156, 2022: 313, 2023: 1.061, 2024: 1.650, 2025: 2.221, 2026: 733.
+- Toate patru au putere → rulează cu semn, Holm m = 4; contorul urcă de la 259 la 263.
+- Corecție înainte de prima cifră: prima rulare a etapei de putere s-a oprit pe un câmp lipsă (funding-ul separat, deja
+  inclus în brut); l-am pus 0. Nicio cifră cu semn nu s-a văzut.

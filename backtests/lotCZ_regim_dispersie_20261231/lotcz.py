@@ -95,7 +95,7 @@ def events():
                 rng.shuffle(pc)
                 pb = [pool[rng.randrange(len(pool))] for _ in range(NNULL)] if pool else []
                 ev.append({"symbol": s, "t": D, "hyp": hyp, "dir": 1 if side == "L" else -1, "cost": w[2], "ds": DS[D],
-                           **{"r" + nm: gross(w, side, nm) for nm in HZ}, **{"u" + nm: w[GI[nm]] for nm in HZ},
+                           **{"r" + nm: gross(w, side, nm) for nm in HZ}, **{"u" + nm: w[GI[nm]] for nm in HZ}, **{"f" + nm: 0.0 for nm in HZ},
                            "nullB": {nm: [net(d[t], side, nm) for t in pb] for nm in HZ},
                            "nullC": {nm: [net(d[t], side, nm) for t in pc[:NCTL]] for nm in HZ}})
     info = {"coins": len(res), "days_with_regime": len(reg), "hi_days": sum(1 for g in reg.values() if g == "hi"),
