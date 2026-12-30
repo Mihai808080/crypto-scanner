@@ -90,6 +90,13 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
   NECONFIRMAT**. Semnalul vine doar din soldul Binance (~70% din total). Pe celelalte burse nu apare nimic, deci poate
   fi un efect al operațiunilor interne ale Binance, nu al pieței. Nu e regulă, nu e lane.
 
+## Runda a treia de idei de la Mihai (31 dec.)
+| Lot | Ideea | Putere | Rezultat |
+|---|---|---|---|
+| CK | Basis-ul anualizat CME BTC (Yahoo `BTC=F` = decontarea de la 15:00 Chicago, verificat empiric, vs spot la aceeași oră; dte ≥ 7), abaterea de la mediana pe 30 de zile: umflat ≥ p90 → short, comprimat ≤ p10 → long; intrare D+1 01:00 UTC, 24h | 142 / 146 ev., MDE 1,34% / 1,47% | **respins**: −0,21% (p 0,40) / −0,15% (p 0,59); brut ≈ 0. Descriptiv: pe 72h, după basis umflat BTC a **urcat** (−1,55% pentru short, p 0,001), semn opus, nepromovat |
+| CL | Dominanța BTC (aproximare Coin Metrics, 18 active, fără SOL/BNB) Δ7 ≥ p80 + lățime top 50 alts peste SMA20 ≤ 40% → long BTC / short coș alts; oglinda → invers; 48h | 138 / 115 ev., MDE 1,26% / 1,41% | **respins**: −0,40% (p 0,09, semn opus) / +0,16% (p 0,55, venit din 2021) |
+| CM | Scădere mare de hashrate pe 7 zile (≤ p10) → long 1 săptămână; ajustare de dificultate ≤ −5% → long | 80 / 13 ev., MDE 4,77% / 7,43% | **sărit** (fără putere, nenumărat) |
+
 ## Candidatul BC (#117), imaginea de portofoliu (post-hoc, descriptiv; `portofoliu_bc.py`)
 Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se socotește net de costuri și funding.
 - **Câștig:** total **+14,4 N** în 6 ani (1.144 de tranzacții). Fiecare an e pozitiv: 2021 +1,2 N, 2022 +1,7,
@@ -116,9 +123,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **209**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2. BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **213**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2 (CM sărit). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE), `lotCG/` (fluxuri ETF), `lotCH/` (solduri burse DeFiLlama), `lotCI/` (tranzacții Deribit).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE), `lotCG/` (fluxuri ETF), `lotCH/` (solduri burse DeFiLlama), `lotCI/` (tranzacții Deribit), `lotCK/` (CME Yahoo), `lotCL/` (capitalizări + date zilnice compacte, ~80 MB), `lotCM/` (hashrate, dificultate).
