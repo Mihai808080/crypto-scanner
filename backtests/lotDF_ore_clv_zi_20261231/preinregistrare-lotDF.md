@@ -39,3 +39,14 @@ aceeași unitate.
 | H3 WDS sus → long 24h | 5.022 | 591 | 7,2% | 0,57% | 0,68% | **rulează** |
 
 - Toate trei au putere, deci rulează cu semn (Holm m = 3). Contorul urcă de la 268 la 271.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): TOATE RESPINSE
+| Ipoteza | primar net | p | brut / cost | față de null B | față de null C | fără top 5% |
+|---|---|---|---|---|---|---|
+| H1 TOW sus → long 72h | −0,15% | 0,71 | +0,11% / 0,25% | −0,06% (p 0,89) | +0,31% (p 0,19) | −2,56% |
+| H2 CLV sus → long 72h | +0,02% | 0,95 | +0,29% / 0,27% | +0,50% (p 0,16) | +0,41% (p 0,074) | −2,23% |
+| H3 WDS sus → long 24h | −0,14% | 0,51 | +0,11% / 0,25% | −0,11% (p 0,61) | +0,09% (p 0,35) | −1,12% |
+
+- Nicio ipoteză nu trece Holm în lot. H2 îndeplinește doar 2 criterii din 6 (null B 100%, ani 2/3).
+- Concluzie: nici orele în care urcă o monedă, nici unde închide în range, nici ziua bună din săptămână nu dau un câștig
+  peste cost.
