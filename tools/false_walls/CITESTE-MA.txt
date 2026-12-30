@@ -1,0 +1,36 @@
+COLECTORUL DE ZIDURI (BTC si ETH) - pe scurt
+=============================================
+
+Ce face: urmareste registrul de ordine Binance (perpetue BTC si ETH, date publice,
+fara chei, fara nicio tranzactie) si noteaza doar "zidurile" mari (BTC >= 5 mil. $,
+ETH >= 3 mil. $ la un singur pret): cand apar, cand dispar (retrase sau mancate de
+tranzactii) si ce face pretul dupa 1h, 4h, 24h si 72h.
+Datele sunt pentru un test viitor, preinregistrat. Colectorul nu da semnale.
+
+PORNIRE:   dublu-clic pe "Porneste colector ziduri" (pe Desktop).
+           Merge in fundal, fara fereastra.
+OPRIRE:    dublu-clic pe "Opreste colector ziduri". Se opreste in cateva secunde.
+STARE:     dublu-clic pe "Stare colector ziduri": arata daca merge, cata memorie
+           foloseste, cate evenimente are azi si cat loc ocupa pe disc.
+
+Dupa o repornire a calculatorului colectorul NU porneste singur:
+dai iar dublu-clic pe "Porneste colector ziduri".
+Pauzele nu strica nimic: urmarirea preturilor se completeaza singura la repornire,
+iar golurile se noteaza, ca testul sa stie de ele.
+
+Consum: ~70 MB memorie si cativa MB pe zi pe disc. Fisierele mai vechi de 2 zile se
+comprima singure, cele mai vechi de 120 de zile se sterg singure, iar jurnalul se
+roteste (maximum 8 MB). Daca discul D: are sub 2 GB liberi, colectorul nu mai scrie
+(si noteaza asta in jurnal).
+
+Unde sunt lucrurile:
+  D:\FalseWalls\date\evenimente        zidurile (o zi = un fisier)
+  D:\FalseWalls\date\urmarire          pretul dupa 1h / 4h / 24h / 72h
+  D:\FalseWalls\date\acoperire.jsonl   porniri, opriri, deconectari
+  D:\FalseWalls\jurnal                 jurnalul tehnic
+  D:\FalseWalls\config.json            pragurile (nu le schimba; le schimba doar Claude
+                                       inainte de test si noteaza schimbarea)
+
+Foloseste Python-ul deja instalat in D:\vibe-trading (nu s-a instalat nimic nou).
+Pentru a-l sterge complet: opreste-l, apoi sterge folderul D:\FalseWalls si cele
+trei butoane de pe Desktop.
