@@ -1,0 +1,40 @@
+# Lot CI — preînregistrare: skew 25-delta Deribit înainte de expirarea zilnică (31 dec. 2026)
+
+**Unitatea:** bani, % din notional, net de comision, slippage și funding real, o singură intrare.
+
+## Verificarea registrului
+- Skew-ul opțiunilor n-a fost testat niciodată. CB a folosit nivelul volatilității implicite (BVOL), nu asimetria
+  put/call. Ideea vine de la Mihai (31 dec.) și se socotește în contor.
+- **Pinning la max-pain: fără date.** Max-pain cere open interest pe fiecare strike în trecut. Deribit nu-l dă
+  istoric, iar arhiva Binance de opțiuni (EOHSummary) acoperă doar mai–oct. 2023 (~20 de expirări săptămânale,
+  fără putere). Nu se testează și nu se numără.
+
+## Datele
+- Tranzacțiile publice de opțiuni BTC Deribit (`history.deribit.com`, `get_last_trades_by_currency_and_time`):
+  fiecare tranzacție are instrumentul, volatilitatea implicită (iv), prețul indexului și cantitatea. Se descarcă
+  doar fereastra 06:00–08:00 UTC a fiecărei zile, cele două ore dinaintea expirării zilnice de la 08:00. Arhiva
+  publică începe la sfârșitul lui nov. 2024. Cache în `.cache/lotCI/trades.jsonl`.
+- BTCUSDT perpetual Binance (evkit).
+
+## Semnalul (fără privire în viitor)
+- Pentru fiecare tranzacție din ziua D, 06:00–08:00 UTC: scadența (din numele instrumentului, la 08:00 UTC) trebuie
+  să fie la 5–45 de zile. Delta Black-Scholes (r = 0) se calculează din iv, strike, prețul indexului și timpul rămas.
+- Skew(D) = media IV a put-urilor cu delta între −0,35 și −0,15, minus media IV a call-urilor cu delta între 0,15 și
+  0,35, ponderată cu cantitatea. Ziua e validă cu minimum 5 tranzacții pe fiecare parte.
+- p(D) = proporția din cele 60 de zile valide anterioare (minimum 40) cu Skew < Skew(D).
+- **H1:** p ≥ 0,90 (put-uri scumpe, frică) → **LONG BTC** (contrarian).
+- **H2:** p ≤ 0,10 (call-uri scumpe, euforie) → **SHORT BTC**.
+- Intrarea e la D 08:00 UTC (imediat după expirare și după fereastra de măsurare), **ieșirea după 24h (primar)**;
+  72h descriptiv. Pauza e de 1 zi. Fereastra: de la prima zi cu percentilă până pe 23 nov. 2026.
+
+## Null-uri
+- **Null B (regim):** 100 de zile aleatoare din același an, la mai mult de 14 zile distanță, cu BTC de aceeași parte a
+  EMA200 orare, aceeași direcție și aceeași oră (08:00).
+- **Null C (potrivit):** până la 20 de zile cu skew normal (0,25 ≤ p ≤ 0,75), la mai mult de 7 zile distanță, cu
+  randamentul BTC în ziua calendaristică anterioară (D−1) apropiat (bandă max(1%, 25% din |ret|)), aceeași direcție.
+
+## Criterii, contor
+- Cele 6 condiții, Holm pe 2 în lot. Holm cumulat pe **220** (contorul real e 207 înainte de CI).
+
+## Puterea testului
+MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.**
