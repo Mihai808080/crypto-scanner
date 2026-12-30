@@ -113,6 +113,21 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 - Lecția: un semnal zilnic doar pe BTC, cu istoricul perpetuului din 2020, are nevoie de cel puțin ~250 de evenimente
   independente ca să treacă de 2% la 24h. Șocurile macro și ședințele Fed nu ajung la atâtea.
 
+## Runda a cincea de idei de la Mihai (31 dec.) — lotul CO
+| Lot | Ideea | Putere | Rezultat |
+|---|---|---|---|
+| CO-H1 | Rotație sectorială: la 3 zile, long sectorul cu cel mai bun randament pe 7 zile, short cel mai slab (Meme/AI/DeFi/L1 după CoinGecko, perpetue ≥ 10 mil. $/zi), 72h | 699 formări, MDE 0,72% | **respins**: −0,22% (p 0,06); brutul ≈ 0 (+0,01%), costul 0,24% mănâncă tot; nu bate nici perechile aleatoare, nici clasamentul vechi |
+| CO-H2 | Prima de varianță: BVOL minus volatilitatea realizată pe 30 de zile ≥ p80 → long BTC 24h | 257 ev., MDE 0,96% | **respins / neconcludent**: +0,23% (p 0,16, nu trece Holm), bate null B (pct 0,98) și null C (p 0,01), 4/4 ani pozitivi, dar negativ fără primele 5%. Descriptiv: 72h +0,64% (p 0,02), 168h +1,21% (p 0,005), însă 2025–2026 negative pe 168h; nepromovat (orizont neprimar) |
+| CO-H3 | Registrul de ordine BTC (bookDepth ±1%, media zilei): bid dominant ≥ p90 → long 24h | 143 ev., MDE 1,10% | **respins**: −0,14%. Descriptiv: pe 168h BTC **scade** după bid dominant (−1,21%, sub null B p < 0,001), semn opus, nepromovat |
+| CO-H4 | BTC ask dominant ≤ p10 → short 24h | 151 ev., MDE 1,03% | **respins**: −0,30% |
+| CO-H5 | ETH bid dominant ≥ p90 → long 24h | 156 ev., MDE 1,48% | **respins**: −0,22% |
+| CO-H6 | ETH ask dominant ≤ p10 → short 24h | 151 ev., MDE 1,64% | **respins**: −0,15% |
+
+- Duplicate verificate înainte: niciuna. Rotația e înrudită cu BR (momentum pe monede, sărit), VRP cu CB (doar saltul de BVOL),
+  registrul de ordine cu AW (taker, nu lichiditate) — mecanisme diferite.
+- Limitări: categoriile CoinGecko sunt cele de azi, câteva simboluri cad în sectorul greșit; BVOL și bookDepth au doar 3–4 ani.
+- Preînregistrarea (commit 798fa6b) a fost publicată pe PR înainte de rularea cu semn.
+
 ## Candidatul BC (#117), imaginea de portofoliu (post-hoc, descriptiv; `portofoliu_bc.py`)
 Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se socotește net de costuri și funding.
 - **Câștig:** total **+14,4 N** în 6 ani (1.144 de tranzacții). Fiecare an e pozitiv: 2021 +1,2 N, 2022 +1,7,
@@ -139,9 +154,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **213**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2 (CM și CN sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **219**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6 (CM și CN sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE), `lotCG/` (fluxuri ETF), `lotCH/` (solduri burse DeFiLlama), `lotCI/` (tranzacții Deribit), `lotCK/` (CME Yahoo), `lotCL/` (capitalizări + date zilnice compacte, ~80 MB), `lotCM/` (hashrate, dificultate), `lotCN/` (Yahoo DXY/10 ani/VIX, calendar FOMC).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE), `lotCG/` (fluxuri ETF), `lotCH/` (solduri burse DeFiLlama), `lotCI/` (tranzacții Deribit), `lotCK/` (CME Yahoo), `lotCL/` (capitalizări + date zilnice compacte, ~80 MB), `lotCM/` (hashrate, dificultate), `lotCN/` (Yahoo DXY/10 ani/VIX, calendar FOMC), `lotCO/` (categorii CoinGecko, agregate zilnice bookDepth).
