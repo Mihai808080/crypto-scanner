@@ -168,7 +168,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
   rulat acele trei ipoteze pe cele 12 majore. Nici așa nu au avut putere.
 - Contor: +21. Detalii: `backtests/lotCQ_divergente_20261231/`.
 
-## Runda a șaptea (idei noi proprii, 31 dec.) — loturile CS–CW
+## Runda a șaptea (idei noi proprii, 31 dec.) — loturile CS–CX
 | Lot | Ideea | Putere | Rezultat (net, 72h / primar) |
 |---|---|---|---|
 | CS-H1 | Iliciditate Amihud: cele mai ilichide 10% (dintre cele ≥ 10 mil./zi) → long | 8.043 ev., 704 formări, MDE 1,0–1,3% | **respins**: +0,25% (p 0,50); bate mijlocul pieței cu +0,75% (p 0,00002), dar fără top 5% −1,95% |
@@ -186,6 +186,10 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | CV-H2 | Același raport cu z ≤ −2,5 → long 72h | 2.822 ev., MDE 1,07% | **respins**: −0,68% |
 
 | CW-H1/H2 | Serie de 7 zile verzi la rând → short / 7 zile roșii → long, 72h | 582 / 747 serii, MDE 3,5% / 2,6% | **sărit** fără putere |
+
+| CX-H1 | Ichimoku 4h, regula clasică publică (9/26/52; preț peste nor, Tenkan > Kijun, Chikou; ieșire sub Kijun), long-only | 23.705 / 19.832 tranz. (A / seif), MDE 0,39% / 0,56% | **respins**: −0,32% (p 0,009) / −0,20% per tranzacție |
+| CX-H2 | Ichimoku contra filtrul EMA200 pe 4h, diferență zilnică | MDE 0,11%/zi-monedă > 0,03% | **sărit** fără putere |
+| CX-H3 | Ichimoku long + short | 50.005 / 42.321 tranz., MDE 0,24% / 0,31% | **respins**: −0,14% / −0,10% (brut +0,16%, cost 0,27%) |
 
 - **Observație descriptivă, nepromovată:** prima de iliciditate există relativ la piață (crește la +1,83% pe 168h,
   p < 10⁻⁸), dar long-ul simplu nu se încasează în bani, iar o pereche hedge-uită ar fi o regulă nouă, aleasă după
@@ -237,7 +241,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **256**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2 (CM, CN, CR, CT și CW sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **258**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2 (CM, CN, CR, CT și CW sărite; CX-H2 sărită; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)

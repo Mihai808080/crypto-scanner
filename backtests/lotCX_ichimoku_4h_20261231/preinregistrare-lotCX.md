@@ -56,3 +56,18 @@ comision, slippage și funding real.
 - Corecție înainte de prima cifră: prima rulare a etapei de putere s-a oprit cu o eroare când ieșirea cădea pe ultima bară
   din date (codul copiat din CR nu o întâlnise pe bare zilnice). Tranzacția se închide acum la ultima deschidere
   disponibilă. Nicio cifră cu semn nu s-a văzut.
+
+## Rezultatul (rulare cu semn): RESPINSE AMBELE
+| Ipoteza | jumătatea | tranzacții | net / tranzacție | p | brut | cost | − null B | ani + | fără top 5% |
+|---|---|---|---|---|---|---|---|---|---|
+| H1 long-only | A | 23.705 | **−0,32%** | 0,009 | −0,01% | 0,27% | +0,11% (p 0,39) | 3/7 | −1,91% |
+| H1 long-only | seif | 19.832 | −0,20% | 0,19 | +0,09% | 0,27% | +0,27% (p 0,10) | 4/7 | −1,93% |
+| H3 long + short | A | 50.005 | −0,14% | 0,16 | +0,16% | 0,27% | +0,13% (p 0,20) | 4/7 | −1,59% |
+| H3 long + short | seif | 42.321 | −0,10% | 0,31 | +0,19% | 0,27% | +0,23% (p 0,03) | 3/7 | −1,62% |
+
+- Regula clasică pe 4h intră și iese foarte des: durata mediană e de 3–4 bare (12–16 ore), doar 31–34% din tranzacții
+  câștigă, iar brutul (−0,01 … +0,19%) nu acoperă costul dus-întors de 0,27%. Long-only pe jumătatea A e chiar
+  semnificativ negativ (Holm în lot trece, dar în sensul greșit).
+- Comparația descriptivă cu filtrul EMA200 pe 4h (aceleași costuri): +0,03% (A) / −0,11% (seif) per tranzacție, nici ea
+  nu face bani; H2 (pereche) a fost sărită fără putere.
+- Contorul cumulat de ipoteze testate: 256 → **258**.

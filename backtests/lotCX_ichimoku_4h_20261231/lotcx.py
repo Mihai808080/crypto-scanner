@@ -152,8 +152,8 @@ def trade_summary(T):
     srt = sorted(net); yok = [K.mean(v) for v in yrs.values() if len(v) >= 20]
     return {"n": len(T), "primary": prim, "gross": K.mean([t["d"] * t["u"] for t in T]), "fund": K.mean([t["d"] * t["f"] for t in T]),
             "cost": K.mean([t["cost"] for t in T]), "days_med": sorted(t["days"] for t in T)[len(T) // 2],
-            "nullB_pct": sum(1 for v in mB if v is not None and v < prim["mean"]) / len(mB),
-            "minus_nullB": K.cl([a for a, _ in pB], [b for _, b in pB]),
+            "nullB_pct": sum(1 for v in mB if v is not None and v < prim["mean"]) / max(1, sum(1 for v in mB if v is not None)),
+            "minus_nullB": K.cl([a for a, _ in pB], [b for _, b in pB]) if pB else None,
             "years": {y: [len(v), K.mean(v)] for y, v in sorted(yrs.items())}, "years_pos_share": sum(1 for v in yok if v > 0) / len(yok) if yok else 0,
             "without_top5": K.mean(srt[: int(len(srt) * 0.95)]), "median": srt[len(srt) // 2], "win": sum(1 for v in net if v > 0) / len(net),
             "open_end": sum(1 for t in T if t["open_end"])}
