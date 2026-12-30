@@ -231,6 +231,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | — | Lichiditatea netă a Fed (bilanț − TGA − RRP) | FRED nu răspunde la descărcare, H.4.1 fără sursă deschisă | **fără date**, nenumărat |
 | EC | Prima USDT față de dolar pe Coinbase (`USDT-USD` orar, din mai 2021): ≥ p90 → long BTC, ≤ p10 → short BTC, 24h | 90 / 110 ev., MDE 1,30% / 1,54% | **respins**: H1 +0,09% (p 0,73), H2 +0,20% (p 0,48) |
 | ED | Dobânda de depunere USDC/USDT pe Aave v3 (levierul DeFi, din feb. 2023): ≥ p90 → short ETH 24h (H2 ≤ p10 → long, sărit: MDE 2,29%) | 101 ev., MDE 1,58% | **respins**: −0,28% (p 0,34), cât null-ul |
+| EE | Poziționarea mulțimii (raportul long/short al tuturor conturilor Binance, arhiva metrics), contrarian: ≥ p90 → short, ≤ p10 → long, 24h, 40 de monede | 7.006 / 7.481 ev., MDE 0,31% | **respins**: −0,12% / −0,03% net; brutul (+0,09% / +0,19%) nu acoperă costul de 0,21% |
 | DA | Deblocări mari de tokeni (≥ 2% din oferta în circulație, toate categoriile cliff în afară de „noncirculating”, DeFiLlama) → short 72h de la D−1 | 1.123 de deblocări, doar 309 pe perpetuu lichid; MDE 4,32% > 2% | **sărit** fără putere (ca BM, la pragul de 1%) |
 
 ## Zidurile false din registrul de ordine (idee Mihai, evaluare)
@@ -284,7 +285,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **305**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1, DJ +3, DK +1, DL +1, DM +2, DN +2, DO +2, DP +4, DQ +3, DS +1, DU +1, DV +2, DW +2, DX +1, DY +2, EA +1, EC +2, ED +1 (CM, CN, CR, CT, CW, DA, DI, DT, DZ și EB sărite; CX-H2, CY-H1, DH-H2, DK-H1 și DM-H3 și ED-H2 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **307**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1, DJ +3, DK +1, DL +1, DM +2, DN +2, DO +2, DP +4, DQ +3, DS +1, DU +1, DV +2, DW +2, DX +1, DY +2, EA +1, EC +2, ED +1, EE +2 (CM, CN, CR, CT, CW, DA, DI, DT, DZ și EB sărite; CX-H2, CY-H1, DH-H2, DK-H1 și DM-H3 și ED-H2 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
