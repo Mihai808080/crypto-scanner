@@ -63,3 +63,11 @@ Toate patru trec, deci **rulează**. Contorul urcă de la 316 la 320.
 
 **Notă:** H1 are puterea porții (1,75%), dar nu poate confirma singur un efect de mărimea celui din CO (+0,23%). Un
 rezultat pozitiv ar conta doar dacă trece toate cele 6 criterii.
+
+## Notă: ideea 3 (deblocări > 1%), puterea la pragul de 1% pe toate categoriile
+- Rulat nesemnat cu `lotDA_deblocari_mari_20261231/putere_prag1pct.py`, cu regula DA neschimbată în afară de prag
+  (short la D−1, 72h). Rezultatul e în `mde_DA_prag1pct.json`.
+- 1.673 de deblocări ≥ 1% la 110 tokeni, dintre care **460** pe perpetuă lichidă (403 zile-cluster).
+- σ 72h 14,3%, **MDE 72h 3,23%** (deff 3), peste poarta de 2%. **Sărit fără putere, nenumărat.**
+- Puterea lipsește din cauza volatilității: σ ~14% la 72h pe tokenii cu deblocări ar cere ≥ ~1.400 de evenimente pe
+  perpetue lichide, de trei ori mai multe decât există.
