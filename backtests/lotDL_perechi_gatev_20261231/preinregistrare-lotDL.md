@@ -30,3 +30,16 @@ picioare și de funding. Null-urile sunt în aceeași unitate.
   2023: 343, 2024: 380, 2025: 354, 2026: 287).
 - σ 72h al perechii 5,95%, **MDE 0,65%** (deff 3) și **0,49%** (pe clustere-formări, 611). Rulează cu semn. Contorul urcă
   de la 278 la 279.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): RESPINS
+| H1 pereche despărțită ≥ 2σ → long ieftin / short scump | 24h | **72h (primar)** | 168h (descriptiv) |
+|---|---|---|---|
+| net / semnal | −0,22% (p 0,043) | **−0,16%** (p 0,38) | +0,05% (p 0,86) |
+| brut / cost (ambele picioare) | +0,06% / 0,28% | +0,12% / 0,28% | +0,33% / 0,28% |
+| față de null B | +0,04% (p 0,73) | +0,09% (p 0,62) | +0,28% (p 0,32) |
+| față de null C (pereche nedespărțită) | +0,09% (p 0,40) | +0,18% (p 0,38) | +0,48% (p 0,11) |
+| fără primele 5% | −0,54% | −0,78% | −0,95% |
+
+- Niciun criteriu de câștigător nu e îndeplinit.
+- Concluzie: perechile se apropie din nou ușor (+0,33% brut într-o săptămână), dar mult prea încet față de costul a două
+  picioare taker. Nu e o strategie cu acest cost.
