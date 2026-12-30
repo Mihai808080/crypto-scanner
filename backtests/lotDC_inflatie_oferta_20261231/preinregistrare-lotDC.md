@@ -41,3 +41,16 @@ vând. Ar trebui să rămână în urma celor cu oferta stabilă, chiar dacă fi
   2024: 1.008, 2025: 1.226, 2026: 334).
 - σ 72h 12,3%, **MDE 1,05%** (deff 3) și **1,18%** (pe clustere-formări). Ambele sunt sub poarta de 2%, deci H1 rulează cu
   semn. Contorul urcă de la 265 la 266.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): RESPINS
+| H1 inflație mare → short | 24h | **72h (primar)** | 168h (descriptiv) |
+|---|---|---|---|
+| net / tranzacție | −0,05% | **+0,32%** (p 0,47) | +1,45% (p 0,020) |
+| față de null B | +0,19% (p 0,46) | +0,27% (p 0,54) | +0,96% (p 0,12) |
+| față de null C (chintila din mijloc) | +0,09% (p 0,46) | **+0,00% (p 1,00)** | +0,27% (p 0,38) |
+| fără primele 5% | −0,79% | −0,91% | −0,16% |
+
+- Anii la 72h: 2022 +0,92%, 2023 −1,02%, 2024 +0,14%, 2025 +1,15%, 2026 −0,52%. Costul e 0,26%.
+- Nicio condiție de câștigător nu e îndeplinită; Holm cumulat (280) nu trece.
+- Concluzie: short pe tokenii cu ofertă în creștere câștigă doar cât short pe orice token din mijlocul clasamentului.
+  Toată piața acestor tokeni a scăzut în 2024–2025, iar inflația ofertei n-a adăugat nimic peste asta.
