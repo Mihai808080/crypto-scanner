@@ -36,3 +36,13 @@ aceeași unitate.
 | H2 cele mai rapide → short | 8.294 | 704 | 10,1% | 0,59% | 0,98% | **rulează** |
 
 - Ambele au putere, deci rulează cu semn. Contorul urcă de la 281 la 283.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): AMBELE RESPINSE
+| Ipoteza | 72h net (primar) | p | brut / cost | față de null B | față de null C | fără top 5% |
+|---|---|---|---|---|---|---|
+| H1 cele mai lente → long | −0,32% | 0,39 | −0,07% / 0,25% | −0,75% (p 0,045, mai rău) | +0,15% (p 0,54) | −2,72% |
+| H2 cele mai rapide → short | −0,16% | 0,62 | +0,12% / 0,28% | −0,25% (p 0,45) | −0,09% (p 0,39) | −1,28% |
+
+- Niciun criteriu de câștigător nu e îndeplinit.
+- Monedele lente se descurcă **mai rău** decât în zilele lor obișnuite (null B, p 0,045). Nu există nicio primă pentru
+  întârziere.
