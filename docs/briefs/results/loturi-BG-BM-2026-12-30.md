@@ -18,6 +18,12 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 ## Ce reiese
 - **Mecanismul BC (val coreean → scădere) nu se transferă.** Pe Bybit (BI) și pe orele asiatice de pe Binance (BS)
   nu dă nimic, iar pe Coinbase (BF) și pe weekend (BP) nu are putere. Ce a găsit BC rămâne specific pieței coreene și **neconfirmat**.
+  - Încercările ulterioare de confirmare pe alte piețe de retail cu monedă locală:
+    - **BtcTurk (CE):** cât controlul;
+    - **Indodax (EG)** și **bitbank (EI):** fără putere, cu 41 și 12 evenimente. Pe aceste burse volumul e concentrat pe
+      monedele mari, care sunt în afara universului „nevăzut”.
+  - Pe date istorice nu mai există o piață independentă pe care BC să poată fi confirmat. **Confirmarea poate fi doar
+    înainte (forward)**, pe zilele de după 26 nov. 2026, cu regula înghețată.
 - **BL a produs singura observație nouă:** după zilele cu funding Bybit mult peste Binance (față de celelalte
   monede și de propria istorie), prețul **urcă**. Un short pierde 1,11% net. În toți anii rezultatul e negativ,
   sub null B și sub null C.
