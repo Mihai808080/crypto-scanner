@@ -1,0 +1,290 @@
+{
+ "map": {
+  "XMRUSDT": "Monero",
+  "STXUSDT": "Stacks_blockchain",
+  "ETCUSDT": "Ethereum_Classic",
+  "ALGOUSDT": "Algorand",
+  "1000SHIBUSDT": "Shiba_Inu_(cryptocurrency)",
+  "POLUSDT": "Polygon_(blockchain)",
+  "MATICUSDT": "Polygon_(blockchain)",
+  "CAKEUSDT": "PancakeSwap",
+  "IOTAUSDT": "IOTA_(technology)",
+  "NEOUSDT": "NEO_(blockchain)",
+  "EOSUSDT": "EOS.IO",
+  "XTZUSDT": "Tezos",
+  "BSVUSDT": "Bitcoin_Satoshi_Vision",
+  "XVGUSDT": "Verge_(cryptocurrency)",
+  "BATUSDT": "Brave_(web_browser)",
+  "ARUSDT": "Odysee",
+  "LUNAUSDT": "Terra_(blockchain)",
+  "LUNA2USDT": "Terra_(blockchain)",
+  "USTCUSDT": "Terra_(blockchain)",
+  "TONUSDT": "TON_(blockchain)",
+  "MANAUSDT": "Decentraland",
+  "AXSUSDT": "Axie_Infinity",
+  "HNTUSDT": "Helium_Network",
+  "GRTUSDT": "The_Graph",
+  "CHZUSDT": "Chiliz",
+  "PEOPLEUSDT": "ConstitutionDAO",
+  "TWTUSDT": "Trust_Wallet",
+  "1000XECUSDT": "Ecash",
+  "PYTHUSDT": "Pyth_Network",
+  "MEMEUSDT": "Meme_coin",
+  "FARTCOINUSDT": "Meme_coin",
+  "MELANIAUSDT": "$Trump"
+ },
+ "scoase": {
+  "ATOMUSDT": [
+   "Cosmos (blockchain)",
+   "lipseste 404"
+  ],
+  "VETUSDT": [
+   "VeChain",
+   "lipseste 404"
+  ],
+  "FTMUSDT": [
+   "Fantom (cryptocurrency)",
+   "lipseste 404"
+  ],
+  "EGLDUSDT": [
+   "MultiversX",
+   "lipseste 404"
+  ],
+  "DGBUSDT": [
+   "DigiByte",
+   "lipseste 404"
+  ],
+  "RVNUSDT": [
+   "Ravencoin",
+   "lipseste 404"
+  ],
+  "ZENUSDT": [
+   "Horizen",
+   "fara cuvant crypto: Apparent curve that separates earth from sky"
+  ],
+  "MKRUSDT": [
+   "MakerDAO",
+   "lipseste 404"
+  ],
+  "COMPUSDT": [
+   "Compound (finance)",
+   "lipseste 404"
+  ],
+  "YFIUSDT": [
+   "Yearn.finance",
+   "lipseste 404"
+  ],
+  "SUSHIUSDT": [
+   "SushiSwap",
+   "lipseste 404"
+  ],
+  "CRVUSDT": [
+   "Curve Finance",
+   "lipseste 404"
+  ],
+  "DYDXUSDT": [
+   "DYdX",
+   "lipseste 404"
+  ],
+  "HYPEUSDT": [
+   "Hyperliquid",
+   "lipseste 404"
+  ],
+  "KASUSDT": [
+   "Kaspa",
+   "fara cuvant crypto: Selo in Altai Republic, Russia"
+  ],
+  "WAVESUSDT": [
+   "Waves (blockchain)",
+   "lipseste 404"
+  ],
+  "ZILUSDT": [
+   "Zilliqa",
+   "lipseste 404"
+  ],
+  "QTUMUSDT": [
+   "Qtum",
+   "lipseste 404"
+  ],
+  "STEEMUSDT": [
+   "Steem (blockchain)",
+   "lipseste 404"
+  ],
+  "BTSUSDT": [
+   "BitShares",
+   "lipseste 404"
+  ],
+  "XEMUSDT": [
+   "NEM (cryptocurrency)",
+   "lipseste 404"
+  ],
+  "LSKUSDT": [
+   "Lisk",
+   "fara cuvant crypto: Surname list"
+  ],
+  "KSMUSDT": [
+   "Kusama (blockchain)",
+   "lipseste 404"
+  ],
+  "FLOWUSDT": [
+   "Flow (blockchain)",
+   "lipseste 404"
+  ],
+  "ENJUSDT": [
+   "Enjin",
+   "fara cuvant crypto: Japanese idol boy band"
+  ],
+  "IMXUSDT": [
+   "Immutable X",
+   "lipseste 404"
+  ],
+  "RNDRUSDT": [
+   "Render Network",
+   "lipseste 404"
+  ],
+  "LDOUSDT": [
+   "Lido Finance",
+   "lipseste 404"
+  ],
+  "ENSUSDT": [
+   "Ethereum Name Service",
+   "lipseste 404"
+  ],
+  "CELOUSDT": [
+   "Celo (blockchain)",
+   "lipseste 404"
+  ],
+  "ONEUSDT": [
+   "Harmony (blockchain)",
+   "lipseste 404"
+  ],
+  "MINAUSDT": [
+   "Mina Protocol",
+   "lipseste 404"
+  ],
+  "KLAYUSDT": [
+   "Klaytn",
+   "lipseste 404"
+  ],
+  "ICXUSDT": [
+   "ICON (blockchain)",
+   "lipseste 404"
+  ],
+  "OMGUSDT": [
+   "OMG Network",
+   "lipseste 404"
+  ],
+  "LRCUSDT": [
+   "Loopring",
+   "lipseste 404"
+  ],
+  "SNXUSDT": [
+   "Synthetix",
+   "lipseste 404"
+  ],
+  "UMAUSDT": [
+   "UMA (blockchain)",
+   "lipseste 404"
+  ],
+  "1INCHUSDT": [
+   "1inch",
+   "lipseste 404"
+  ],
+  "GMXUSDT": [
+   "GMX (cryptocurrency)",
+   "lipseste 404"
+  ],
+  "APEUSDT": [
+   "ApeCoin",
+   "lipseste 404"
+  ],
+  "JASMYUSDT": [
+   "JasmyCoin",
+   "lipseste 404"
+  ],
+  "HOTUSDT": [
+   "Holo (blockchain)",
+   "lipseste 404"
+  ],
+  "THETAUSDT": [
+   "Theta Network",
+   "lipseste 404"
+  ],
+  "CFXUSDT": [
+   "Conflux Network",
+   "lipseste 404"
+  ],
+  "ROSEUSDT": [
+   "Oasis Network",
+   "fara cuvant crypto: Radio station in Broken Arrow, Oklahoma"
+  ],
+  "NMRUSDT": [
+   "Numerai",
+   "fara cuvant crypto: San Francisco hedge fund"
+  ],
+  "STORJUSDT": [
+   "Storj",
+   "lipseste 404"
+  ],
+  "SCUSDT": [
+   "Sia (network)",
+   "lipseste 404"
+  ],
+  "ANKRUSDT": [
+   "Ankr",
+   "lipseste 404"
+  ],
+  "AUDIOUSDT": [
+   "Audius",
+   "fara cuvant crypto: Sect of Christians in 4th century in Syria and Scythia"
+  ],
+  "GALAUSDT": [
+   "Gala Games",
+   "lipseste 404"
+  ],
+  "SANDUSDT": [
+   "The Sandbox (2012 video game)",
+   "fara cuvant crypto: 2012 video game"
+  ],
+  "KAVAUSDT": [
+   "Kava (blockchain)",
+   "lipseste 404"
+  ],
+  "RUNEUSDT": [
+   "THORChain",
+   "lipseste 404"
+  ],
+  "WOOUSDT": [
+   "WOO Network",
+   "lipseste 404"
+  ],
+  "JUPUSDT": [
+   "Jupiter (exchange)",
+   "lipseste 404"
+  ],
+  "ORDIUSDT": [
+   "Ordinals (Bitcoin)",
+   "lipseste 404"
+  ],
+  "1000BONKUSDT": [
+   "Bonk (cryptocurrency)",
+   "lipseste 404"
+  ],
+  "PNUTUSDT": [
+   "Peanut the Squirrel",
+   "lipseste 404"
+  ],
+  "1000FLOKIUSDT": [
+   "Floki",
+   "fara cuvant crypto: Viking explorer"
+  ],
+  "BRETTUSDT": [
+   "Brett (cryptocurrency)",
+   "lipseste 404"
+  ],
+  "WAXPUSDT": [
+   "WAX (blockchain)",
+   "lipseste 404"
+  ]
+ }
+}
