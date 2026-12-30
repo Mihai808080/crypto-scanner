@@ -206,6 +206,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | DF | Transversal din lumânări orare: randamentul din orele SUA minus cel din orele Asiei („tug of war”), CLV pe 7 zile, sezonalitatea zilei din săptămână | toate 3: MDE 0,57–1,29% | **toate respinse**: −0,15% / +0,02% / −0,14%, brutul sub cost |
 | DG | Frog-in-the-pan: momentum cu mișcare lină (puține salturi, multe ore mici în direcția trendului); control = câștigătoarele / perdantele „în salturi” | MDE 1,18% / 0,71% | **ambele respinse**: −0,06% / −0,06% la 72h; la 168h liniile bat salturile cu +1,07% (p 0,004), doar relativ |
 | DH | Reziliența în zilele de prăbușire (mediana pieței ≤ −5%, 266 de zile): cele mai rezistente → long; cele mai lovite → long | H1 MDE 1,58% / 1,90%; H2 2,21% pe clustere → **sărită** | **H1 respins**: −0,30% la 72h, sub mijlocul clasamentului |
+| DJ | MAX („loterie”, cea mai mare zi din 30) → short; momentumul rezidual (după piață, standardizat) sus → long, jos → short | toate 3: MDE 0,74–1,41% | **toate respinse**: −0,25% / −0,34% / +0,06% la 72h |
 | DI | Zilele de raliu (mediana ≥ +5%, 148 de zile): rămase în urmă → long, cele mai urcate → short | MDE pe clustere 2,09% / 2,70% > 2% | **sărit** fără putere |
 | — | Raportul ETH/BTC (trend pe pereche) | o singură pereche, MDE ~0,25%/zi ≫ 0,03% | **sărit** fără putere, nenumărat |
 | — | Gap-ul CME | — | **duplicat** (lotul O), nenumărat |
@@ -262,7 +263,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **274**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1 (CM, CN, CR, CT, CW, DA și DI sărite; CX-H2, CY-H1 și DH-H2 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **277**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1, DJ +3 (CM, CN, CR, CT, CW, DA și DI sărite; CX-H2, CY-H1 și DH-H2 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
