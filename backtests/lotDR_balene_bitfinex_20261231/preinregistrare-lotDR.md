@@ -35,5 +35,10 @@ s-ar poziționa informat, iar prețul i-ar urma în zilele următoare.
   293 înainte de DR).
 - **Poarta:** MDE 72h ≤ 2% (deff 3 și cu σ simplu; o singură serie, deci clusterele sunt evenimentele).
 
-## Etapa MDE (nesemnat), înainte de rularea cu semn
-(completată după descărcare)
+## Etapa MDE (nesemnat), înainte de rularea cu semn — SĂRIT fără putere
+- Descărcarea completă: 2.894 de zile pentru longuri și pentru shorturi (ian. 2019 – nov. 2026). API-ul Bitfinex acceptă
+  ~13 cereri pe minut; descărcarea s-a făcut cu bucăți de 5.000 de minute (`fetch_bfx.py`, reluabil).
+- **H1 (longuri în creștere → long):** 100 de evenimente, σ 72h 5,13%, **MDE 2,74%** (deff 3).
+- **H2 (shorturi în creștere → short):** 128 de evenimente, σ 72h 6,25%, **MDE 2,95%**.
+- Pe ani, H1: 2020: 16, 2021: 12, 2022: 10, 2023: 8, 2024: 33, 2025: 16, 2026: 5. H2: 17, 28, 13, 13, 21, 24, 12.
+- Ambele sunt peste poarta de 2%. **Nu se rulează cu semn și nu se socotește**; contorul rămâne 308.
