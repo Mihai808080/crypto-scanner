@@ -42,3 +42,13 @@ DQ e nou și se socotește (3 ipoteze).
 | H3 BDN sus → long | 7.667 | 704 | 14,9% | 0,95% | 1,20% | **rulează** |
 
 - Toate trei au putere. Contorul urcă de la 289 la 292.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): TOATE RESPINSE
+| Ipoteza | 72h net (primar) | p | brut / cost | față de null B | față de null C | fără top 5% |
+|---|---|---|---|---|---|---|
+| H1 VoV sus → short | −0,30% | 0,43 | −0,05% / 0,25% | +0,15% (p 0,70) | −0,23% (p 0,32) | −1,74% |
+| H2 COSK jos → long | −0,37% | 0,26 | −0,09% / 0,28% | +0,14% (p 0,67) | +0,18% (p 0,21) | −1,98% |
+| H3 BDN sus → long | −0,64% | 0,09 | −0,38% / 0,25% | −0,20% (p 0,60) | −0,32% (p 0,06) | −2,61% |
+
+- Niciun criteriu de câștigător nu e îndeplinit.
+- Nicio primă de risc de ordin superior nu se vede pe 72h. Beta mare în scădere înseamnă chiar ceva mai puțin, nu mai mult.
