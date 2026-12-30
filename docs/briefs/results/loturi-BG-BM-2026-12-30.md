@@ -83,7 +83,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | CH | Arderi de stablecoin (z ≤ −2) → short BTC | 50 ev., MDE 2,07% | **sărit** (fără putere, nenumărat) |
 | CH | Soldurile USDT+USDC de pe 9 burse (DeFiLlama, din nov. 2022): cresc ≥ p90 → long / scad ≤ p10 → short BTC 24h | 147 / 162 ev., MDE 1,31% / 0,93% | long **respins** (0,00%); short **neconcludent**: +0,33% (p 0,045), 5 din 6 condiții, pică la Holm |
 | CJ | Confirmarea preînregistrată a scăderii soldurilor: semnal **fără Binance** → short BTC (testul); același semnal → short ETH (sprijin) | 164 / 162 ev., MDE 0,88% / 1,25% | **neconfirmat**: fără Binance −0,03% (p 0,88); short ETH +0,54% (p 0,02), câștigător pe lot, dar pe aceleași zile |
-| CI | Skew 25-delta din tranzacțiile publice Deribit înainte de expirarea zilnică (din dec. 2024): put-uri scumpe → long, call-uri scumpe → short, 24h | *descărcare în curs* | *de completat* |
+| CI | Skew 25-delta din tranzacțiile publice Deribit înainte de expirarea zilnică (din dec. 2024): put-uri scumpe → long, call-uri scumpe → short, 24h | 119 / 84 ev., MDE 1,19% / 1,39% | **respins**: +0,06% (p 0,80) / −0,44% (semn opus, p 0,10); doar 2 ani de arhivă |
 | — | Pinning la max-pain | — | **fără date**: nu există open interest istoric pe strike (Deribit nu-l dă; arhiva Binance are 5 luni) |
 
 - **Retragerile de stablecoin de pe Binance** (CH-H3 / CJ-H2) devin al doilea candidat pentru 4 ianuarie, **secundar și
@@ -116,7 +116,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **207**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2. BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **209**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2. BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)

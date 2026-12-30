@@ -47,3 +47,14 @@ MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE 
 | H1 put-uri scumpe → long | 119 (70 / 49) | 2,4% | 1,19% | se rulează |
 | H2 call-uri scumpe → short | 84 (35 / 49) | 2,4% | 1,39% | se rulează |
 - Sunt doar 2 ani, deci criteriul „ani pozitivi ≥ 2/3” cere ca ambii ani să fie pozitivi.
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 put-uri scumpe → long | 119 | +0,06% | 0,80 | +0,24% (p 0,28) | +0,49% (p 0,055) | 1/2 | −0,22% | **RESPINS** |
+| H2 call-uri scumpe → short | 84 | −0,44% | 0,10 | −0,45% (p 0,09) | −0,52% (p 0,06) | 0/2 | −0,78% | **RESPINS** |
+
+- Frica din opțiuni (put-uri scumpe) nu anunță o revenire, iar pe 72h (descriptiv) rezultatul e −0,36%.
+- H2 are semn opus: după zile cu call-uri scumpe, BTC a urcat ușor (+0,44% pentru un long, nesemnificativ, doar 2 ani).
+  Nu se promovează: ar fi o ipoteză nouă, aleasă după date.
+- Contorul cumulat de ipoteze testate: 207 → **209**.
