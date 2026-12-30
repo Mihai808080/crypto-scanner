@@ -1,0 +1,6 @@
+H1 n 166 G 83 net 0.0027 [-0.0069;0.0123] p=0.575 brut 0.0041 cost 0.0014 | nullB -0.0040 pct 0.94 -nullB 0.0068 p=0.184 | -nullC 0.0082 p=0.314 | med 0.0015 castig 51% fara top5 -0.0036
+    ani {2020: (24, 0.0005), 2021: (24, 0.0103), 2022: (24, -0.0186), 2023: (24, -0.0149), 2024: (24, 0.0055), 2025: (24, 0.0222), 2026: (22, 0.015)} monede {'BTCUSDT': 0.0015, 'ETHUSDT': 0.004} trimestriale 0.0003
+H1 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': True, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H2 n 166 G 83 net 0.0004 [-0.0060;0.0068] p=0.898 brut 0.0018 cost 0.0014 | nullB -0.0014 pct 0.75 -nullB 0.0018 p=0.584 | -nullC 0.0038 p=0.415 | med 0.0013 castig 52% fara top5 -0.0032
+    ani {2020: (24, 0.0085), 2021: (24, -0.0017), 2022: (24, 0.0079), 2023: (24, -0.0022), 2024: (24, 0.0031), 2025: (24, 0.0031), 2026: (22, -0.0173)} monede {'BTCUSDT': -0.001, 'ETHUSDT': 0.0018} trimestriale -0.0068
+H2 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

@@ -212,6 +212,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | DM | Momentumul intraday (Gao et al.): prima ½ h UTC → ultima ½ h; ziua până la 23:30 → ultima ½ h; New York 09:30 → 15:30 ET (5m, 291 de monede) | poarta 0,05%: H1, H2 0,036%; H3 0,054% → **sărită** | **H1, H2 respinse**: brut +0,011% / +0,002% vs cost 0,27% |
 | — | Open interest pe 7 zile, transversal | — | **duplicat** (OI pe zile, S, AA), nenumărat |
 | DN | Întârzierea prețului (Hou–Moskowitz D1, 60 de zile, 4 decalaje ale pieței): cele mai lente → long, cele mai rapide → short | MDE 0,59–1,27% | **ambele respinse**: −0,32% / −0,16% la 72h |
+| DO | Expirarea lunară Deribit (ultima vineri, 08:00 UTC) pe BTC/ETH: short 48h înainte, long 24h după (83 de expirări) | MDE 1,48–1,89% | **ambele respinse**: +0,27% (p 0,58) / +0,04% |
 | DI | Zilele de raliu (mediana ≥ +5%, 148 de zile): rămase în urmă → long, cele mai urcate → short | MDE pe clustere 2,09% / 2,70% > 2% | **sărit** fără putere |
 | — | Raportul ETH/BTC (trend pe pereche) | o singură pereche, MDE ~0,25%/zi ≫ 0,03% | **sărit** fără putere, nenumărat |
 | — | Gap-ul CME | — | **duplicat** (lotul O), nenumărat |
@@ -268,7 +269,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **283**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1, DJ +3, DK +1, DL +1, DM +2, DN +2 (CM, CN, CR, CT, CW, DA și DI sărite; CX-H2, CY-H1, DH-H2, DK-H1 și DM-H3 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **285**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1, DJ +3, DK +1, DL +1, DM +2, DN +2, DO +2 (CM, CN, CR, CT, CW, DA și DI sărite; CX-H2, CY-H1, DH-H2, DK-H1 și DM-H3 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)

@@ -39,3 +39,14 @@ sunt în aceeași unitate.
 | H2 long 24h după | 166 | 83 | 3,07% | 1,27% | 0,99% | **rulează** |
 
 - Ambele trec poarta, H1 la limită. Contorul urcă de la 283 la 285.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): AMBELE RESPINSE
+| Ipoteza | net / tranzacție | p | brut / cost | față de null B | față de null C | fără top 5% |
+|---|---|---|---|---|---|---|
+| H1 short 48h înainte | +0,27% | 0,58 | +0,41% / 0,14% | +0,68% (p 0,18) | +0,82% (p 0,31) | −0,36% |
+| H2 long 24h după | +0,04% | 0,90 | +0,18% / 0,14% | +0,18% (p 0,58) | +0,38% (p 0,42) | −0,32% |
+
+- H1: 5 ani din 7 sunt pozitivi, dar 2022 (−1,86%) și 2023 (−1,49%) sunt negativi. Fără primele 5% iese −0,36%, iar față
+  de null B ajunge doar la 94% (sub 95%).
+- La expirările trimestriale: H1 +0,03%, H2 −0,68%.
+- Concluzie: nu există o mișcare a prețului legată de expirarea lunară care să se poată exploata.
