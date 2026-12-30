@@ -156,6 +156,14 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 - H1 long-only: MDE 4,63% (A) / 4,06% (seif) per tranzacție, peste poarta de 2%; H3 long + short: 2,35% / 2,11%;
   H2 (diferența zilnică față de EMA200): MDE 0,13% / 0,15% pe zi-monedă (≈ 50% pe an), peste poarta de 0,03%.
 - Un sistem de trend zilnic pe ~6 ani de perpetue nu poate deosebi Gaussian de EMA200. Nenumărat.
+- Videoclipul („Automate Gaussian Channel Strategy with Claude AI”, văzut integral prin transcriere) nu dă reguli în plus:
+  numește doar „v3.3”, graficul zilnic și decizia o dată pe zi după închidere; restul e Signum/automatizare și reclamă.
+  Strategia „fast re-entry” pe care o declară mai bună e plătită (masterclass), deci netestabilă.
+- Reproducere descriptivă pe BTC (1 mar. 2024 – 30 nov. 2026, regula CR, net de costuri): 24 de tranzacții, capital ×1,28
+  (+28%), buy & hold −2,6%. Ultima tranzacție (intrare 20 aug. 2026, +16,3% în 64 de zile) corespunde cu cea din video
+  (69.200 → 81.200, +17%), deci implementarea e aceeași regulă. El afișează +61% (probabil altă fereastră, fără costuri sau
+  cu altă ieșire). Pe o singură monedă cu ~2 tranzacții mari care fac tot câștigul, cifra nu are valoare statistică;
+  pe 200 de monede testul nu are putere (vezi mai sus). Nenumărat.
   Preînregistrarea și puterea: `backtests/lotCR_gaussian_channel_20261231/`.
 
 ## Candidatul BC (#117), imaginea de portofoliu (post-hoc, descriptiv; `portofoliu_bc.py`)
