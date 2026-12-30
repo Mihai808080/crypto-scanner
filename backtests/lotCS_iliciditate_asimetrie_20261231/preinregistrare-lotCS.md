@@ -58,3 +58,21 @@ AMBELE variante dau MDE ≤ 2%.**
 | H4 SKEW mic → long | 8.675 | 704 | 12,6% | 0,78% | 1,10% | **rulează** |
 
 Toate patru au putere → rulează cu semn, Holm m = 4; contorul urcă de la 248 la 252.
+
+## Rezultatul (rulare cu semn): RESPINSE TOATE PATRU
+| Ipoteza | n (formări) | net 72h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 ILLIQ mare → long | 8.043 (704) | +0,25% | 0,50 | +1,30% (p 0,0008) | +0,75% (p 0,00002) | ≥ 2/3 | −1,95% | **RESPINS** (media nesemnificativă, coada) |
+| H2 ILLIQ mic → short | 8.675 (704) | +0,19% | 0,61 | +0,76% (p 0,04) | +0,28% (p 0,15) | < 2/3 | −1,12% | **RESPINS** |
+| H3 SKEW mare → short | 8.043 (704) | −0,20% | 0,59 | +0,27% (p 0,48) | −0,05% (p 0,81) | < 2/3 | −1,74% | **RESPINS** |
+| H4 SKEW mic → long | 8.675 (704) | −0,41% | 0,22 | +0,06% (p 0,87) | −0,04% (p 0,80) | < 2/3 | −2,04% | **RESPINS** |
+
+- **Asimetria nu contează deloc**: decilele extreme fac cât mijlocul pieței (null C ≈ 0 pe toate orizonturile).
+- **Iliciditatea are un efect relativ real, dar nu se poate încasa simplu.** Cele mai ilichide 10% bat decilele 5–6
+  din aceeași zi cu +0,33% (24h), +0,75% (72h) și +1,83% (168h), toate cu p < 0,002. Long-ul simplu e însă
+  nesemnificativ în bani (+0,25% net pe 72h, +0,94% pe 168h, p 0,09) și negativ fără cele mai bune 5% din tranzacții:
+  câștigul vine din puține monede care explodează, iar restul pierd odată cu piața.
+- Observație descriptivă, **nepromovată** (perechea long ilichid / short mijloc și orizontul de 168h sunt alese după
+  ce am văzut cifrele): o pereche ar încasa aproximativ +1,83% − 2 × 0,25% cost ≈ +1,3% pe săptămână brut de risc de
+  coadă. S-ar putea confirma doar pe date viitoare (după 30 nov. 2026), cu preînregistrare separată.
+- Contorul cumulat de ipoteze testate: 248 → **252**.

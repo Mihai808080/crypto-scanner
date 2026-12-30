@@ -168,6 +168,21 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
   rulat acele trei ipoteze pe cele 12 majore. Nici așa nu au avut putere.
 - Contor: +21. Detalii: `backtests/lotCQ_divergente_20261231/`.
 
+## Runda a șaptea (idei noi proprii, 31 dec.) — loturile CS și CT
+| Lot | Ideea | Putere | Rezultat (net, 72h / primar) |
+|---|---|---|---|
+| CS-H1 | Iliciditate Amihud: cele mai ilichide 10% (dintre cele ≥ 10 mil./zi) → long | 8.043 ev., 704 formări, MDE 1,0–1,3% | **respins**: +0,25% (p 0,50); bate mijlocul pieței cu +0,75% (p 0,00002), dar fără top 5% −1,95% |
+| CS-H2 | Cele mai lichide 10% → short | 8.675, MDE 1,1% | **respins**: +0,19% (p 0,61) |
+| CS-H3 | Asimetrie mare a randamentelor zilnice (30 de zile) → short | 8.043, MDE 1,2–1,3% | **respins**: −0,20%, cât mijlocul pieței |
+| CS-H4 | Asimetrie mică → long | 8.675, MDE 0,8–1,1% | **respins**: −0,41% |
+| CT-H1/H2 | Short după listarea unui perpetuu nou pe Binance, 7 / 30 de zile | 574 de listări, MDE 9% / 38% | **sărit** fără putere (σ 41% pe 7 zile) |
+
+- Verificare registru: transversalele anterioare au fost momentum (BR), MAX (X), IVOL (CC), beta (CD), record 365 (BO),
+  șoc de volum (BN); listările testate au fost Upbit/Coinbase. Nimic despre Amihud, asimetrie sau listările Binance.
+- **Observație descriptivă, nepromovată:** prima de iliciditate există relativ la piață (crește la +1,83% pe 168h,
+  p < 10⁻⁸), dar long-ul simplu nu se încasează în bani, iar o pereche hedge-uită ar fi o regulă nouă, aleasă după
+  cifre: se poate confirma doar pe date viitoare.
+
 ## Zidurile false din registrul de ordine (idee Mihai, evaluare)
 - **Nu se poate testa cinstit cu bookDepth**: fotografii la ~30 s, doar sume pe benzi ±1–5% (±0,2% abia din 2026);
   nu se vede zidul la un preț anume, nu se poate deosebi anularea (spoofing) de umplere, iar benzile se mută cu prețul.
@@ -214,9 +229,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **248**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21 (CM, CN și CR sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **252**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4 (CM, CN, CR și CT sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE), `lotCG/` (fluxuri ETF), `lotCH/` (solduri burse DeFiLlama), `lotCI/` (tranzacții Deribit), `lotCK/` (CME Yahoo), `lotCL/` (capitalizări + date zilnice compacte, ~80 MB), `lotCM/` (hashrate, dificultate), `lotCN/` (Yahoo DXY/10 ani/VIX, calendar FOMC), `lotCO/` (categorii CoinGecko, agregate zilnice bookDepth), `lotCP/` (lumânări spot 4h, 638 de perechi), `lotCQ/` (open interest orar, 12 monede), `lotCR/` (rezultate Gaussian).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE), `lotCG/` (fluxuri ETF), `lotCH/` (solduri burse DeFiLlama), `lotCI/` (tranzacții Deribit), `lotCK/` (CME Yahoo), `lotCL/` (capitalizări + date zilnice compacte, ~80 MB), `lotCM/` (hashrate, dificultate), `lotCN/` (Yahoo DXY/10 ani/VIX, calendar FOMC), `lotCO/` (categorii CoinGecko, agregate zilnice bookDepth), `lotCP/` (lumânări spot 4h, 638 de perechi), `lotCQ/` (open interest orar, 12 monede), `lotCR/` (rezultate Gaussian), `lotCS/`, `lotCT/` (calcule intermediare).
