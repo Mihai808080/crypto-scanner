@@ -47,3 +47,14 @@ MDE 72h nesemnat (deff 3, Holm pe lot). **O ipoteză se rulează doar dacă MDE 
 - Evenimente pe ani: H1 78 / 668 / 823 / 572 / 998 / 679 / 167 (2020–2026); H2 58 / 336 / 404 / 603 / 678 / 562 / 181.
 - Null C există la 3.852 (H1) și 2.766 (H2) evenimente.
 - Ambele au putere → rulează cu semn, Holm m = 2; contorul urcă de la 254 la 256.
+
+## Rezultatul (rulare cu semn): RESPINSE AMBELE
+| Ipoteza | n | net 72h | p | − null B | − null C | verdict |
+|---|---|---|---|---|---|---|
+| H1 raport sus → short | 3.985 | −0,25% | 0,50 | −0,12% (p 0,76) | −0,15% (p 0,69) | **RESPINS** |
+| H2 raport jos → long | 2.822 | −0,68% | 0,04 | −0,18% (p 0,58) | −0,19% (p 0,57) | **RESPINS** |
+
+- Brutul e zero în ambele sensuri (+0,02% / −0,41%), iar costul (0,27%) face netul negativ. Nici față de zilele cu
+  aceeași mișcare de preț și raport normal (null C) nu apare vreo diferență: speculația pe levier, măsurată prin volum,
+  nu spune nimic despre următoarele 1–7 zile.
+- Contorul cumulat de ipoteze testate: 254 → **256**.
