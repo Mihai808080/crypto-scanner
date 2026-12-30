@@ -128,6 +128,36 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 - Limitări: categoriile CoinGecko sunt cele de azi, câteva simboluri cad în sectorul greșit; BVOL și bookDepth au doar 3–4 ani.
 - Preînregistrarea (commit 798fa6b) a fost publicată pe PR înainte de rularea cu semn.
 
+## Runda a șasea de idei de la Mihai (31 dec.) — lotul CP
+| Lot | Ideea | Putere | Rezultat (net, primar) |
+|---|---|---|---|
+| CP-H1 | Divergență CVD spot 4h bearish: maxim pe 20 de bare cu flux taker net spot < 0 → short perpetuul 24h (406 monede) | 22.651 ev., MDE 0,28% | **respins**: −0,18% (brut +0,08%, cost 0,27%); mai slab decât extremele fără divergență (−0,27%, p 0,05) |
+| CP-H2 | Divergență CVD spot bullish: minim pe 20 de bare cu flux net > 0 → long 24h | 10.638 ev., MDE 0,41% | **respins**: −0,19%, cât null B și null C |
+| CP-H3 | Retest long: spargere a maximului pe 20 de bare 4h cu volum ≥ 2× mediana, retest ținut în ≤ 6 bare → long 24h | 8.980 ev., MDE 0,60% | **respins**: −0,30% (brut −0,03%); nu bate intrarea imediată după spargere |
+| CP-H4 | Retest short (oglinda) → short 24h | 5.179 ev., MDE 0,68% | **respins**: −0,02% (brut +0,25%, cost 0,27%) |
+| CP-H5 | BTC long la ora 21 UTC (aleasă pe 2020–2023), 1h, cost maker | 1.057 zile (2024–2026), MDE 0,09% | **respins**: −0,01%. Ora e reală (brut +0,03%, bate celelalte 23 de ore, p 0,04), dar mai mică decât costul maker de 0,04% |
+| CP-H6 | BTC short la ora 02 UTC | 1.057, MDE 0,09% | **respins**: −0,05% (brut −0,01%) |
+| CP-H7 | ETH long la ora 13 UTC | 1.057, MDE 0,16% | **respins**: −0,09%, ora s-a inversat pe nevăzut |
+| CP-H8 | ETH short la ora 02 UTC | 1.057, MDE 0,12% | **respins**: −0,05% |
+
+- Duplicate verificate înainte: niciuna (PB2 folosea CVD doar ca filtru; spargerile anterioare intrau la spargere, nu la retest;
+  BZ era ziua săptămânii, nu ora).
+- Sezonalitatea pe ore a BTC la 21 UTC e singurul efect care bate controalele, dar e de 0,03% pe oră brut: nu acoperă nici
+  costul maker (și umplerea la open e presupusă optimist).
+- Preînregistrarea (commit 0f90a84) a fost publicată înainte de rularea cu semn.
+
+## Zidurile false din registrul de ordine (idee Mihai, evaluare)
+- **Nu se poate testa cinstit cu bookDepth**: fotografii la ~30 s, doar sume pe benzi ±1–5% (±0,2% abia din 2026);
+  nu se vede zidul la un preț anume, nu se poate deosebi anularea (spoofing) de umplere, iar benzile se mută cu prețul.
+- Ar cere colectare live (websocket Binance cu registrul complet la 100 ms + tranzacții, BTC/ETH), 2–3 săptămâni de
+  date pentru praguri, preînregistrare, apoi confirmare pe săptămânile următoare. Nepornit: e decizia lui Mihai.
+
+## Gaussian Channel zilnic (video Michael Automates) — lotul CR: sărit fără putere
+- H1 long-only: MDE 4,63% (A) / 4,06% (seif) per tranzacție, peste poarta de 2%; H3 long + short: 2,35% / 2,11%;
+  H2 (diferența zilnică față de EMA200): MDE 0,13% / 0,15% pe zi-monedă (≈ 50% pe an), peste poarta de 0,03%.
+- Un sistem de trend zilnic pe ~6 ani de perpetue nu poate deosebi Gaussian de EMA200. Nenumărat.
+  Preînregistrarea și puterea: `backtests/lotCR_gaussian_channel_20261231/`.
+
 ## Candidatul BC (#117), imaginea de portofoliu (post-hoc, descriptiv; `portofoliu_bc.py`)
 Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se socotește net de costuri și funding.
 - **Câștig:** total **+14,4 N** în 6 ani (1.144 de tranzacții). Fiecare an e pozitiv: 2021 +1,2 N, 2022 +1,7,
@@ -154,9 +184,9 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **219**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6 (CM și CN sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **227**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8 (CM, CN și CR sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
 Toate sunt în `backtests/perp_univ/.cache/`: `lotBG/` (TVL), `lotBH/` (lumânări zilnice Binance cu numărul de
-tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE), `lotCG/` (fluxuri ETF), `lotCH/` (solduri burse DeFiLlama), `lotCI/` (tranzacții Deribit), `lotCK/` (CME Yahoo), `lotCL/` (capitalizări + date zilnice compacte, ~80 MB), `lotCM/` (hashrate, dificultate), `lotCN/` (Yahoo DXY/10 ani/VIX, calendar FOMC), `lotCO/` (categorii CoinGecko, agregate zilnice bookDepth).
+tranzacții), `bybit/` (zilnic + funding), `hl/` (funding Hyperliquid), `lotBM/` (deblocări), `lotBT/` (comisioane on-chain), `lotBU/` (lumânări orare spot pe 3 burse), `lotBV/` (adrese active), `lotBW/` (stablecoin), `lotBX/` (fluxuri spre burse), `lotBY/` (vizualizări Wikipedia), `lotBZ/` (randamente zilnice pentru zilele săptămânii), `lotCA/` (rapoarte long/short), `lotCB/` (BVOL), `lotCC/` (randamente zilnice și formări IVOL, ~66 MB), `btcturk/` (lumânări zilnice BtcTurk), `lotCF/` (cursuri BCE), `lotCG/` (fluxuri ETF), `lotCH/` (solduri burse DeFiLlama), `lotCI/` (tranzacții Deribit), `lotCK/` (CME Yahoo), `lotCL/` (capitalizări + date zilnice compacte, ~80 MB), `lotCM/` (hashrate, dificultate), `lotCN/` (Yahoo DXY/10 ani/VIX, calendar FOMC), `lotCO/` (categorii CoinGecko, agregate zilnice bookDepth), `lotCP/` (lumânări spot 4h, 638 de perechi), `lotCQ/` (open interest orar, 12 monede), `lotCR/` (rezultate Gaussian).
