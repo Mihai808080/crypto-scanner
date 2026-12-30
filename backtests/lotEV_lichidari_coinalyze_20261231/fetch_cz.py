@@ -17,19 +17,22 @@ what = sys.argv[1]; OUT = os.path.join(C, "lotEV", what + ".jsonl")
 EP = {"liq": "liquidation-history?symbols={q}&interval=daily&from=1546300800&to=1796083200&convert_to_usd=true",
       "oi6": "open-interest-history?symbols={q}&interval=daily&from=1546300800&to=1796083200&convert_to_usd=true",
       "oiH": "open-interest-history?symbols={q}&interval=daily&from=1546300800&to=1796083200&convert_to_usd=true",
+      "vA": "ohlcv-history?symbols={q}&interval=daily&from=1546300800&to=1796083200",
+      "vH": "ohlcv-history?symbols={q}&interval=daily&from=1546300800&to=1796083200",
       "oi": "open-interest-history?symbols={q}&interval=daily&from=1546300800&to=1796083200&convert_to_usd=true"}[what]
 done = set()
 if os.path.exists(OUT):
     for ln in open(OUT, encoding="utf-8"): done.add(json.loads(ln)["s"])
 M = g("future-markets")
-if what in ("oi6", "oiH"):
+if what in ("oi6", "oiH", "vH"):
     # OI pe Bybit (USDT perp) / Hyperliquid (perp USD), potrivit pe activul de baza al perpetuei Binance din universul CS
     bn = {x["symbol_on_exchange"]: x["base_asset"] for x in M if x.get("exchange") == "A" and x.get("is_perpetual") and x.get("quote_asset") == "USDT"}
-    code = what[2:]; other = {x["base_asset"]: x["symbol"] for x in M if x.get("exchange") == code and x.get("is_perpetual") and (code == "H" or x.get("quote_asset") == "USDT")}
+    code = what[-1]; other = {x["base_asset"]: x["symbol"] for x in M if x.get("exchange") == code and x.get("is_perpetual") and (code == "H" or x.get("quote_asset") == "USDT")}
     mk = {s: other[bn[s]] for s in bn if bn[s] in other}
 else:
     mk = {x["symbol_on_exchange"]: x["symbol"] for x in M if x.get("exchange") == "A" and x.get("is_perpetual") and x.get("quote_asset") == "USDT"}
-syms = [s for s in json.load(open(os.path.join(C, "lotCS", "jobs.json"))) if s in mk and s not in done and s.isascii() and mk[s].isascii()]
+HL = {json.loads(l)["s"] for l in open(os.path.join(C, "lotEV", "oiH.jsonl"))}
+syms = [s for s in json.load(open(os.path.join(C, "lotCS", "jobs.json"))) if (s in HL or not what.startswith("v")) and s in mk and s not in done and s.isascii() and mk[s].isascii()]
 print(what, "de luat", len(syms), flush=True); f = open(OUT, "a", encoding="utf-8")
 for i in range(0, len(syms), 5):
     b = syms[i:i + 5]; inv = {mk[s]: s for s in b}; r = None
@@ -40,7 +43,7 @@ for i in range(0, len(syms), 5):
         except Exception as e: print("err", type(e).__name__, flush=True); time.sleep(20 * (k + 1))
     if r is None: print("esec", b, flush=True); continue
     for x in r:
-        h = {x2["t"] * 1000: ([x2["l"], x2["s"]] if what == "liq" else [x2["o"], x2["h"], x2["l"], x2["c"]]) for x2 in x["history"]}
+        h = {x2["t"] * 1000: ([x2["l"], x2["s"]] if what == "liq" else [x2["v"], x2.get("bv")] if what.startswith("v") else [x2["o"], x2["h"], x2["l"], x2["c"]]) for x2 in x["history"]}
         f.write(json.dumps({"s": inv[x["symbol"]], "h": h}) + "\n")
     f.flush(); time.sleep(2.2)
     if i % 50 == 0: print(i, flush=True)
