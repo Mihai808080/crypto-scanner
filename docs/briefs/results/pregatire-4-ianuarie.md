@@ -4,7 +4,7 @@ Rezumat pentru discuția cu Mihai. Detaliile fiecărui lot sunt în `loturi-BG-B
 `backtests/lot*`.
 
 ## Pe scurt
-- Sunt **354 de ipoteze** rulate cu semn, după poarta de putere. Contorul a început la 166 pe 29 dec.
+- Sunt **357 de ipoteze** rulate cu semn, după poarta de putere. Contorul a început la 166 pe 29 dec.
 - Ideile fără putere au fost sărite și nu se socotesc. Duplicatele au fost oprite înainte de date.
 - Niciun lot din 30–31 dec. nu e câștigător după toate cele 6 criterii și după Holm cumulat.
 - Concluzia veche rămâne: singurul avantaj real, măsurat în bani, e **funding carry**.
@@ -38,7 +38,7 @@ piață istorică independentă pe care să se poată confirma BC.**
 - Deci pe 4 ian. decizia nu e „confirmăm și apoi tranzacționăm”. Variantele sunt:
   1. **Doar urmărire pe hârtie**, cu regula înghețată, fără bani. E cea mai sigură, dar nu decide nimic curând.
   2. **Sumă foarte mică pe BC**, cu stop de siguranță: de exemplu 1–2% din cont pe tranzacție și stop 25–40%. Stopul e
-     ales după date (post-hoc), deci nu e o regulă validată. Riscul e că BC să fie noroc pe 1 din ~354 de încercări.
+     ales după date (post-hoc), deci nu e o regulă validată. Riscul e că BC să fie noroc pe 1 din ~357 de încercări.
   3. **Nimic.**
 - Aceasta e **decizia lui Mihai**. Nu am pornit niciun lane și nicio postare.
 
@@ -50,5 +50,5 @@ piață istorică independentă pe care să se poată confirma BC.**
 - **PR-uri deschise, fără merge** (doar Mihai face merge): #119 (loturile), #120 (linia de log la livrarea Telegram).
 
 ## Contorul și Holm cumulat
-Loturile au folosit M_CUM = 320 pentru Holm cumulat. Contorul e 354. Orice lot nou de acum se rulează cu
+Loturile au folosit M_CUM = 320 pentru Holm cumulat. Contorul e 357. Orice lot nou de acum se rulează cu
 **M_CUM = 400**, un prag mai strict, fixat aici înainte de date.
