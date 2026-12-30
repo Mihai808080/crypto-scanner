@@ -42,3 +42,15 @@ nu există decontare în fereastra de tranzacționare. Null-urile sunt în aceea
 - Rulează H1 și H2, cu Holm în lot tot pe m = 3. Contorul urcă de la 279 la 281, deci peste 280. Holm cumulat se face pe
   M_CUM = 320, cum s-a fixat dinainte.
 - Datele încep în 2022: decembrie 2021 nu are cele 20 de zile anterioare de lichiditate.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): H1 și H2 RESPINSE
+| Ipoteza | net / tranzacție | brut | cost | față de null B | față de null C | câștigătoare |
+|---|---|---|---|---|---|---|
+| H1 prima ½ h → ultima ½ h | **−0,256%** (p ≈ 0, negativ) | +0,011% | 0,267% | +0,014% (p 0,11) | +0,014% (p 0,12) | 29% |
+| H2 ziua → ultima ½ h | **−0,265%** (p ≈ 0, negativ) | +0,002% | 0,267% | +0,004% (p 0,68) | +0,004% (p 0,70) | 28% |
+
+- Toți anii sunt negativi (−0,20% … −0,30%). Chiar și la monedele cele mai lichide (cost 0,14%) brutul e doar +0,016%
+  (H1) și +0,008% (H2).
+- `holm_cum = True` în fișier înseamnă doar că **pierderea** e semnificativă. Criteriul cere media > 0 și nu e câștigător.
+- Concluzie: în crypto, prima jumătate de oră nu prezice ultima, în niciun fel care să conteze. Efectul brut e de 15–20 de
+  ori mai mic decât costul.
