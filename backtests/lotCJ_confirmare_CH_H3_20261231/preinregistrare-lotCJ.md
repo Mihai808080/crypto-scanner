@@ -22,3 +22,10 @@ serii. Dacă pică, H3 rămâne neconcludent și nu se mai caută alte variante.
 ## Puterea testului
 MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE ≤ 2%.** Se raportează și cât de mult se
 suprapun zilele-eveniment din H1 cu cele din CH-H3 (nesemnat).
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn: AMBELE CU PUTERE
+| Ipoteza | evenimente (2023–2026) | σ 24h | MDE 24h | decizie |
+|---|---|---|---|---|
+| H1 fără Binance → short BTC | 164 (37 / 41 / 46 / 40) | 2,1% | 0,88% | se rulează |
+| H2 CH-H3 → short ETH | 162 (32 / 46 / 38 / 46) | 3,0% | 1,25% | se rulează |
+- Suprapunerea zilelor-semnal: 79 din cele ~165 (≈ 48%) sunt comune, deci H1 e în mare parte un set nou de zile.
