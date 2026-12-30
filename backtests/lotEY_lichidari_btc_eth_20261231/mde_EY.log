@@ -1,0 +1,4 @@
+H1 {'days_with_score': 1543, 'events': 241} n 241 G 241 sig24 0.0311 MDE24 deff3 0.0116 clustere 0.0067 {2022: 32, 2023: 65, 2024: 60, 2025: 45, 2026: 39}
+H2 {'days_with_score': 1543, 'events': 226} n 226 G 226 sig24 0.0314 MDE24 deff3 0.0121 clustere 0.0070 {2022: 30, 2023: 66, 2024: 57, 2025: 36, 2026: 37}
+H3 {'days_with_score': 1485, 'events': 224} n 224 G 224 sig24 0.0397 MDE24 deff3 0.0153 clustere 0.0089 {2022: 27, 2023: 56, 2024: 60, 2025: 45, 2026: 36}
+H4 {'days_with_score': 1485, 'events': 225} n 225 G 225 sig24 0.0348 MDE24 deff3 0.0134 clustere 0.0077 {2022: 22, 2023: 61, 2024: 60, 2025: 46, 2026: 36}
