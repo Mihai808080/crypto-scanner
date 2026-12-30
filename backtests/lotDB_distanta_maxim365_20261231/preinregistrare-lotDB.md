@@ -46,3 +46,15 @@ aceeași unitate.
 - De ce 2026 e mic: în 2026 doar ~46 de monede pe formare au atât perpetuu lichid (≥ 10 mil./zi), cât și 330 de zile de
   istoric. Multe formări cad sub pragul preînregistrat de 50 de monede (același ca la CS). Regula nu se schimbă.
 - Ambele au putere, deci rulează cu semn (Holm m = 2). Contorul urcă de la 263 la 265.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): AMBELE RESPINSE
+| Ipoteza | 72h net (primar) | p | față de null B | față de null C (decilele 5–6) | fără top 5% | 24h / 168h (descriptiv) |
+|---|---|---|---|---|---|---|
+| H1 aproape de maxim → long | **−0,48%** | 0,16 | −0,30% (p 0,38) | +0,11% (p 0,58) | −2,27% | −0,32% / **−1,22%** (p 0,011) |
+| H2 departe de maxim → short | +0,12% | 0,76 | −0,23% (p 0,55) | +0,08% (p 0,62) | −1,08% | −0,34% / +0,71% |
+
+- Costul e 0,24–0,28% pe tranzacție, iar brutul e −0,24% (H1) și +0,40% (H2) la 72h. Nicio condiție de câștigător nu e
+  îndeplinită; Holm cumulat (280) nu trece.
+- Pe cripto, efectul George–Hwang nu există. Dacă e ceva, e invers: monedele aproape de maximul anual pierd 1,2% în
+  săptămâna următoare. Dar nici asta nu se deosebește de mijlocul clasamentului (null C, p 0,51), deci nu e un semnal
+  separat.
