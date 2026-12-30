@@ -216,6 +216,7 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
 | DP | Lumânări japoneze de inversare pe zilnic (bullish / bearish engulfing, hammer, shooting star, după un trend de 5 zile ≥ 5%) | MDE 0,68–2,00% | **toate 4 respinse**: −0,09% … −0,98% la 72h, sub zilele cu același trend fără tipar |
 | DQ | Risc de ordin superior, transversal: vol-of-vol sus → short; coasimetrie negativă → long; beta în scădere sus → long | MDE 0,74–1,26% | **toate 3 respinse**: −0,30% / −0,37% / −0,64% la 72h |
 | DS | Order Block ICT pe 4h (deplasare ≥ 1 ATR care rupe structura pe 10 bare; limită la OB, stop la capătul opus, 2R), jumătatea A | MDE 0,086R / 0,062R (luni) | **respins**: −0,087R (p 0,005, negativ), sub null-ul de regim (−0,040R), 7/7 ani negativi |
+| DT | „Judas swing” ICT (00:00 → 09:00 UTC jucat invers până la 21:00) | poarta 0,15%: H1 0,206% pe clustere, H2 0,202% → **sărit** | **sărit** fără putere, nenumărat |
 | DI | Zilele de raliu (mediana ≥ +5%, 148 de zile): rămase în urmă → long, cele mai urcate → short | MDE pe clustere 2,09% / 2,70% > 2% | **sărit** fără putere |
 | — | Raportul ETH/BTC (trend pe pereche) | o singură pereche, MDE ~0,25%/zi ≫ 0,03% | **sărit** fără putere, nenumărat |
 | — | Gap-ul CME | — | **duplicat** (lotul O), nenumărat |
@@ -272,7 +273,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **293**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1, DJ +3, DK +1, DL +1, DM +2, DN +2, DO +2, DP +4, DQ +3, DS +1 (CM, CN, CR, CT, CW, DA și DI sărite; CX-H2, CY-H1, DH-H2, DK-H1 și DM-H3 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **293**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21, CS +4, CU +2, CV +2, CX +2, CY +1, CZ +4, DB +2, DC +1, DE +2, DF +3, DG +2, DH +1, DJ +3, DK +1, DL +1, DM +2, DN +2, DO +2, DP +4, DQ +3, DS +1 (CM, CN, CR, CT, CW, DA, DI și DT sărite; CX-H2, CY-H1, DH-H2, DK-H1 și DM-H3 sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)
