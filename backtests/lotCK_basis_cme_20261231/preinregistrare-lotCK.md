@@ -44,3 +44,16 @@ MDE 24h (deff 3, lot, m = 2), nesemnat. **O ipoteză se rulează doar dacă MDE 
 |---|---|---|---|---|
 | H1 basis umflat → short | 142 (2020: 11 … 2026: 21) | 3,0% | 1,34% | se rulează |
 | H2 basis comprimat → long | 146 (2020: 8 … 2026: 21) | 3,3% | 1,47% | se rulează |
+
+## Rezultatul (rulare cu semn): RESPINS, ambele
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 basis umflat → short | 142 | −0,21% | 0,40 | −0,07% (p 0,80) | −0,21% (p 0,42) | 3/7 | −0,61% | **RESPINS** |
+| H2 basis comprimat → long | 146 | −0,15% | 0,59 | −0,11% (p 0,70) | −0,19% (p 0,49) | 3/7 | −0,55% | **RESPINS** |
+
+- Brutul e aproape zero pe ambele (−0,07% și −0,01%), iar costul de 0,14% îl duce pe minus.
+- **Observație descriptivă, nepromovată:** pe 72h, H1 are semn opus și puternic: −1,55% pentru short (p 0,001; −1,26%
+  față de null B, −1,40% față de null C). Adică după un basis umflat anormal BTC a continuat să urce 3 zile (momentum,
+  nu revenire). E 72h, nu orizontul primar, iar direcția e opusă celei preînregistrate: ar fi o ipoteză nouă aleasă
+  după date. Nu intră pe lista de 4 ianuarie.
+- Contorul cumulat de ipoteze testate: 209 → **211**.
