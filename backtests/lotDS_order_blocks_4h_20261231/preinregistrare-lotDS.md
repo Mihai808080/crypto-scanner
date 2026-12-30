@@ -57,3 +57,18 @@ la open-ul barei de după o bară 4h aleatorie, din aceeași monedă și acelaș
 - Cost mediu 0,050R; riscul median e 3,7% din preț. σ (null B, o extragere) 1,46R.
 - **MDE 0,086R** (deff 3) și **0,062R** (pe clustere-luni), ambele ≤ 0,10R. Deff 16 dă 0,20R (descriptiv).
 - Rulează cu semn pe A. Contorul urcă de la 292 la 293.
+
+## Rezultat pe A (rulare cu semn, după publicarea etapei de putere): RESPINS
+| | valoare |
+|---|---|
+| R net / tranzacție (= bani pe riscul alocat) | **−0,087R**, CI [−0,147; −0,028], p 0,005 (negativ) |
+| brut / comision / slippage / funding | −0,035R / 0,031R / 0,019R / −0,003R |
+| null B (intrare aleatorie, aceeași geometrie) | −0,040R; realul e la percentila 0,5%, adică **mai rău** decât null-ul |
+| real − null B pereche | −0,046R (p 0,13) |
+| ani | toți 7 negativi (2020 −0,22R … 2025 −0,02R) |
+| fără top 5% | −0,21R |
+| ieșiri | 2.046 ținte, 4.466 stopuri, 243 la timp; long −0,097R, short −0,079R |
+
+- Niciun criteriu nu e îndeplinit, iar seiful B nu se atinge.
+- Concluzie: retragerea la order block, cu stopul sub el, pierde mai mult decât o intrare oarecare în direcția
+  regimului. Zona OB e mai des **străpunsă** decât apărată.
