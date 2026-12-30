@@ -146,6 +146,28 @@ nesemnate. Regula: se rulează doar dacă MDE ≤ 2%.
   costul maker (și umplerea la open e presupusă optimist).
 - Preînregistrarea (commit 0f90a84) a fost publicată înainte de rularea cu semn.
 
+## Lista de divergențe de la Mihai — lotul CQ (21 rulate, 5 sărite)
+- Reguli mecanice: swing fractal 3+3, două swing-uri consecutive la 5–60 de bare, confirmare la închiderea barei P2+3,
+  intrare la deschiderea următoare, stop dincolo de extrem ± 0,1·ATR, țintă 2R, ieșire de timp 48 de bare, univers
+  larg (A ∪ seif), costuri reale, bani pe risc alocat (R).
+- RSI clasică 4h sărită ca duplicat (lotul AH). Fără putere: CVD spot contra futures 4h, OI 4h, BTC contra ETH 1h și 4h.
+
+| Familia | 1h (net) | 4h (net) | Verdict |
+|---|---|---|---|
+| RSI clasică / ascunsă | −0,09R / −0,11R | — / −0,02R | respinse |
+| MACD histogramă clasică / ascunsă | −0,10R / −0,13R | −0,00R / +0,01R | respinse |
+| Stochastic RSI clasică / ascunsă | −0,09R / −0,13R | +0,03R / −0,01R | respinse |
+| OBV clasică / ascunsă | −0,07R / −0,12R | −0,01R / +0,03R | respinse |
+| Linia A/D clasică / ascunsă | −0,08R / −0,11R | +0,00R / +0,02R | respinse |
+| Funding contra preț | — | −0,05R | respinsă |
+| Spargere pe volum mic, contra | −0,56R | −0,42R | respinse |
+
+- Pe 1h costul (0,14–0,17R) mănâncă tot; pe 4h brutul de +0,06 … +0,11R apare și la intrările la întâmplare cu același
+  stop și aceeași țintă, deci nu vine din divergență. Nicio ipoteză nu bate null B sau null C cu p < 0,05 în sensul bun.
+- Corecție făcută înainte de rularea cu semn: OI și BTC-ETH aveau 0 evenimente (universul exclude monedele mari); am
+  rulat acele trei ipoteze pe cele 12 majore. Nici așa nu au avut putere.
+- Contor: +21. Detalii: `backtests/lotCQ_divergente_20261231/`.
+
 ## Zidurile false din registrul de ordine (idee Mihai, evaluare)
 - **Nu se poate testa cinstit cu bookDepth**: fotografii la ~30 s, doar sume pe benzi ±1–5% (±0,2% abia din 2026);
   nu se vede zidul la un preț anume, nu se poate deosebi anularea (spoofing) de umplere, iar benzile se mută cu prețul.
@@ -192,7 +214,7 @@ Fiecare semnal deschide un short pe 72h, cu același notional N. Câștigul se s
   rămâne doar +0,05%.
 
 ## Contor
-Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **227**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8 (CM, CN și CR sărite). BG, BM, BO, BP, BQ și BR,
+Contorul cumulat (ipoteze rulate efectiv) a urcat de la 166 la **248**: BH +2, BI +1, BK +1, BL +2, BN +2, BS +2, BT +2, BJ +2 (H2 sărit), BW +1 (ETH sărit), BX +4, BY +2, BZ +2, CB +2, CC +2, CD +2, CE +1, BU +1, CA +2, CF +2, CG +2, CH +2 (H1 sărit), CJ +2, CI +2, CK +2, CL +2, CO +6, CP +8, CQ +21 (CM, CN și CR sărite; CQ: 5 ipoteze sărite). BG, BM, BO, BP, BQ și BR,
 sărite fără putere, nu se adună. Preînregistrările au folosit praguri cumulate mai mari, conservatoare.
 
 ## Date descărcate (publice, neversionate, de șters după 4 ian.)

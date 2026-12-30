@@ -95,3 +95,17 @@ universul are ~600 de monede, BTC e unul dintre ele.
   și nu atinge celelalte 23. Prima variantă a tabelului e păstrată în `mde_CQ_v1_fara_majore.json`. Nicio cifră cu semn
   nu s-a văzut în afara testului de fum pe BTC menționat mai sus.
 
+
+## Rezultatul (rulare cu semn, 21 de ipoteze): RESPINSE TOATE
+- Nicio divergență nu e câștigătoare: niciuna nu are media netă pozitivă semnificativă și niciuna nu bate null-urile.
+- Pe 1h toate sunt negative net (−0,07 … −0,13R, p < 0,001): câștigul brut (+0,03 … +0,07R) e mai mic decât costul
+  (0,14–0,17R, stopurile de pe 1h sunt strânse, deci comisionul și slippage-ul cântăresc mult într-un R).
+- Pe 4h stau în jur de zero net (−0,05 … +0,03R): brutul e +0,06 … +0,11R, iar costul 0,07–0,09R. Diferența față de
+  intrările la întâmplare (null B) și față de swing-urile fără divergență (null C) nu e semnificativă (cel mai bun:
+  OBV ascunsă 4h, +0,05R față de null B, p 0,10; A/D ascunsă 4h, p 0,09).
+- Spargerea pe volum mic (fade): −0,56R (1h) și −0,42R (4h); bate null B, dar pierde clar față de spargerile cu volum
+  normal (null C). Ani pozitivi: 0 din 7.
+- Concluzie: divergențele de oscilator la swing-uri mecanice nu aduc nimic peste un swing oarecare cu același stop și
+  aceeași țintă. Brutul ușor pozitiv pe 4h există și la intrările aleatoare (null B), deci vine din forma ordinului
+  (stop la extrem, țintă 2R), nu din divergență.
+- Contorul cumulat de ipoteze testate: 227 → **248**.
