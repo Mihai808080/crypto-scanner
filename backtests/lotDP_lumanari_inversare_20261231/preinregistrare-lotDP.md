@@ -36,3 +36,15 @@ aceeași unitate.
 - Toate patru trec poarta, deci rulează cu semn (Holm m = 4). Contorul urcă de la 285 la 289.
 - Notă tehnică: în `mde_DP.json`, cheia `mde_24_clustere` conține MDE-ul pe clustere la **72h**. Numele e moștenit din
   DH; valoarea e corectă.
+
+## Rezultat (rulare cu semn, după publicarea etapei de putere): TOATE RESPINSE
+| Ipoteza | 72h net (primar) | p | brut / cost | față de null B | față de null C (același trend, fără tipar) | fără top 5% |
+|---|---|---|---|---|---|---|
+| H1 bullish engulfing → long | −0,47% | 0,27 | −0,21% / 0,26% | −0,22% (p 0,61) | −0,58% (p 0,19) | −2,21% |
+| H2 bearish engulfing → short | −0,09% | 0,87 | +0,18% / 0,26% | +0,04% (p 0,93) | −0,32% (p 0,52) | −1,46% |
+| H3 hammer → long | −0,98% | 0,30 | −0,71% / 0,27% | −0,79% (p 0,41) | −0,93% (p 0,31) | −2,38% |
+| H4 shooting star → short | −0,76% | 0,15 | −0,50% / 0,26% | −0,79% (p 0,14) | −0,59% (p 0,27) | −2,23% |
+
+- Niciun criteriu de câștigător nu e îndeplinit.
+- Toate patru lumânări ies **mai rău** decât zilele cu același trend dar fără tipar. Lumânarea de inversare nu adaugă
+  nimic; dacă e ceva, e un semnal ușor greșit.
