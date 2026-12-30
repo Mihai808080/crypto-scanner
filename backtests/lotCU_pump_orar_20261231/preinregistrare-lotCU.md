@@ -47,3 +47,17 @@ MDE 24h nesemnat (deff 3, Holm pe lot), cu `sigcore.stage_mde`. **O ipoteză se 
 - Corecție înainte de prima cifră: prima rulare a etapei de putere avea timpul semnalului pus pe 0 (toate evenimentele
   într-un singur cluster, anul 1970). L-am pus la închiderea barei extreme; nicio cifră cu semn nu s-a văzut.
 - Ambele au putere → rulează cu semn, Holm m = 2; contorul urcă de la 252 la 254.
+
+## Rezultatul (rulare cu semn): RESPINSE AMBELE
+| Ipoteza | n | net 24h | p | − null B | − null C | ani + | fără top 5% | verdict |
+|---|---|---|---|---|---|---|---|---|
+| H1 pump → short | 4.522 | +0,29% | 0,38 | +0,32% (p 0,36) | +2,11% (p 2·10⁻⁷) | ≥ 2/3 | −1,34% | **RESPINS** |
+| H2 prăbușire → long | 3.597 | +1,92% | 0,065 | +2,21% (p 0,03) | −3,50% (p 0,00005) | ≥ 2/3 | −0,22% | **RESPINS** |
+
+- **H1:** short-ul după pump câștigă des (mediana +3,3%, 62% câștigătoare), dar puținele pump-uri care continuă duc media
+  la zero. Bate mișcările de aceeași mărime pe volum normal (care continuă în sus), dar nu bate o oră oarecare.
+- **H2:** long-ul după prăbușire are cea mai mare medie din rundă (+1,92%/24h, +2,48%/72h), dar nu e semnificativ după
+  Holm (p 0,065), e negativ fără cele mai bune 5% din tranzacții și, mai ales, **prăbușirile pe volum normal revin și mai
+  mult** (null C), deci volumul uriaș nu aduce nimic. Ce rămâne e revenirea generică după o oră de −8% pe monedele
+  mici, cu coadă grasă. Descriptiv, nepromovat.
+- Contorul cumulat de ipoteze testate: 252 → **254**.
