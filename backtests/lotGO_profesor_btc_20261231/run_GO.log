@@ -1,0 +1,12 @@
+H1: n=5254 net=+0.0883%/zi CI[+0.0585;+0.1181] p=0.0000 null=+0.0440% pct=0.997
+  tot            CAGR +35.9% vol 18% Sharpe 1.81 DD -19% in piata 80%
+  perioada hartiei CAGR +29.2% vol 17% Sharpe 1.61 DD -19% in piata 83%
+  nevazut pre2015 CAGR +117.5% vol 25% Sharpe 3.23 DD -17% in piata 73%
+  dupa lucrare   CAGR -3.1% vol 10% Sharpe -0.26 DD -16% in piata 75%
+  nevazut medie   +0.1236%/zi
+  BTC hold       CAGR +79.2% vol 76% Sharpe 1.15 DD -85% in piata 100%
+  cost 25bp      CAGR +34.6% vol 18% Sharpe 1.76 DD -21% in piata 80%
+  cost 50bp      CAGR +32.4% vol 18% Sharpe 1.67 DD -23% in piata 80%
+  lag 1 zi       CAGR +34.5% vol 19% Sharpe 1.69 DD -22% in piata 80%
+  ani {2012: (142, -0.021), 2013: (365, 0.538), 2014: (365, -0.002), 2015: (365, 0.06), 2016: (366, 0.164), 2017: (365, 0.187), 2018: (365, -0.017), 2019: (365, 0.077), 2020: (366, 0.133), 2021: (365, 0.035), 2022: (365, -0.028), 2023: (365, 0.075), 2024: (366, 0.082), 2025: (365, -0.017), 2026: (364, -0.008)}
+  VERDICT {'holm_lot': True, 'bate_null_95': True, 'ani_2din3': False, 'fara_top1_pozitiv': True, 'nevazut_pozitiv': True, 'CASTIGATOR': False, 'holm_cum': True}
