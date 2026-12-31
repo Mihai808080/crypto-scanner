@@ -1,0 +1,1999 @@
+[
+ {
+  "sym": "ZECUSDT",
+  "t": "2026-12-20 13:00",
+  "dir": "long",
+  "lane": {
+   "r": -1.0560083787873094,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "ZECUSDT",
+  "t": "2026-12-25 13:00",
+  "dir": "short",
+  "lane": {
+   "r": -0.09061022714121668,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -0.8012755096525797,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -0.8012755096525797,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -0.8012755096525797,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -0.8012755096525797,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "ZECUSDT",
+  "t": "2026-12-26 13:00",
+  "dir": "long",
+  "lane": {
+   "r": -1.0634602916995732,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0778629486956761,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0778629486956761,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0778629486956761,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0778629486956761,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "ZECUSDT",
+  "t": "2026-12-28 06:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "PEPEUSDT",
+  "t": "2026-12-22 03:00",
+  "dir": "long",
+  "lane": {
+   "r": -0.12196572017104379,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -0.9496984963236975,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -0.9496984963236975,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -0.9496984963236975,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -0.9496984963236975,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "PEPEUSDT",
+  "t": "2026-12-22 19:00",
+  "dir": "long",
+  "lane": {
+   "r": -1.0712431225809425,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "PEPEUSDT",
+  "t": "2026-12-25 07:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "UNIUSDT",
+  "t": "2026-12-20 21:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "UNIUSDT",
+  "t": "2026-12-24 19:00",
+  "dir": "short",
+  "lane": {
+   "r": -0.9912270338582317,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0362209573350514,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0362209573350514,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0362209573350514,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0362209573350514,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "UNIUSDT",
+  "t": "2026-12-26 15:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.9225711247793819,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 0.6560439402192313,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_b": {
+   "r": 0.7917374785288647,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_c": {
+   "r": 0.7087629562619966,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_d": {
+   "r": 0.9267766142843791,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  }
+ },
+ {
+  "sym": "ENAUSDT",
+  "t": "2026-12-15 21:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "ENAUSDT",
+  "t": "2026-12-23 16:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "ENAUSDT",
+  "t": "2026-12-25 13:00",
+  "dir": "short",
+  "lane": {
+   "r": 0.5305376866928078,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 2.076284851874915,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  },
+  "mihai_b": {
+   "r": 2.0808415393858453,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  },
+  "mihai_c": {
+   "r": 2.020220612280824,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  },
+  "mihai_d": {
+   "r": 1.490081103607372,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  }
+ },
+ {
+  "sym": "SUIUSDT",
+  "t": "2026-12-23 18:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.035825610791603485,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "SUIUSDT",
+  "t": "2026-12-30 05:00",
+  "dir": "long",
+  "lane": {
+   "r": -1.060421712787494,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0797195579756376,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0797195579756376,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0797195579756376,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0797195579756376,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "AAVEUSDT",
+  "t": "2026-12-31 08:00",
+  "dir": "short",
+  "lane": {
+   "r": 0.0006791970898666915,
+   "why": "PERIOD_END (deschis, marcat)",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 0.0005674819065603704,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  },
+  "mihai_b": {
+   "r": 0.0005674819065603704,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  },
+  "mihai_c": {
+   "r": 0.0005674819065603704,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  },
+  "mihai_d": {
+   "r": 0.0005674819065603704,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  }
+ },
+ {
+  "sym": "WLDUSDT",
+  "t": "2026-12-17 10:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "WLDUSDT",
+  "t": "2026-12-22 05:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.24121743485909694,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 0.38933904041367456,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  },
+  "mihai_b": {
+   "r": 0.38933904041367456,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  },
+  "mihai_c": {
+   "r": 0.38933904041367456,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  },
+  "mihai_d": {
+   "r": 0.38933904041367456,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  }
+ },
+ {
+  "sym": "INJUSDT",
+  "t": "2026-12-15 16:00",
+  "dir": "short",
+  "lane": {
+   "r": 0.27613304125506705,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0527785712132682,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0527785712132682,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0527785712132682,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0527785712132682,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "INJUSDT",
+  "t": "2026-12-19 00:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "INJUSDT",
+  "t": "2026-12-20 13:00",
+  "dir": "long",
+  "lane": {
+   "r": -1.0609349791199125,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0831348405178263,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0831348405178263,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0831348405178263,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0831348405178263,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "INJUSDT",
+  "t": "2026-12-22 12:00",
+  "dir": "short",
+  "lane": {
+   "r": -1.037112022129293,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "INJUSDT",
+  "t": "2026-12-23 23:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.24589924958196152,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "INJUSDT",
+  "t": "2026-12-30 05:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "ZROUSDT",
+  "t": "2026-12-15 23:00",
+  "dir": "short",
+  "lane": {
+   "r": 0.005216922369512603,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  }
+ },
+ {
+  "sym": "ZROUSDT",
+  "t": "2026-12-16 07:00",
+  "dir": "long",
+  "lane": {
+   "r": 2.0068835734380457,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 3.261504291405565,
+   "why": "TP1+TRAIL",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": 4.02369446473983,
+   "why": "TP1+TRAIL",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": 4.142135706440822,
+   "why": "TP1+TRAIL",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": 2.940511640375748,
+   "why": "TP1+TRAIL",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "ZROUSDT",
+  "t": "2026-12-23 07:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "BCHUSDT",
+  "t": "2026-12-20 21:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "BCHUSDT",
+  "t": "2026-12-24 08:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.2500675272036356,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "BCHUSDT",
+  "t": "2026-12-28 02:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "XLMUSDT",
+  "t": "2026-12-19 17:00",
+  "dir": "short",
+  "lane": {
+   "r": 0.8760894265231234,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 0.9466239346114528,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_b": {
+   "r": 0.9176151022254746,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_c": {
+   "r": 0.8357558495707245,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_d": {
+   "r": 0.7409953078905714,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  }
+ },
+ {
+  "sym": "XLMUSDT",
+  "t": "2026-12-23 23:00",
+  "dir": "long",
+  "lane": {
+   "r": -0.04920724191370623,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "GRAMUSDT",
+  "t": "2026-12-17 13:00",
+  "dir": "short",
+  "lane": {
+   "r": -0.06623784113599772,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 1.7789389548945986,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  },
+  "mihai_b": {
+   "r": 1.9025877531948183,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  },
+  "mihai_c": {
+   "r": 1.8349291085736101,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  },
+  "mihai_d": {
+   "r": 1.7884359031179402,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  }
+ },
+ {
+  "sym": "GRAMUSDT",
+  "t": "2026-12-19 17:00",
+  "dir": "short",
+  "lane": {
+   "r": 1.9948218523898993,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 3.7611930575277097,
+   "why": "TP1+TRAIL",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": 3.754894187896672,
+   "why": "TP1+TRAIL",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": 3.4611454864277382,
+   "why": "TP1+TRAIL",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": 3.254008799487313,
+   "why": "TP1+TRAIL",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "GRAMUSDT",
+  "t": "2026-12-24 06:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.33637779966595877,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0250157479975486,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0250157479975486,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0250157479975486,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0250157479975486,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "GRAMUSDT",
+  "t": "2026-12-27 20:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "HBARUSDT",
+  "t": "2026-12-30 14:00",
+  "dir": "long",
+  "lane": {
+   "r": -1.05340421549375,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0720157395642163,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0720157395642163,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0720157395642163,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0720157395642163,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "ASTERUSDT",
+  "t": "2026-12-25 15:00",
+  "dir": "short",
+  "lane": {
+   "r": 0.2417123154072262,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "ASTERUSDT",
+  "t": "2026-12-30 05:00",
+  "dir": "long",
+  "lane": {
+   "r": 1.8701919520125012,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 2.8959548342895314,
+   "why": "DESCHIS (marcat la piata) dupa TP1",
+   "fills": 2
+  },
+  "mihai_b": {
+   "r": 2.8959548342895314,
+   "why": "DESCHIS (marcat la piata) dupa TP1",
+   "fills": 2
+  },
+  "mihai_c": {
+   "r": 2.8959548342895314,
+   "why": "DESCHIS (marcat la piata) dupa TP1",
+   "fills": 2
+  },
+  "mihai_d": {
+   "r": 1.410147173751728,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  }
+ },
+ {
+  "sym": "XPLUSDT",
+  "t": "2026-12-23 11:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.5167547531432969,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "ONDOUSDT",
+  "t": "2026-12-30 11:00",
+  "dir": "long",
+  "lane": {
+   "r": -1.04442787478215,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0600155108733016,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0600155108733016,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0600155108733016,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0600155108733016,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "ONDOUSDT",
+  "t": "2026-12-31 07:00",
+  "dir": "short",
+  "lane": {
+   "r": 0.021255759155126935,
+   "why": "PERIOD_END (deschis, marcat)",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "fara umplere inca"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "fara umplere inca"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "fara umplere inca"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "fara umplere inca"
+  }
+ },
+ {
+  "sym": "STRKUSDT",
+  "t": "2026-12-22 20:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "STRKUSDT",
+  "t": "2026-12-23 10:00",
+  "dir": "short",
+  "lane": {
+   "r": -0.9379521391730565,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0050781495571617,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0050781495571617,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0050781495571617,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0050781495571617,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "FILUSDT",
+  "t": "2026-12-25 05:00",
+  "dir": "long",
+  "lane": {
+   "r": -0.029012071798553415,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  }
+ },
+ {
+  "sym": "FILUSDT",
+  "t": "2026-12-25 19:00",
+  "dir": "short",
+  "lane": {
+   "r": 0.8595837281517014,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 0.6038656172372433,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_b": {
+   "r": 0.559151000392656,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_c": {
+   "r": 0.47488060485002787,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_d": {
+   "r": 0.6298964901413004,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  }
+ },
+ {
+  "sym": "TIAUSDT",
+  "t": "2026-12-16 14:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "SKYUSDT",
+  "t": "2026-12-19 21:00",
+  "dir": "short",
+  "lane": {
+   "r": 0.8545528712857251,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 0.5627958688167497,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_b": {
+   "r": 0.7458244330903118,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_c": {
+   "r": 0.7466974844273061,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_d": {
+   "r": 0.6748576174357045,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  }
+ },
+ {
+  "sym": "SKYUSDT",
+  "t": "2026-12-24 07:00",
+  "dir": "long",
+  "lane": {
+   "r": -0.017119303212776927,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 0.833284523605204,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": 0.833284523605204,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": 0.833284523605204,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": 0.833284523605204,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "SKYUSDT",
+  "t": "2026-12-26 12:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.2106706689820373,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "SKYUSDT",
+  "t": "2026-12-28 11:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.7982112768597591,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "SKYUSDT",
+  "t": "2026-12-30 16:00",
+  "dir": "short",
+  "lane": {
+   "r": -0.1126254339322345,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -0.03747256149412939,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  },
+  "mihai_b": {
+   "r": -0.03747256149412939,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  },
+  "mihai_c": {
+   "r": -0.03747256149412939,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  },
+  "mihai_d": {
+   "r": -0.03747256149412939,
+   "why": "DESCHIS (marcat la piata)",
+   "fills": 1
+  }
+ },
+ {
+  "sym": "RENDERUSDT",
+  "t": "2026-12-30 05:00",
+  "dir": "long",
+  "lane": {
+   "r": -1.053345221240571,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0711453214303492,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0711453214303492,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0711453214303492,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0711453214303492,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "BNBUSDT",
+  "t": "2026-12-22 20:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "BNBUSDT",
+  "t": "2026-12-30 08:00",
+  "dir": "long",
+  "lane": {
+   "r": -0.1391452848669127,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 2.4595436038503364,
+   "why": "DESCHIS (marcat la piata) dupa TP1",
+   "fills": 2
+  },
+  "mihai_b": {
+   "r": 2.4595436038503364,
+   "why": "DESCHIS (marcat la piata) dupa TP1",
+   "fills": 2
+  },
+  "mihai_c": {
+   "r": 2.4595436038503364,
+   "why": "DESCHIS (marcat la piata) dupa TP1",
+   "fills": 2
+  },
+  "mihai_d": {
+   "r": 1.3613937326040941,
+   "why": "TP1+TRAIL",
+   "fills": 2
+  }
+ },
+ {
+  "sym": "BNBUSDT",
+  "t": "2026-12-30 19:00",
+  "dir": "short",
+  "lane": {
+   "r": -1.1044784463236035,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.144157665550767,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.144157665550767,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.144157665550767,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.144157665550767,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "FETUSDT",
+  "t": "2026-12-20 02:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "FETUSDT",
+  "t": "2026-12-26 21:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "QNTUSDT",
+  "t": "2026-12-25 05:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.1554895529745983,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "ANULAT (setup nou)"
+  }
+ },
+ {
+  "sym": "QNTUSDT",
+  "t": "2026-12-26 09:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "INITUSDT",
+  "t": "2026-12-26 14:00",
+  "dir": "short",
+  "lane": {
+   "r": -1.0096884102209935,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.013915588798901,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.013915588798901,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.013915588798901,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.013915588798901,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "INITUSDT",
+  "t": "2026-12-27 10:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.841742753596462,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.025094863580643,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.025094863580643,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.025094863580643,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.025094863580643,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "INITUSDT",
+  "t": "2026-12-30 19:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "NIGHTUSDT",
+  "t": "2026-12-18 08:00",
+  "dir": "short",
+  "lane": {
+   "r": -0.2562749253719396,
+   "why": "SUPERSEDED",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -1.0271421405031866,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -1.0271421405031866,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -1.0271421405031866,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -1.0271421405031866,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "NIGHTUSDT",
+  "t": "2026-12-18 21:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "APTUSDT",
+  "t": "2026-12-23 17:00",
+  "dir": "long",
+  "lane": {
+   "r": 0.8610156936683045,
+   "why": "TP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": 0.666637637778703,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_b": {
+   "r": 0.7036669125460653,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_c": {
+   "r": 0.649577238465297,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  },
+  "mihai_d": {
+   "r": 0.7368105560081333,
+   "why": "TP1+TRAIL",
+   "fills": 1
+  }
+ },
+ {
+  "sym": "APTUSDT",
+  "t": "2026-12-26 08:00",
+  "dir": "short",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "APTUSDT",
+  "t": "2026-12-30 05:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "PENGUUSDT",
+  "t": "2026-12-23 18:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ },
+ {
+  "sym": "PENGUUSDT",
+  "t": "2026-12-25 23:00",
+  "dir": "long",
+  "lane": {
+   "r": -0.8862144011670383,
+   "why": "STOP",
+   "porti": []
+  },
+  "porti_lane": [],
+  "mihai_a": {
+   "r": -0.9863644935419102,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_b": {
+   "r": -0.9863644935419102,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_c": {
+   "r": -0.9863644935419102,
+   "why": "STOP",
+   "fills": 3
+  },
+  "mihai_d": {
+   "r": -0.9863644935419102,
+   "why": "STOP",
+   "fills": 3
+  }
+ },
+ {
+  "sym": "JSTUSDT",
+  "t": "2026-12-28 20:00",
+  "dir": "long",
+  "lane": null,
+  "porti_lane": [
+   "no_fill"
+  ],
+  "mihai_a": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_b": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_c": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  },
+  "mihai_d": {
+   "r": null,
+   "why": "RATAT (TP fara umplere)"
+  }
+ }
+]
