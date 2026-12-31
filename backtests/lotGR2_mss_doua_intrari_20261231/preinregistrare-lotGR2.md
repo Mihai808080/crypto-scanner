@@ -34,3 +34,16 @@ Scrisă și urcată **înainte** de MDE-ul acestui lot și de orice rulare cu se
   - Același lucru apare la verificarea DCA1HX: 32 de setup-uri umplute în ambele variante.
   - Scara 50/50 schimbă ponderile, nu numărul de umpleri.
 - Verificarea DCA1HX cu 50/50 a fost făcută înainte (16 zile, aceleași date, nu se folosește aici).
+
+## MDE (`mde_GR2.json`, fără semn) — după urcarea preînregistrării
+| Variantă | core-12: tranz. / MDE | universul A (220 de monede): tranz. / MDE |
+|---|---|---|
+| B_a | 164 / 0,333 | 928 / 0,1555 |
+| B_b | 164 / 0,338 | 929 / 0,1525 |
+| B_c | 164 / 0,337 | 930 / 0,1536 |
+| B_d | 164 / 0,329 | 930 / **0,1503** |
+
+- Pe core-12 nu trece nimic, deci s-a aplicat extensia declarată (universul A). Nici acolo nu trece nimic.
+- B_d ratează la limită (0,1503 > 0,15), dar poarta nu se relaxează.
+- **Lot sărit în întregime, fără rulare cu semn, nenumărat.**
+- Numărul de tranzacții e identic cu GR (prima treaptă e tot 0,618), deci scara 50/50 n-a adus mai multe umpleri.
