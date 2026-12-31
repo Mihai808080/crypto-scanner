@@ -8,7 +8,7 @@ Reguli: preinregistrare-lotGU.md."""
 import os, sys, json, gzip, glob, math
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-sys.path.insert(0, REPO); C = os.path.join(REPO, "backtests", "perp_univ", ".cache"); sys.path.insert(0, C)
+sys.path.insert(0, REPO); C = os.path.join(REPO, "backtests", "perp_univ", ".cache"); sys.path.insert(0, os.path.join(REPO, "backtests", "perp_univ"))
 COST = 2 * 2 * (0.0005 + 0.0002)
 
 
