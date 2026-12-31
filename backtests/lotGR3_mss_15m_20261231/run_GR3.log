@@ -1,0 +1,12 @@
+B_a [univ]: n=3858 (248 monede, long 1910) bani=+0.005 CI[-0.066;+0.076] p=0.8873 brut=+0.049 castig=40% umplere=0.92 jum=-0.035/+0.045 faraTop1=-0.045 total=+20 iesiri={'TP+TRAIL': 1520, 'STOP': 2320, 'INVALID': 18}
+   ani {2021: (11, 0.152), 2022: (723, 0.023), 2023: (680, -0.134), 2024: (1202, 0.014), 2025: (923, 0.077), 2026: (319, 0.014)}
+   VERDICT {'holm_lot': False, 'ani_2din3': True, 'fara_top1_pozitiv': False, 'ambele_jumatati': False, 'CASTIGATOR': False, 'holm_cum': False}
+B_b [univ]: n=3860 (248 monede, long 1912) bani=+0.008 CI[-0.066;+0.082] p=0.8317 brut=+0.052 castig=40% umplere=0.92 jum=-0.036/+0.052 faraTop1=-0.035 total=+31 iesiri={'TP+TRAIL': 1520, 'STOP': 2322, 'INVALID': 18}
+   ani {2021: (12, 0.071), 2022: (723, 0.026), 2023: (681, -0.137), 2024: (1202, 0.027), 2025: (923, 0.072), 2026: (319, 0.017)}
+   VERDICT {'holm_lot': False, 'ani_2din3': True, 'fara_top1_pozitiv': False, 'ambele_jumatati': False, 'CASTIGATOR': False, 'holm_cum': False}
+B_c [univ]: n=3858 (248 monede, long 1909) bani=+0.019 CI[-0.054;+0.092] p=0.6103 brut=+0.063 castig=40% umplere=0.92 jum=-0.024/+0.062 faraTop1=-0.033 total=+73 iesiri={'TP+TRAIL': 1521, 'STOP': 2319, 'INVALID': 18}
+   ani {2021: (11, 0.166), 2022: (723, 0.043), 2023: (681, -0.129), 2024: (1201, 0.019), 2025: (923, 0.102), 2026: (319, 0.035)}
+   VERDICT {'holm_lot': False, 'ani_2din3': True, 'fara_top1_pozitiv': False, 'ambele_jumatati': False, 'CASTIGATOR': False, 'holm_cum': False}
+B_d [univ]: n=3863 (248 monede, long 1914) bani=+0.005 CI[-0.068;+0.078] p=0.8879 brut=+0.049 castig=40% umplere=0.92 jum=-0.040/+0.050 faraTop1=-0.033 total=+20 iesiri={'TP+TRAIL': 1522, 'STOP': 2323, 'INVALID': 18}
+   ani {2021: (12, 0.088), 2022: (723, 0.021), 2023: (682, -0.135), 2024: (1204, 0.031), 2025: (922, 0.054), 2026: (320, 0.027)}
+   VERDICT {'holm_lot': False, 'ani_2din3': True, 'fara_top1_pozitiv': False, 'ambele_jumatati': False, 'CASTIGATOR': False, 'holm_cum': False}
