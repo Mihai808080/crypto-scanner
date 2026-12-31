@@ -62,3 +62,17 @@ Scrisă și urcată **înainte** de rularea cu semn. Cod: `lotgq.py` (constructo
 
 - Universul: 315 monede cu date (6 fără bare suficiente, sărite).
 - Holm în lot cu m = 2 (A și B15). **Contor +2** (406 → 408). Rulare: `python stats_gq.py run`.
+
+## Corectură (31 dec. 2026, cerută de Mihai) — scrisă ÎNAINTE de re-simulare
+- **Eroarea:** în `k5_*.json.gz`, coloana 5 e deja volumul în dolari. `lotgq.load` calcula lichiditatea zilnică ca volum × preț.
+  - Filtrul de ≥ $10M/zi și treptele de slippage erau greșite: monedele ieftine erau excluse, iar cele scumpe treceau mereu.
+- **Reparația:** doar linia de lichiditate (`dv += r[5]`). Regulile, variantele, costurile și criteriile rămân identice.
+- **Rezultatele v1** sunt păstrate în `v1_*.json`/`v1_*.log`, iar cache-ul v1 în `.cache/lotGQ_v1_lichiditate_gresita`.
+- **Procedura:**
+  - re-simulare completă;
+  - MDE recalculat cu aceeași poartă (0,15, Holm m = 4);
+  - rulare cu semn pe variantele care trec.
+- **Contor:**
+  - A și B15 sunt deja numărate (+2), deci nu se mai numără o dată;
+  - B1H și C (sărite în v1) se numără doar dacă acum trec poarta;
+  - verdictul final e cel corectat.

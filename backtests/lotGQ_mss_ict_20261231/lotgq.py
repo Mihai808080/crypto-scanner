@@ -47,7 +47,7 @@ def load(sym):
     if os.path.exists(fp):
         with gzip.open(fp, "rt") as f: fund = [{"settleTime": a, "fundingRate": b} for a, b in json.load(f)]
     dv = {}
-    for r in rows: dv[r[0] // 86400000] = dv.get(r[0] // 86400000, 0.0) + r[5] * r[4]
+    for r in rows: dv[r[0] // 86400000] = dv.get(r[0] // 86400000, 0.0) + r[5]  # corectat 31 dec.: coloana 5 din k5 e deja volum in $ (versiunea 1 inmultea cu pretul)
     return rows, fund, dv
 
 
