@@ -12,7 +12,7 @@ Scrisă și urcată **înainte** de rularea cu semn. Cod: `lotgq.py` (constructo
 - **Nou → se numără.**
 
 ## Date și motor
-- **Universul A din `perp_univ`** (bare de 5m Binance perp → 15m/1h/4h, 2022 – feb. 2026), **fără cele 12 simboluri SEARCH** pe care s-a construit DCA-1H. Monedele sunt deci nevăzute la dezvoltarea scannerului.
+- **Universul A din `perp_univ`** (bare de 5m Binance perp → 15m/1h/4h; acoperirea efectivă a ieșit dec. 2021 – nov. 2026, după încălzire), **fără cele 12 simboluri SEARCH** pe care s-a construit DCA-1H. Monedele sunt deci nevăzute la dezvoltarea scannerului.
 - **Motorul de execuție e al scannerului** (`backtests.search.engine`), neschimbat:
   - umpleri limit (trecere strictă);
   - costuri maker 0,02% (TP maker; stop/invalidare taker 0,05% + slippage);

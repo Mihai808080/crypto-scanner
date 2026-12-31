@@ -1,0 +1,8 @@
+REF: n=6725 (207 monede, 2021-12-21..2026-11-25) bani=-0.042 CI[-0.072;-0.012] p=0.0057 motor=-0.033 castig=49% umplere=0.75 jum=-0.036/-0.048 faraTop1=-0.066 total=-283 vsREF=+0.000 iesiri={'TP': 2052, 'STOP': 2298, 'SUPERSEDED': 2361, 'INVALID': 14}
+   ani {2021: (44, -0.164), 2022: (1313, -0.005), 2023: (1311, -0.078), 2024: (2062, -0.059), 2025: (1473, -0.009), 2026: (522, -0.064)}
+A: n=803 (152 monede, 2021-12-21..2026-11-20) bani=-0.063 CI[-0.132;+0.007] p=0.0784 motor=-0.054 castig=54% umplere=0.71 jum=-0.089/-0.036 faraTop1=-0.087 total=-50 vsREF=-0.020 iesiri={'TP': 261, 'SUPERSEDED': 292, 'STOP': 250}
+   ani {2021: (3, 0.085), 2022: (142, 0.028), 2023: (138, 0.035), 2024: (286, -0.189), 2025: (167, -0.005), 2026: (67, -0.068)}
+   VERDICT {'holm_lot': False, 'bate_REF': False, 'ani_2din3': False, 'fara_top1_pozitiv': False, 'ambele_jumatati': False, 'CASTIGATOR': False, 'holm_cum': False}
+B15: n=3157 (193 monede, 2021-12-21..2026-11-28) bani=-0.108 CI[-0.189;-0.027] p=0.0093 motor=-0.079 castig=29% umplere=1.00 jum=-0.067/-0.149 faraTop1=-0.168 total=-341 vsREF=-0.066 iesiri={'STOP': 2251, 'TP': 906}
+   ani {2021: (46, -0.515), 2022: (639, -0.055), 2023: (542, 0.07), 2024: (966, -0.201), 2025: (764, -0.129), 2026: (200, -0.137)}
+   VERDICT {'holm_lot': False, 'bate_REF': False, 'ani_2din3': False, 'fara_top1_pozitiv': False, 'ambele_jumatati': False, 'CASTIGATOR': False, 'holm_cum': False}
