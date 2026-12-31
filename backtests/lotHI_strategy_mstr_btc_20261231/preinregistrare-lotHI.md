@@ -33,3 +33,16 @@ Narațiunea populară: „Saylor cumpără → BTC urcă" (cerere mare, semnal d
 
 ## Poarta de putere (fixată înainte de MDE)
 MDE pe orizontul primar ≤ 2% (deff 3, m = 2), nesemnat. Ce nu trece se sare și nu se numără.
+
+Notă: descărcarea documentelor 8-K de pe www.sec.gov a fost refuzată (403 pentru clienții fără date de contact); nu am
+insistat. Lista cumpărărilor vine din registrul Strategy, ora din indexul public data.sec.gov (care a răspuns).
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn (`mde_HI.json`)
+| Ipoteză | Evenimente | σ primar | MDE deff 3 | Decizie |
+|---|---|---|---|---|
+| H1 cumpărare ≥ 100 BTC → long 24h | 122 | 3,41% | **1,65%** | **rulează** |
+| H2 idem → long 72h | 122 | 4,74% | 2,29% | sărit, fără putere |
+
+## Rezultat (`results_lotHI.json`, `run_HI.log`) — RESPINS
+- H1, long 24h: net **−0,29%** (p 0,35), brut −0,15%; față de null B −0,21%; 0 condiții din 6.
+- Nici „Saylor cumpără → BTC urcă", nici un efect semnificativ invers (vinde la știre). Descriptiv 72h: +0,19% (p 0,67). Contorul: +1.

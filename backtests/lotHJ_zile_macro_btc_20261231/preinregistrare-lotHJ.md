@@ -29,3 +29,18 @@ Zilele CPI și locuri de muncă nu au fost testate → idee nouă.
 
 ## Poarta de putere (fixată înainte de MDE)
 MDE pe 24h ≤ 2% (deff 3, m = 4), nesemnat. Ce nu trece se sare și nu se numără.
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn (`mde_HJ.json`)
+| Ipoteză | Evenimente | σ 24h | MDE deff 3 | Decizie |
+|---|---|---|---|---|
+| H1 zilele CPI | 81 | 3,74% | 2,40% | sărit, fără putere |
+| H2 zilele NFP | 81 | 2,90% | **1,86%** | **rulează** |
+| H3 zilele FOMC | 54 | 4,10% | 3,23% | sărit, fără putere |
+| H4 reuniunea (Savor–Wilson) | 214 | 3,56% | **1,41%** | **rulează** |
+
+## Rezultat (`results_lotHJ.json`, `run_HJ.log`) — RESPINS
+- H2, NFP: net **+0,04%** (p 0,91); 0 condiții din 6.
+- H4, toate zilele macro: net **+0,38%** (p 0,12), brut +0,52%; percentila 96 față de null B, dar diferența față de null B
+  +0,40% (p 0,10) și față de null C +0,47% (p 0,057) nu sunt semnificative; 6 din 7 ani pozitivi; fără top 5% −0,13%
+  → **2 din 6 condiții**. Direcția e cea din literatură, efectul e mic și dus de câteva zile mari. Nu se păstrează.
+  O confirmare pe 2016–19 ar avea MDE ~1,8%, de patru ori efectul văzut → fără sens. Contorul: +2.

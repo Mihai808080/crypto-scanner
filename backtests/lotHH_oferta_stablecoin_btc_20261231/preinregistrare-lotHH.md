@@ -31,3 +31,17 @@ Oferta zilnică USDT și USDC din DeFiLlama Stablecoins (cache-ul lotului BW, p�
 
 ## Poarta de putere (fixată înainte de MDE)
 MDE pe orizontul primar ≤ 2% (deff 3, m = 4), nesemnat. Ce nu trece se sare și nu se numără.
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn (`mde_HH.json`)
+| Ipoteză | Evenimente | σ primar | MDE deff 3 | Decizie |
+|---|---|---|---|---|
+| H1 creștere ≥ p90 → long 72h | 78 | 6,11% | 4,00% | sărit, fără putere |
+| H2 contracție ≤ p10 → short 72h | 155 | 5,38% | 2,50% | sărit, fără putere |
+| H3 creștere ≥ p90 → long 24h | 194 | 3,59% | **1,49%** | **rulează** |
+| H4 contracție ≤ p10 → short 24h | 373 | 3,34% | **1,00%** | **rulează** |
+
+## Rezultat (`results_lotHH.json`, `run_HH.log`) — RESPINS
+- H3, long 24h: net **+0,14%** (p 0,58), brut +0,28%; față de null B +0,12% (p 0,64); 1 condiție din 6.
+- H4, short 24h: net **+0,07%** (p 0,67); față de null B +0,22% (p 0,21); față de null C +0,46% (p 0,011); 1 condiție din 6.
+- Descriptiv (nu e ipoteză rulată): 72h pe aceleași evenimente, long +0,81% (p 0,064), short +0,48% (p 0,10). Niciunul nu bate
+  null B la p < 0,05 și ambele pică fără top 5% → nu se păstrează. Variantele pe 72h cerute nu au avut putere. Contorul: +2.
