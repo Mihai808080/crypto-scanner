@@ -36,3 +36,9 @@ Scrisă și urcată **înainte** de rularea cu semn. Cod: `lotgd.py` (motorul `s
 - **H1** trece poarta → contor +1.
 - **H2** nu trece poarta, deci e **sărită, nenumărată**. Rulez doar H1 (m = 1 în lot).
 - Atenție la H1: evenimentele vin în perioade lungi (2020–21, 2023, 2025–26; niciunul în 2022). Independența reală e mai mică decât arată numărul de zile.
+
+## După rulare (adăugat după rezultate)
+- **H1 respins.** Short-ul pierde −1,19% net (p 0,012), negativ în 5 din 6 ani. Semnul e deci opus: NVT mare apare în piețele pe creștere, iar prețul continuă să urce.
+- Față de null B diferența e −0,60% (p 0,21, percentila 5). Față de null C e −1,16% (p 0,015). Efectul vine în mare parte din regimul pieței (momentum), nu din evaluarea rețelei.
+- **Confirmarea pe 2016–2020** (spot Coinbase, long la NVT ≥ p90) ar avea 329 de evenimente și MDE 72h de 2,77%. Nu are putere, deci nu am rulat-o.
+- Observația rămâne post-hoc, neconfirmabilă și foarte probabil același lucru cu momentum-ul deja respins (M1/FG). Nu e candidat.
