@@ -1,0 +1,7 @@
+H1 4 n 1724 net -0.0031 [-0.0039;-0.0022] p=7.13e-13 brut -0.0017 cost 0.0014 | perm pct 0.00 | -nullC -0.0020 p=0.000115 (acord 0.64) | castig 40% fara top5 -0.0051
+H1 1 n 1724 net -0.0024 [-0.0029;-0.0020] p=2.31e-23 brut -0.0010 cost 0.0014 | perm pct 0.00 | -nullC -0.0010 p=0.000173 (acord 0.64) | castig 38% fara top5 -0.0035
+H1 cl n 1724 net -0.0032 [-0.0042;-0.0022] p=2.69e-10 brut -0.0018 cost 0.0014 | perm pct 0.00 | -nullC -0.0020 p=0.00083 (acord 0.64) | castig 42% fara top5 -0.0057
+H1 24 n 1724 net -0.0041 [-0.0056;-0.0025] p=2.23e-07 brut -0.0027 cost 0.0014 | perm pct 0.00 | -nullC -0.0028 p=0.00471 (acord 0.64) | castig 44% fara top5 -0.0079
+    ani 4h {2020: (241, -0.0028), 2021: (252, -0.002), 2022: (251, -0.0048), 2023: (250, -0.0042), 2024: (252, -0.0024), 2025: (250, -0.0032), 2026: (228, -0.0019)}
+    H1 VERDICT {'holm_lot': False, 'bate_perm_95': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': True}
+QQQ H1 4h descriptiv n 1724 net -0.0029 p=2.36e-11 brut -0.0015

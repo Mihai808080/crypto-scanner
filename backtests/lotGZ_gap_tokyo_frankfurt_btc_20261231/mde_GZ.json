@@ -1,0 +1,31 @@
+{
+ "gate": 0.004,
+ "H1": {
+  "n_events": 1674,
+  "clusters_G": 1674,
+  "per_cluster": 1.0,
+  "mean_cost": 0.0014,
+  "share_long": 0.45639187574671447,
+  "sigma_4": 0.013231447125191203,
+  "mde_4_deff3_lot": 0.0017268998279203062,
+  "mde_4_deff3_cum": 0.0026506631558789392,
+  "mde_4_icc0.2_lot": 0.0009970260805133072,
+  "mde_4_icc0.2_cum": 0.0015303610865777285,
+  "passes_gate": true,
+  "stale_open_days": 0
+ },
+ "H2": {
+  "n_events": 1747,
+  "clusters_G": 1747,
+  "per_cluster": 1.0,
+  "mean_cost": 0.0014000000000000002,
+  "share_long": 0.42873497424155693,
+  "sigma_4": 0.01308162942672509,
+  "mde_4_deff3_lot": 0.0016712942434512939,
+  "mde_4_deff3_cum": 0.002565312707850563,
+  "mde_4_icc0.2_lot": 0.0009649221813516764,
+  "mde_4_icc0.2_cum": 0.0014810839824330904,
+  "passes_gate": true,
+  "stale_open_days": 1
+ }
+}
