@@ -35,3 +35,9 @@ Scrisă și urcată **înainte** de rularea cu semn. Cod: `lotgc.py` (motorul `s
 
 - **H1** nu trece poarta, deci e **sărită, nenumărată**. Nu schimb orizontul după ce am văzut MDE-ul.
 - **H2** trece poarta → contor +1. Rulez doar H2 (m = 1 în lot).
+
+## După rulare (adăugat după rezultate)
+- **H2 respins.** Short-ul pierde −0,83% net (p 0,051), negativ în toți cei 7 ani. Semnul e deci opus: când frica economică e minimă, BTC/ETH urcă în următoarele 72h.
+- Față de null B diferența e doar −0,43% (p 0,32, percentila 9). O mare parte vine din regimul pieței, nu din FEARS.
+- **Confirmarea pe 2016–2020** (spot Coinbase, același semnal, long) ar avea 182 de evenimente și MDE 72h de 2,79%. Nu are putere, deci nu am rulat-o.
+- Observația rămâne post-hoc și neconfirmabilă. Nu e candidat.
