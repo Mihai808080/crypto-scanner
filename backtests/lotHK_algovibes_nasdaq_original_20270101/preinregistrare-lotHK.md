@@ -58,3 +58,21 @@ MDE ≤ 0,05% pe tranzacție (ca GM/GP), calculat cu z pentru Holm m = 3 și put
 ## Cererile (b) și (c), verificate înainte de date (nu sunt ipoteze în acest lot)
 - **(b) scăderea soldului de stablecoins → short BTC (CH-H3), replicare doar pe date nevăzute.** Soldurile DeFiLlama pe burse încep în nov. 2022 și sunt folosite integral de CH. Confirmarea fără Binance (CJ) a picat deja. Date noi de la rularea lui CH (30–31 dec.): ~2 zile, adică 0 evenimente. **Nu există date nevăzute** → nu se rulează, nu se numără.
 - **(c) BC, replicare curată.** Toate piețele istorice independente cu date gratuite au fost încercate: BD, BE, BF, BI, CE, EG, EI. Date noi de la BC (29 dec.): ~3 zile, adică ~2 semnale (ritm ~16 pe lună), cu MDE de ordinul zecilor de procente. **Nu există încă date nevăzute cu putere** → nu se rulează, nu se numără. O replicare curată e posibilă doar înainte, cu regula înghețată (~2–4 ani, vezi `pregatire-4-ianuarie.md`).
+
+## Etapa MDE (nesemnat), înainte de rularea cu semn (`mde_HK.json`)
+| Ipoteză | Tranzacții | rms net | MDE (Holm m = 3) | Decizie |
+|---|---|---|---|---|
+| H1 banda de zgomot originală | 3.047 | 0,57% | **0,033%** | **rulează** |
+| H2 ORB prima bară 5m, 10R | 3.683 | 0,57% | **0,030%** | **rulează** |
+| H3 fade NFP 08:35 → 09:30 | 171 (20 de zile fără minute) | 0,32% | 0,079% | sărit, fără putere |
+
+## Rezultat (`results_lotHK.json`, `run_HK.log`) — RESPINS (contor +2)
+- **H1:** net **+0,015%** pe tranzacție (p 0,15); brut +0,045%, peste permutări (pct 1,00, permutările dau −0,03%).
+  - Pozitiv și înainte, și după 2019, dar doar 9 din 16 ani pozitivi și negativ fără top 1% (−0,013%).
+  - La 3 bp pe picior devine −0,015%. Pe anii nevăzuți de video (2010–2019): +0,008%.
+  - 2 din 5 criterii. Seamănă cu K1: brutul există, costul îl mănâncă.
+- **H2:** net **+0,003%** (p 0,73); brut +0,033%, peste permutări.
+  - Negativ înainte de 2019 (−0,001%), 9 din 17 ani pozitivi, negativ fără top 1%.
+  - R mediu brut +0,15R (descriptiv), dar riscul primei bare e mic, deci costul în R e mare.
+  - 1 din 5 criterii.
+- Niciuna nu se păstrează pentru 4 ianuarie.
