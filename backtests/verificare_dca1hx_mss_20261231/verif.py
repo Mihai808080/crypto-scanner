@@ -15,7 +15,8 @@ from backtests.search import engine, hypotheses as H  # noqa
 from backtests import money  # noqa
 C = os.path.join(REPO, "backtests", "perp_univ", ".cache", "verifDCAX")
 START = int(dt.datetime(2026, 12, 15, 6, 44, tzinfo=dt.timezone.utc).timestamp() * 1000)
-LAD = ((0.618, 0.3), (0.786, 0.3), (0.886, 0.4))
+LAD = ((0.618, 0.5), (0.786, 0.5)) if os.environ.get("LAD") == "50" else ((0.618, 0.3), (0.786, 0.3), (0.886, 0.4))
+SUF = "_50" if os.environ.get("LAD") == "50" else ""
 
 
 def bars(sym):
@@ -95,7 +96,7 @@ for sym in playbooks.DCA1HX_SYMBOLS:
         for mode in "abcd":
             rec["mihai_" + mode] = mihai(b1, atr1, fund, e, r["dir"], r["info"]["leg_origin"], r["info"]["leg_extreme"], cap, mode, pl, ph) if e < len(b1) else {"r": None, "why": "fara bare"}
         rows.append(rec)
-json.dump(rows, open(os.path.join(HERE, "verificare_dca1hx_mss.json"), "w"), indent=1)
+json.dump(rows, open(os.path.join(HERE, f"verificare_dca1hx_mss{SUF}.json"), "w"), indent=1)
 f = lambda x: "—" if x is None or x.get("r") is None else f"{x['r']:+.2f}"
 print(f"setup-uri armate (reconstruite) de la 15 dec.: {len(rows)}; date pana la {dt.datetime.fromtimestamp(b1[-1]['t']/1000, dt.timezone.utc):%Y-%m-%d %H:%M} UTC")
 for r in rows:
