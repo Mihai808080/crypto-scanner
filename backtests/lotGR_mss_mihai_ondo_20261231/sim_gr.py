@@ -19,7 +19,7 @@ def one(sym):
 if __name__ == "__main__":
     if sys.argv[1] == "core12": syms = list(G.H.SYMBOLS)
     else:
-        syms = sorted(os.path.basename(f)[2:-8] for f in glob.glob(os.path.join(G.CACHE, "k_*.json.gz")))
-        syms = [s for s in syms if s not in G.H.SYMBOLS]
+        sys.path.insert(0, os.path.join(G.CACHE, "..")); import evkit  # universul A declarat
+        syms = [s for s in evkit.universe("A") if s not in G.H.SYMBOLS]
     with Pool(4) as pool:
         for k, (s, r) in enumerate(pool.imap_unordered(one, syms), 1): print(k, len(syms), s, r, flush=True)

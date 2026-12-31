@@ -8,11 +8,16 @@ OUT = os.path.join(G.CACHE, "lotGR"); VARS = ("A_a", "A_b", "A_c", "A_d", "B", "
 day = lambda x: x["t"] // 86400000
 
 
+sys.path.insert(0, os.path.join(G.CACHE, "..")); import evkit  # noqa
+UA = set(evkit.universe("A"))
+
+
 def load(univ):
     T = {v: [] for v in VARS}
     for f in glob.glob(os.path.join(OUT, "*.json")):
         s = os.path.basename(f)[:-5]
         if (s in G.H.SYMBOLS) == (univ == "univ"): continue
+        if univ == "univ" and s not in UA: continue
         d = json.load(open(f))
         for v in VARS:
             for x in d[v]: x["sym"] = s; T[v].append(x)

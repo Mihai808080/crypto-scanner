@@ -50,3 +50,18 @@ Scrisă și urcată **înainte** de MDE și de rularea cu semn. Cod: `lotgr.py` 
 ## Transparență
 - La depanarea simulării am văzut **pe BTC** numărul de ieșiri TP/STOP (19 tranzacții) cu regulile vechi, de dinaintea precizărilor. Diagnosticul de umplere pe BTC (23 din 24 de setup-uri făceau un extrem nou înainte de retragere) a dus la regula de extindere a piciorului.
 - Nu am calculat nicio medie și niciun câștig înainte de această preînregistrare.
+
+## MDE (`mde_GR.json`, fără semn) — calculat DUPĂ urcarea preînregistrării
+| Variantă | core-12: tranz. / MDE | universul A (220 de monede): tranz. / MDE |
+|---|---|---|
+| A_a | 164 / 0,355 | 928 / 0,179 |
+| A_b | 164 / 0,360 | 929 / 0,175 |
+| A_c | 164 / 0,358 | 930 / 0,176 |
+| A_d | 164 / 0,347 | 930 / 0,172 |
+| B | 164 / 0,358 | 929 / 0,161 |
+| C | 70 / 0,498 | 415 / 0,254 |
+| D | 48 / 0,679 | 247 / 0,312 |
+
+- Pe core-12 nicio variantă nu trece poarta de 0,15, deci s-a aplicat extensia declarată (universul A). Nici acolo nu trece niciuna: cea mai apropiată e B, cu 0,161.
+- **Lot sărit în întregime, fără rulare cu semn, nenumărat.**
+- Strategia generează prea puține setup-uri complete (sweep evident + displacement + FVG + MSS + retragere la 0,5), iar TP-ul cu trailing face rezultatele foarte împrăștiate.
