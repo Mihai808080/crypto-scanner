@@ -44,3 +44,10 @@ evenimente într-un singur regim. Null B (același an, aceeași parte a EMA200) 
 | H4 ETH/BTC ≥ p95 → short ETH / long BTC 24h | 121 (113 în 2021) | 2,22% | **1,17%** | **rulează** |
 
 Se rulează H1, H3, H4 (Holm m = 4). Contorul urcă cu 3.
+
+## Rezultat (etapa cu semn, `results_lotHM.json`, `run_HM.log`): RESPINS pe toate trei
+- **H1 (≤ p5 → long ETH / short BTC 72h):** −0,11% net pe tranzacție (p 0,53), brut +0,03%; nu bate null B / C.
+- **H3 (la fel, 24h):** −0,15% (p 0,009), dar brutul e −0,01%: pierderea e doar costul, nu un semn opus de tranzacționat.
+- **H4 (≥ p95 → short ETH / long BTC 24h):** −0,22% (p 0,28); 113 din 121 de evenimente sunt în 2021.
+- Concluzie: nivelul extrem al ETH/BTC pe un an nu prezice revenirea; în 2022–2025 ETH a continuat să piardă față de BTC.
+- În 2026 raportul n-a atins niciun extrem (percentila între 0,06 și 0,77).

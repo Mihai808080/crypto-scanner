@@ -45,3 +45,8 @@ MDE pe orizontul primar ≤ 2% (deff 3, m = 4), nesemnat. Ce nu trece se sare ș
 | H4 hashprice ≥ p90 → short 24h | 199 | 2,90% | **1,19%** | **rulează** |
 
 Se rulează H3 și H4 (Holm m = 4). Contorul urcă cu 2.
+
+## Rezultat (etapa cu semn, `results_lotHN.json`, `run_HN.log`): RESPINS pe ambele
+- **H3 (hashprice ≤ p10 → long 24h):** +0,02% net pe tranzacție (p 0,95), brut +0,16%; mediana 0; negativ fără primele 5%.
+  Descriptiv 72h: −0,07%. Capitularea minerilor măsurată așa nu dă un rebound.
+- **H4 (hashprice ≥ p90 → short 24h):** −0,22% (p 0,28).
