@@ -1,0 +1,10 @@
+{
+ "weeks_eligible": 307,
+ "median_universe": 85,
+ "min_universe": 28,
+ "first_week_universe": 28,
+ "mde_weekly_sigma0.06_a05": 0.00959369483557979,
+ "mde_weekly_sigma0.06_cum92": 0.01472476735924984,
+ "mde_weekly_sigma0.09_a05": 0.014390542253369686,
+ "mde_weekly_sigma0.09_cum92": 0.022087151038874757
+}
