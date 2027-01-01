@@ -32,6 +32,20 @@ DCA1HM (submulțime filtrată pe calendar) e retras din 2026-12-28.
 NEVALIDE** — stopul flip nu era verificat în bara țintei (aceeași eroare
 ca în testul inițial); nu se folosesc în nicio statistică sau verdict.
 
+## Lot regim P3 + P4 — 2026-12-28 (2 variante; contor 86 → 88)
+
+DCA-1H filtrat după regim, aprobat de Mihai. Decisiv pe istoric nevăzut
+2020–2023. Pre-înregistrare publicată înainte de rulare (commit `62c3387`).
+Contorul 84 → 86 e lotul lunar (PR #63).
+
+| Variantă | Filtru | Diferență păstrate − excluse (nevăzut) | p | OOS lot 6 | Verdict |
+|---|---|---|---:|---|---|
+| P3 | doar în direcția lățimii pieței (12 monede peste EMA50 daily, prag 0,5) | +0,018R, CI [−0,121; +0,158] | 0,79 | −0,000R | **RESPINS** |
+| P4 | doar cu MSS 8h (swing 3, logica M1) în aceeași direcție | −0,097R, CI [−0,244; +0,049] | 0,19 | −0,087R | **RESPINS** (semn opus) |
+
+Raport: [regim](briefs/results/regim-2026-12-28.md) · script +
+pre-înregistrare: [`backtests/regime20261228/`](../backtests/regime20261228/).
+
 ## Filtru de calendar DCA-1H — 2026-12-28 (3 variante; contor 81 → 84)
 
 Ideea din videoclipul Trade Travel Chill (primele 12 zile ale lunii +
