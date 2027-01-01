@@ -1,0 +1,38 @@
+{
+ "H1 (USDT.D sus) vs HH_acelasi_semn_oferta": {
+  "zile": 220,
+  "alt": 366,
+  "comune": 55,
+  "jaccard": 0.104
+ },
+ "H1 (USDT.D sus) vs HH_semn_opus": {
+  "zile": 220,
+  "alt": 186,
+  "comune": 21,
+  "jaccard": 0.055
+ },
+ "H1 (USDT.D sus) vs BTC_r7_opus": {
+  "zile": 220,
+  "alt": 238,
+  "comune": 195,
+  "jaccard": 0.741
+ },
+ "H2 (USDT.D jos) vs HH_acelasi_semn_oferta": {
+  "zile": 203,
+  "alt": 186,
+  "comune": 33,
+  "jaccard": 0.093
+ },
+ "H2 (USDT.D jos) vs HH_semn_opus": {
+  "zile": 203,
+  "alt": 366,
+  "comune": 25,
+  "jaccard": 0.046
+ },
+ "H2 (USDT.D jos) vs BTC_r7_opus": {
+  "zile": 203,
+  "alt": 194,
+  "comune": 150,
+  "jaccard": 0.607
+ }
+}
