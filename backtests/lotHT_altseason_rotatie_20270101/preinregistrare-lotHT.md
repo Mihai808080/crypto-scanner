@@ -42,3 +42,13 @@ Panou: 2.181 de zile, A median 0,42; 196 de zile cu A ≥ 0,75 și 546 cu A ≤ 
 | H3 / H4 bitcoin season | 201 | 2,38% | **0,97%** | **rulează** |
 
 Rulează H3 și H4 (Holm rămâne m = 4). Contorul urcă cu 2: 467 + 1 (HS) + 2 = **470**.
+
+## Rezultat (`results_lotHT.json`, `run_HT.log`): RESPINS
+| | 72h net (brut) | p | față de null B |
+|---|---|---|---|
+| H3 bitcoin season → LONG coș / SHORT BTC (revenire) | −0,05% (+0,11%) | 0,75 | +0,19%, p 0,26 |
+| H4 bitcoin season → LONG BTC / SHORT coș (continuare) | −0,27% (−0,11%) | 0,10 | −0,23%, p 0,18 |
+
+- Cost pe capitalul total 0,16%. Niciuna nu trece vreun criteriu. H3 are ani amestecați (2021–2022 pozitivi, 2023–2026 negativi).
+- Descriptiv, 7 zile: H3 +0,03% net (p 0,92), tot din 2021; H4 −0,35%.
+- Altseason (H1/H2) nu a avut putere: doar 73 de episoade, 30 dintre ele în 2021.

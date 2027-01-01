@@ -33,3 +33,9 @@ Aceeași verificare ca în lotul HR de azi: fără open interest istoric gratuit
 | H2 discount → LONG 72h | 173 | 5,09% | 2,07% | **sărit** fără putere (peste 2%) |
 
 Rulează doar H1 (Holm rămâne m = 2, cum s-a declarat). Contorul urcă cu 1.
+
+## Rezultat (`results_lotHS.json`, `run_HS.log`): RESPINS
+- **H1** discount coreean → LONG BTC 24h: **−0,07% net** (brut +0,07%, cost 0,14%), p 0,63, n 390; mediana −0,18%, fără primele 5% −0,46%.
+  Nu bate null B (percentila 75) și e sub null C. Anii: 3 din 7 pozitivi, toți aproape de zero.
+- Descriptiv (72h, nu e ipoteză): −0,04%, p 0,89.
+- Împreună cu CF (partea de sus): prima coreeană de piață nu dă revenire tranzacționabilă pe BTC în niciun sens.
