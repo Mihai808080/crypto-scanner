@@ -49,3 +49,10 @@ MDE pe orizontul primar ≤ 2% (deff 3, m = 4), nesemnat. Ce nu trece se sare ș
 | H4 USDT.D ≤ p10 → long 24h | 203 | 3,13% | **1,27%** | **rulează** |
 
 Se rulează H3 și H4 (Holm m = 4 rămâne, ca la HH). Contorul urcă cu 2 (H1, H2 sărite, nenumărate).
+
+## Rezultat (etapa cu semn, `results_lotHL.json`, `run_HL.log`): RESPINS pe ambele
+- **H3 (USDT.D sus → short 24h):** −0,17% net pe tranzacție (p 0,54), brut −0,03%; nu bate null B / null C; 2 din 6 ani
+  pozitivi. Direcția lui Mihai nu se vede: după o fugă în USDT, BTC nu continuă să scadă.
+- **H4 (USDT.D jos → long 24h):** +0,17% (p 0,44), brut +0,31%, mediana −0,13%, negativ fără primele 5%; 0 din 6 criterii
+  de putere ating pragul (doar 4 din 7 ani pozitivi). Pe 72h (descriptiv, fără putere) +0,51%, p 0,17.
+- Niciun criteriu Holm (lot sau cumulat) nu trece. Contor 440 → **442**.
