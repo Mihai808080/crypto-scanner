@@ -1,0 +1,14 @@
+{
+ "jos": {
+  "zile": 203,
+  "btc_r7": 235,
+  "comune": 127,
+  "jaccard": 0.408
+ },
+ "sus": {
+  "zile": 199,
+  "btc_r7": 191,
+  "comune": 132,
+  "jaccard": 0.512
+ }
+}
