@@ -65,3 +65,18 @@ MDE pe orizontul primar ≤ 2% (deff 3, m = 8), nesemnat. Ce nu trece se sare ș
 | H7 / H8 SUS, 24h | 217 (121 + 96) | 181 | 3,57% | **1,50%** | **rulează** |
 
 Toate 8 rulează (Holm m = 8). Contorul urcă cu 8: 459 → **467**. Ideile 1 și 3 nu se numără (duplicat / fără date).
+
+## Rezultat (etapa cu semn, `results_lotHR.json`, `run_HR.log`): RESPINS pe toate 8
+Net pe tranzacție, pe orizontul primar (brut în paranteză; costul e 0,14%):
+
+| | 4h | 24h |
+|---|---|---|
+| JOS → LONG (revenire) | H1 −0,09% (+0,05%), p 0,23 | H5 −0,05% (+0,09%), p 0,77 |
+| JOS → SHORT (continuare) | H2 −0,19% (−0,05%) | H6 −0,23% (−0,09%) |
+| SUS → SHORT (revenire) | H3 −0,19% (−0,05%) | H7 −0,24% (−0,10%) |
+| SUS → LONG (continuare) | H4 −0,09% (+0,05%) | H8 −0,04% (+0,10%) |
+
+- Brutul e ±0,05% pe 4h și ±0,10% pe 24h, sub costul de 0,14%. Niciuna nu bate null-ul de regim (B) sau null-ul C cu p < 0,05.
+- Brutul ușor pozitiv al ambelor LONG-uri (după capitulare și după squeeze) e deriva generală a pieței: față de null B e ≈ 0.
+- Descriptiv: JOS → LONG ținut 24h cu pauză 4h (nu e o ipoteză) face +0,12% net, p 0,52, iar mediana e 0 și fără primele 5% e −0,34%.
+- Concluzie: pe BTC și ETH, o oră cu umbră lungă, volum extrem și OI în scădere nu dă un sens tranzacționabil după costuri.
