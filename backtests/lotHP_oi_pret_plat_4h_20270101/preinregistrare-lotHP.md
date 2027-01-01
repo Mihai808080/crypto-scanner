@@ -44,3 +44,9 @@ MDE 24h ≤ 2% (deff 3, m = 2), nesemnat. Ce nu trece se sare și nu se numără
 | H2 fade 24h | 1.348 (aceleași) | 981 | 4,19% | **0,61%** | **rulează** |
 
 Ambele rulează. Contorul urcă cu 2.
+
+## Rezultat (etapa cu semn, `results_lotHP.json`, `run_HP.log`): RESPINS pe ambele
+- **H1 breakout 24h:** −0,05% net pe tranzacție (p 0,67), brut +0,09%; nu bate null B (pct 0,81) / null C; 2 din 5 ani pozitivi.
+- **H2 fade 24h:** −0,23% (p 0,05), brut −0,09%.
+- Brutul e practic zero în ambele sensuri (și la 4h, descriptiv: +0,01% / −0,01%): saltul de OI cu prețul plat nu spune încotro
+  pleacă prețul, nici după fluxul taker. Costul de 0,14% face ambele variante negative.

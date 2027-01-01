@@ -49,3 +49,18 @@ MDE pe orizontul primar ≤ 2% (deff 3, m = 8), nesemnat. Ce nu trece se sare ș
 | H7 / H8 vânzare extremă, 24h | 3.540 | 2.224 | 3,48% | **0,36%** | **rulează** |
 
 Toate 8 rulează (Holm m = 8). Contorul urcă cu 8. Costul dus-întors e 0,14%, deci la 4h brutul trebuie să-l depășească.
+
+## Rezultat (etapa cu semn, `results_lotHO.json`, `run_HO.log`): RESPINS pe toate 8
+Net pe tranzacție, pe orizontul primar (brut în paranteză; costul e 0,14%):
+
+| | 4h | 24h |
+|---|---|---|
+| Cumpărare extremă → LONG (continuare) | H1 −0,12% (+0,02%) | H5 −0,00% (+0,14%), p 0,95 |
+| Cumpărare extremă → SHORT (revenire) | H2 −0,16% (−0,02%) | H6 −0,28% (−0,14%) |
+| Vânzare extremă → SHORT (continuare) | H3 −0,16% (−0,02%) | H7 −0,22% (−0,08%) |
+| Vânzare extremă → LONG (revenire) | H4 −0,12% (+0,02%) | H8 −0,06% (+0,08%) |
+
+- Brutul e practic zero pe 4h (±0,02%) și mic pe 24h (cel mult +0,14%, exact cât costul). Niciuna nu bate null-ul de regim (B).
+- „holm_cum: True" din fișier marchează medii **negative** semnificative (pierderea costului), nu un câștig.
+- H3/H7 (continuarea după vânzare extremă) bat null-ul C cu 0,04–0,15% (p 0,02–0,03), dar rămân negative net și sub null B.
+- Concluzie: pe BTC și ETH, o oră cu agresiune taker extremă nu spune nimic util despre următoarele 4h sau 24h, în niciun sens.

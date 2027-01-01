@@ -43,3 +43,12 @@ săptămâni (fără deff). Ce nu trece se sare și nu se numără. Designul nu 
 - 326 de săptămâni (prima: 24 aug. 2020, când există prima dată 30 de monede eligibile), σ săptămânal nesemnat 6,14%,
   **MDE 1,05%** pe săptămână (m = 2) → **H1 și H2 rulează**. Costul mediu (prudent, rotație completă) 0,17% pe săptămână.
 - 2020 are doar 19 săptămâni, deci nu intră la criteriul anilor (≥ 20). Contorul urcă cu 2.
+
+## Rezultat (etapa cu semn, `results_lotHQ.json`, `run_HQ.log`): RESPINS pe ambele
+- **H1 REVERSAL:** −0,81% net pe săptămână (p 0,017), brut −0,65%; sub null-ul de permutare (pct 0,00); negativ pe ambele jumătăți.
+  În top 30, câștigătorii săptămânii trecute **nu** revin.
+- **H2 MOMENTUM:** +0,48% net pe săptămână (IC [−0,19%; +1,14%], p 0,16), brut +0,65%, cost 0,17%. Bate 99% din permutări,
+  4 din 6 ani pozitivi, pozitiv pe 2020–2022 (+0,79%) și pe 2023–2026 (+0,29%). **Pică** Holm (p 0,16) și criteriul fără
+  vârfuri: fără cele mai bune 5% din săptămâni media e −0,38%, mediana −0,06%, 49% săptămâni câștigătoare. Câștigul vine din
+  câteva săptămâni cu rally-uri mari ale monedelor tari (2021, 2025). Nu e candidat; nu se face lane.
+- Cele două ipoteze sunt oglindă (brut ±0,65%); diferența vine doar din cost.
