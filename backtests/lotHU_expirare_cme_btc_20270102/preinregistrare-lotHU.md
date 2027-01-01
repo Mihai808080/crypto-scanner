@@ -50,3 +50,17 @@ MDE pe orizontul primar ≤ 2% (deff 3, m = 4). Ce nu trece se sare și nu se nu
 | H3 / H4 revenire / continuare 72h | 83 | 4,21% | 2,67% | **sărite** fără putere (peste 2%) |
 
 Rulează H1 și H2 (Holm rămâne m = 4). Contorul urcă cu 2: 470 → **472**. Ideile 1 și 3 nu se numără.
+
+## Rezultat (`results_lotHU.json`, `run_HU.log`): RESPINS pe orizontul primar (24h)
+| | 24h net (brut) | p | − null B | − null C (alte vineri) | ani pozitivi | fără top 5% |
+|---|---|---|---|---|---|---|
+| H1 revenire | **+0,14%** (+0,28%) | 0,57 | +0,45%, p 0,075 (percentila 99) | +0,69%, p 0,009 | 4 din 7 | −0,21% |
+| H2 continuare | −0,42% (−0,28%) | 0,09 | −0,45% | −0,70% | 1 din 7 | −0,72% |
+
+- H1 trece 2 din 6 criterii (bate null B la percentila 99, bate null C), dar nu Holm, nu diferența față de null B cu p < 0,05,
+  nu 2/3 din ani și nu supraviețuiește fără primele 5%. Respins.
+- **Descriptiv, nepromovat (72h = H3, sărit la MDE fără putere, deci nu se poate numi câștigător):** revenirea ținută 72h face
+  **+1,19% net** (p 0,008), −null B +1,41% (p 0,003), **−null C +2,18% (p 4·10⁻⁶)**, 5 din 7 ani pozitivi, fără primele 5% +0,48%.
+  Semnalul e puternic pe hârtie, dar are 83 de evenimente și MDE 2,67%, deci riscul de efect umflat de noroc e mare. Nu intră între candidați.
+- Confirmarea pe date nevăzute nu se poate face acum: înainte de 2020 există doar ~24 de expirări CME (dec. 2017 – dec. 2019, spot
+  Coinbase), prea puține pentru putere. Singura cale curată e observarea înainte, lună de lună (decizia lui Mihai, fără lane).
