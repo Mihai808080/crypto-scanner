@@ -1,0 +1,14 @@
+{
+ "sus": {
+  "zile_bdry": 416,
+  "fractie_FP_petrol": 0.107,
+  "fractie_IP_gaz": 0.204,
+  "duplicat": false
+ },
+ "jos": {
+  "zile_bdry": 405,
+  "fractie_FP_petrol": 0.117,
+  "fractie_IP_gaz": 0.237,
+  "duplicat": false
+ }
+}
