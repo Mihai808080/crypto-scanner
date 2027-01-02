@@ -1,0 +1,22 @@
+{
+ "H1": {
+  "sym": "BTCUSDT",
+  "n_trades": 203,
+  "zile": 2495,
+  "rms_trade": 0.21276971306966838,
+  "durata_mediana_zile": 1,
+  "mde_trade_deff3_m2": 0.07974423871664164,
+  "mde_trade_deff1_m2": 0.04604035768937483,
+  "n_pre_T5": 97
+ },
+ "H2": {
+  "sym": "ETHUSDT",
+  "n_trades": 177,
+  "zile": 2495,
+  "rms_trade": 0.17319829611484755,
+  "durata_mediana_zile": 2,
+  "mde_trade_deff3_m2": 0.06951755825039807,
+  "mde_trade_deff1_m2": 0.04013598096927281,
+  "n_pre_T5": 99
+ }
+}

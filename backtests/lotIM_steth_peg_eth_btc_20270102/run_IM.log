@@ -1,0 +1,12 @@
+H1 (1, 1) n 45 net -0.0026 [-0.0053;0.0001] p=0.0634 brut -0.0012 cost 0.0014 | -nullB -0.0009 p=0.511 pct 0.28 | -nullC -0.0014 p=0.298 | med -0.0027 fara top5 -0.0038
+    ani {2021: (2, -0.0101), 2022: (15, -0.004), 2023: (11, -0.0034), 2024: (7, 0.0006), 2025: (6, -0.0001), 2026: (4, -0.0004)}
+    H1 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H2 (1, -1) n 45 net -0.0002 [-0.0029;0.0025] p=0.858 brut 0.0012 cost 0.0014 | -nullB 0.0010 p=0.456 pct 0.81 | -nullC 0.0012 p=0.395 | med -0.0001 fara top5 -0.0016
+    ani {2021: (2, 0.0073), 2022: (15, 0.0012), 2023: (11, 0.0006), 2024: (7, -0.0034), 2025: (6, -0.0027), 2026: (4, -0.0024)}
+    H2 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H3 (-1, -1) n 81 net 0.0005 [-0.0025;0.0035] p=0.726 brut 0.0019 cost 0.0014 | -nullB 0.0021 p=0.176 pct 0.96 | -nullC 0.0021 p=0.159 | med 0.0010 fara top5 -0.0012
+    ani {2021: (6, -0.0058), 2022: (34, 0.0024), 2023: (5, -0.0101), 2024: (18, 0.001), 2025: (10, 0.002), 2026: (8, 0.0012)}
+    H3 VERDICT {'holm_lot': False, 'bate_nullB_95': True, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': True, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H4 (-1, 1) n 81 net -0.0033 [-0.0063;-0.0003] p=0.0295 brut -0.0019 cost 0.0014 | -nullB -0.0022 p=0.144 pct 0.01 | -nullC -0.0024 p=0.12 | med -0.0038 fara top5 -0.0054
+    ani {2021: (6, 0.003), 2022: (34, -0.0052), 2023: (5, 0.0073), 2024: (18, -0.0038), 2025: (10, -0.0048), 2026: (8, -0.004)}
+    H4 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

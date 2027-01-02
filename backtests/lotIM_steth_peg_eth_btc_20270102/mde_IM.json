@@ -1,0 +1,56 @@
+{
+ "zile_z": 1813,
+ "gate": 0.02,
+ "H1": {
+  "n_events": 45,
+  "clusters_G": 45,
+  "per_cluster": 1.0,
+  "mean_cost": 0.0014,
+  "share_long": 1.0,
+  "sigma_24": 0.008982074132042186,
+  "mde_24_deff3_lot": 0.007744438165891848,
+  "mde_24_deff3_cum": 0.010974766801917677,
+  "mde_24_icc0.2_lot": 0.004471253459800071,
+  "mde_24_icc0.2_cum": 0.00633628456738054,
+  "passes_gate": true
+ },
+ "H2": {
+  "n_events": 45,
+  "clusters_G": 45,
+  "per_cluster": 1.0,
+  "mean_cost": 0.0014,
+  "share_long": 0.0,
+  "sigma_24": 0.008982074132042186,
+  "mde_24_deff3_lot": 0.007744438165891848,
+  "mde_24_deff3_cum": 0.010974766801917677,
+  "mde_24_icc0.2_lot": 0.004471253459800071,
+  "mde_24_icc0.2_cum": 0.00633628456738054,
+  "passes_gate": true
+ },
+ "H3": {
+  "n_events": 81,
+  "clusters_G": 81,
+  "per_cluster": 1.0,
+  "mean_cost": 0.0014,
+  "share_long": 0.0,
+  "sigma_24": 0.013560232355883342,
+  "mde_24_deff3_lot": 0.008714533829802567,
+  "mde_24_deff3_cum": 0.012349504834414523,
+  "mde_24_icc0.2_lot": 0.005031338452498612,
+  "mde_24_icc0.2_cum": 0.0071299899405078086,
+  "passes_gate": true
+ },
+ "H4": {
+  "n_events": 81,
+  "clusters_G": 81,
+  "per_cluster": 1.0,
+  "mean_cost": 0.0014,
+  "share_long": 1.0,
+  "sigma_24": 0.013560232355883342,
+  "mde_24_deff3_lot": 0.008714533829802567,
+  "mde_24_deff3_cum": 0.012349504834414523,
+  "mde_24_icc0.2_lot": 0.005031338452498612,
+  "mde_24_icc0.2_cum": 0.0071299899405078086,
+  "passes_gate": true
+ }
+}

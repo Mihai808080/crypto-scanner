@@ -1,0 +1,16 @@
+{
+ "H1_exit_short": {
+  "n": 135,
+  "rms_pct": 5.297812235364498,
+  "mde_pct": 2.4348219326368143,
+  "trece": false,
+  "zilnice": 109
+ },
+ "H2_entry_long": {
+  "n": 115,
+  "rms_pct": 6.73074434685719,
+  "mde_pct": 3.3515963003689606,
+  "trece": false,
+  "zilnice": 101
+ }
+}

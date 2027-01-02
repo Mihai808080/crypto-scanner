@@ -1,0 +1,138 @@
+"""Motor comun (copie lot CP = copia lotului CO, simbol configurabil; din lot CN: off_h poate fi functie de zi, orizont primar per ipoteza) pentru loturile CG-CM (2026-12-31): semnal zilnic pe BTC -> o intrare, null B (regim) si null C (potrivit).
+Reguli: preinregistrare-lotCG.md / preinregistrare-lotCH.md."""
+import math, os, random, sys
+from datetime import datetime, timezone
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "backtests", "perp_univ"))
+import evkit as K  # noqa
+
+H, DAY = K.H, K.DAY
+HZ = {"24": 24 * H, "72": 72 * H}; PRIM = "24"; NNULL = 100; NCTL = 20
+LAST = K.END_MS - 8 * DAY
+YEAR = lambda t: datetime.fromtimestamp(t / 1000, timezone.utc).year
+ms = lambda s: int(datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
+
+
+def ema(xs, n=200):
+    out = [None] * len(xs)
+    if len(xs) < n: return out
+    e = sum(xs[:n]) / n; out[n - 1] = e; a = 2 / (n + 1)
+    for i in range(n, len(xs)): e = a * xs[i] + (1 - a) * e; out[i] = e
+    return out
+
+
+def pct_prior(x, win, minw, by_index=False):
+    ks = sorted(x); out = {}
+    for i, D in enumerate(ks):
+        prev = [x[k] for k in ks[max(0, i - win):i]] if by_index else [x[d] for d in range(D - win * DAY, D, DAY) if d in x]
+        if len(prev) >= minw: out[D] = sum(1 for v in prev if v < x[D]) / len(prev)
+    return out
+
+
+def z_prior(x, win, minw):
+    out = {}
+    for D in x:
+        prev = [x[d] for d in range(D - win * DAY, D, DAY) if d in x]
+        if len(prev) < minw: continue
+        m = sum(prev) / len(prev); sd = math.sqrt(sum((v - m) ** 2 for v in prev) / (len(prev) - 1))
+        if sd > 0: out[D] = (x[D] - m) / sd
+    return out
+
+
+_C = {}
+def btc(sym="BTCUSDT"):
+    if sym not in _C:
+        c = K.Coin(sym); _C[sym] = (c, ema([r[4] for r in c.rows]))
+    return _C[sym]
+
+
+def events(score, is_ev, is_norm, d, off_h, tag, start, cool_days=1, sym="BTCUSDT"):
+    """score: {D: valoare}; intrare la D+1 00:00 + off_h ore, directie d."""
+    c, em = btc(sym); R = c.rows; OFF = (lambda t: off_h(t) * H) if callable(off_h) else (lambda t, o=off_h * H: o); ret = {}
+    for D in score:
+        a, b = c.open_at(D), c.open_at(D + DAY)
+        if a and b: ret[D] = b / a - 1
+    ok = lambda t: (t + DAY + OFF(t)) in c.idx and em[c.idx[t + DAY + OFF(t)] - 1] is not None
+    side = lambda t: R[c.idx[t + DAY + OFF(t)] - 1][4] > em[c.idx[t + DAY + OFF(t)] - 1]
+    ev, last = [], -10 ** 15
+    for D in sorted(score):
+        if not (start <= D <= LAST) or D not in ret or not is_ev(score[D]) or D - last < cool_days * DAY: continue
+        e0 = D + DAY + OFF(D); e = c.event(D + DAY, e0, d, HZ)
+        if e is None or not ok(D): continue
+        last = D; e.update({"s": score[D], "ret_D": ret[D]}); above = side(D)
+        rng = random.Random(f"{tag}-{D}"); yr = YEAR(D)
+        pool = [t for t in ret if YEAR(t) == yr and abs(t - D) > 14 * DAY and ok(t) and side(t) == above]
+        e["nullB"] = {nm: [] for nm in HZ}
+        for _ in range(NNULL if pool else 0):
+            t = pool[rng.randrange(len(pool))]; y = c.event(t + DAY, t + DAY + OFF(t), d, HZ)
+            if y:
+                for nm in HZ: e["nullB"][nm].append(y["r" + nm] - y["cost"])
+        band = max(0.01, 0.25 * abs(ret[D]))
+        cp = [t for t in ret if is_norm(score[t]) and abs(ret[t] - ret[D]) <= band and abs(t - D) > 7 * DAY]
+        rng.shuffle(cp); e["nullC"] = {nm: [] for nm in HZ}
+        for t in cp[:NCTL * 2]:
+            y = c.event(t + DAY, t + DAY + OFF(t), d, HZ)
+            if y:
+                for nm in HZ: e["nullC"][nm].append(y["r" + nm] - y["cost"])
+            if len(e["nullC"][PRIM]) >= NCTL: break
+        ev.append(e)
+    return ev, {"days_with_score": len(score), "events": len(ev)}
+
+
+def summarize(s, nm):
+    net = [e["r" + nm] - e["cost"] for e in s]; keys = [K.day_key(e) for e in s]; prim = K.cl(net, keys); mB = []
+    for r in range(NNULL):
+        v = [e["nullB"][nm][r] for e in s if len(e["nullB"][nm]) > r]
+        if v: mB.append(sum(v) / len(v))
+    pB = [(e["r" + nm] - e["cost"] - K.mean(e["nullB"][nm]), K.day_key(e)) for e in s if e["nullB"][nm]]
+    pC = [(e["r" + nm] - e["cost"] - K.mean(e["nullC"][nm]), K.day_key(e)) for e in s if e["nullC"][nm]]
+    yrs = {}
+    for e, v in zip(s, net): yrs.setdefault(YEAR(e["t"]), []).append(v)
+    yok = [K.mean(v) for v in yrs.values() if len(v) >= 20]; srt = sorted(net)
+    return {"primary": prim, "gross": K.mean([e["r" + nm] for e in s]), "cost": K.mean([e["cost"] for e in s]),
+            "nullB_mean": K.mean(mB), "nullB_pct": sum(1 for v in mB if v < prim["mean"]) / len(mB) if mB else 0,
+            "minus_nullB": K.cl([a for a, _ in pB], [b for _, b in pB]),
+            "minus_nullC": K.cl([a for a, _ in pC], [b for _, b in pC]) if len(pC) > 20 else None,
+            "years": {y: [len(v), K.mean(v)] for y, v in sorted(yrs.items())},
+            "years_pos_share_n20": sum(1 for v in yok if v > 0) / len(yok) if yok else 0,
+            "mean_without_top5pct": K.mean(srt[: int(len(srt) * 0.95)]), "median": srt[len(srt) // 2],
+            "win": sum(1 for v in net if v > 0) / len(net)}
+
+
+PRIMS = {}
+def stage_mde(hyps, m_lot, m_cum, path):
+    import json
+    out = {}
+    for h, fn in hyps.items():
+        s, info = fn()
+        out[h] = {"info": info, **K.mde(s, list(HZ), ckey=K.day_key, m_lot=m_lot, m_cum=m_cum)}
+        out[h]["years"] = {y: sum(1 for e in s if YEAR(e["t"]) == y) for y in sorted({YEAR(e["t"]) for e in s})}
+    json.dump(out, open(path, "w"), indent=1)
+    for h, v in out.items():
+        P = PRIMS.get(h, PRIM); print(h, v["info"], "n", v["n_events"], "sig%s %.4f MDE%s %.4f" % (P, v["sigma_" + P], P, v["mde_" + P + "_deff3_lot"]), v["years"])
+
+
+def stage_run(hyps, run, m_lot, m_cum, path):
+    import json
+    out, ps = {}, {}
+    for h in run:
+        s, info = hyps[h]()
+        out[h] = {"info": info, "prim": PRIMS.get(h, PRIM), **{nm: summarize(s, nm) for nm in HZ}}; ps[h] = out[h][out[h]["prim"]]["primary"]["p"]
+    hl = K.stats2.holm(ps, 0.05, m_lot); hc = K.stats2.holm(ps, 0.05, m_cum)
+    for h in run:
+        v = out[h][out[h]["prim"]]
+        c = {"holm_lot": bool(hl[h]) and v["primary"]["mean"] > 0, "bate_nullB_95": v["nullB_pct"] >= 0.95,
+             "dif_nullB_p05": v["minus_nullB"]["mean"] > 0 and v["minus_nullB"]["p"] < 0.05,
+             "dif_nullC_p05": bool(v["minus_nullC"]) and v["minus_nullC"]["mean"] > 0 and v["minus_nullC"]["p"] < 0.05,
+             "ani_2din3": v["years_pos_share_n20"] >= 2 / 3, "fara_top5_pozitiv": v["mean_without_top5pct"] > 0}
+        c["CASTIGATOR"] = all(c.values()); c["holm_cum"] = bool(hc[h]); out[h]["verdict"] = c
+    json.dump(out, open(path, "w"), indent=1)
+    for h in run:
+        print(h, out[h]["info"])
+        for nm in HZ:
+            v = out[h][nm]; p = v["primary"]; b = v["minus_nullB"]; cc = v["minus_nullC"] or {"mean": float("nan"), "p": float("nan")}
+            print(h, nm + "h n", p["n"], "net %.4f [%.4f;%.4f] p=%.3g" % (p["mean"], *p["ci"], p["p"]),
+                  "brut %.4f cost %.4f | -nullB %.4f p=%.3g pct %.2f | -nullC %.4f p=%.3g | med %.4f castig %.0f%% fara top5 %.4f" % (
+                      v["gross"], v["cost"], b["mean"], b["p"], v["nullB_pct"], cc["mean"], cc["p"], v["median"], 100 * v["win"], v["mean_without_top5pct"]))
+            print("    ani", {y: (q[0], round(q[1], 4)) for y, q in v["years"].items()})
+        print(h, "VERDICT", out[h]["verdict"])

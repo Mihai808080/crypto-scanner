@@ -1,0 +1,11 @@
+{"pairs": 204, "coins_with_x": 188, "coin_days_with_z": 76343, "days_with_median": 2201, "ZT": 2.5, "events": 1601, "H1_short": 1030, "H2_long": 571}
+H1 24h n 1030 G 719 net -0.0041 [-0.0101;0.0020] p=0.186 brut -0.0015 cost 0.0026 | -nullB -0.0025 p=0.42 pct 0.20 | -nullC -0.0021 p=0.497 | med -0.0009 castig 49% fara top5 -0.0121
+    ani {2020: (2, -0.0489), 2021: (166, -0.0114), 2022: (185, -0.0127), 2023: (152, 0.007), 2024: (240, -0.0089), 2025: (220, 0.0044), 2026: (65, 0.004)}
+H1 72h n 1030 G 719 net -0.0032 [-0.0141;0.0078] p=0.569 brut -0.0006 cost 0.0026 | -nullB -0.0034 p=0.55 pct 0.31 | -nullC 0.0013 p=0.799 | med 0.0062 castig 52% fara top5 -0.0148
+    ani {2020: (2, 0.0016), 2021: (166, -0.0161), 2022: (185, -0.0094), 2023: (152, 0.0034), 2024: (240, -0.0021), 2025: (220, -0.0007), 2026: (65, 0.0198)}
+H1 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H2 24h n 571 G 432 net -0.0055 [-0.0125;0.0014] p=0.12 brut -0.0028 cost 0.0027 | -nullB -0.0024 p=0.51 pct 0.14 | -nullC -0.0037 p=0.349 | med -0.0101 castig 41% fara top5 -0.0156
+    ani {2021: (96, 0.0056), 2022: (74, -0.0184), 2023: (75, -0.0015), 2024: (133, 0.0068), 2025: (142, -0.0197), 2026: (51, -0.0063)}
+H2 72h n 571 G 432 net -0.0029 [-0.0188;0.0130] p=0.722 brut -0.0002 cost 0.0027 | -nullB -0.0005 p=0.95 pct 0.39 | -nullC -0.0009 p=0.89 | med -0.0114 castig 44% fara top5 -0.0198
+    ani {2021: (96, 0.0007), 2022: (74, -0.0255), 2023: (75, 0.0052), 2024: (133, 0.0126), 2025: (142, -0.0071), 2026: (51, -0.0172)}
+H2 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

@@ -1,0 +1,4 @@
+{'events': 32360, 'coins': 314, 'short': 15955, 'tp_med': 0.028352542372881206, 'sl_med': 0.027479091995221028}
+H1 n 32360 net -0.0028 [-0.0038;-0.0018] p=6.15e-08 brut -0.0001 cost 0.0027 | nullB -0.0027 pct 0.18 -nullB -0.0001 p=0.819 | -nullC -0.0001 p=0.784 | med -0.0030 castig 47% fara top5 -0.0066 tinta atinsa 38%
+ani {2021: (190, -0.0014), 2022: (6392, -0.0015), 2023: (5991, -0.0018), 2024: (8673, -0.0046), 2025: (8191, -0.0029), 2026: (2923, -0.0023)}
+VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': True}

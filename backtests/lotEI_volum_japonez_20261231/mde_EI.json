@@ -1,0 +1,30 @@
+{
+ "info": {
+  "pairs": 22,
+  "coins_with_x": 19,
+  "coin_days_with_z": 966,
+  "days_with_median": 205,
+  "ZT": 2.5,
+  "events": 12
+ },
+ "SHORT": {
+  "n_events": 12,
+  "clusters_G": 12,
+  "per_cluster": 1.0,
+  "mean_cost": 0.00225,
+  "share_long": 0.0,
+  "sigma_24": 0.0506214621599766,
+  "mde_24_deff3_lot": 0.0709101700533277,
+  "mde_24_deff3_cum": 0.11699989329285403,
+  "mde_24_icc0.2_lot": 0.04094000576857088,
+  "mde_24_icc0.2_cum": 0.06754991988778676,
+  "sigma_72": 0.08950275732934929,
+  "mde_72_deff3_lot": 0.12537480095712852,
+  "mde_72_deff3_cum": 0.20686508469187442,
+  "mde_72_icc0.2_lot": 0.0723851750821939,
+  "mde_72_icc0.2_cum": 0.11943361233278843,
+  "years": {
+   "2024": 12
+  }
+ }
+}

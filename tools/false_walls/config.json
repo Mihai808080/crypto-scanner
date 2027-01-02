@@ -1,0 +1,19 @@
+{
+  "simboluri": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "prag_usd": {
+    "BTCUSDT": 5000000,
+    "ETHUSDT": 3000000
+  },
+  "raport_mediana_minim": 20,
+  "confirmare_secunde": 5,
+  "distanta_minima": 0.0002,
+  "distanta_maxima": 0.02,
+  "sfarsit_fractie_din_varf": 0.3,
+  "reimprospatare_carte_minute": 15,
+  "pastrare_zile": 120,
+  "disc_liber_minim_gb": 2,
+  "flux_adancime": "100ms"
+}

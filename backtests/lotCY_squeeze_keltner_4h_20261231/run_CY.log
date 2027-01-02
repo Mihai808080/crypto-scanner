@@ -1,0 +1,2 @@
+H2 n 14966 net +0.064R p=0.279 brut +0.121 cost 0.055 fund -0.002 | -nullB +0.097 p=0.1 | nullC +0.016 -nullC +0.045 p=0.44 | ani+ 0.57 fara top5 -0.180 castig 36% risc 5.34% | {'holm_lot': False, 'bate_nullB_95': True, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+   ani {2020: (224, 0.211), 2021: (1415, -0.1), 2022: (2428, 0.278), 2023: (2536, -0.168), 2024: (3588, 0.141), 2025: (3344, 0.136), 2026: (1431, -0.11)}

@@ -1,0 +1,6 @@
+{"pairs": 133, "coins_with_x": 123, "coin_days_with_z": 64259, "days_with_median": 2045, "ZT": 2.5, "events": 793}
+SHORT 24h n 793 G 576 net 0.0040 [-0.0016;0.0095] p=0.162 brut 0.0065 cost 0.0025 | -nullB 0.0049 p=0.0918 pct 1.00 | -nullC 0.0027 p=0.354 | med 0.0084 castig 56% fara top5 -0.0033
+    ani {2021: (62, 0.0027), 2022: (117, 0.0017), 2023: (149, 0.0017), 2024: (189, 0.0086), 2025: (220, 0.0027), 2026: (56, 0.0054)}
+SHORT 72h n 793 G 576 net 0.0052 [-0.0044;0.0147] p=0.29 brut 0.0077 cost 0.0025 | -nullB 0.0022 p=0.66 pct 0.78 | -nullC -0.0001 p=0.988 | med 0.0083 castig 54% fara top5 -0.0064
+    ani {2021: (62, -0.0188), 2022: (117, 0.0117), 2023: (149, -0.0033), 2024: (189, 0.0078), 2025: (220, 0.0083), 2026: (56, 0.0195)}
+H1 (72h) VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': True, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

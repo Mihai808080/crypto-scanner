@@ -1,0 +1,20 @@
+H1 {'mondays': 352, 'days': 2458} n 352 net 0.0026 [-0.0013;0.0066] p=0.189 brut 0.0040 cost 0.0014 | nullB -0.0009 pct 1.00 -nullB 0.0035 p=0.0824 | -nullC 0.0031 p=0.127 | med 0.0006 castig 51% fara top5 -0.0026
+    ani {2020: (44, 0.0141), 2021: (52, -0.002), 2022: (52, -0.0013), 2023: (52, -0.0001), 2024: (53, 0.0074), 2025: (52, -0.0017), 2026: (47, 0.004)}
+H1 VERDICT {'holm_lot': False, 'bate_nullB_95': True, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H2 {'mondays': 302, 'days': 2114} n 302 net -0.0041 [-0.0102;0.0019] p=0.18 brut -0.0015 cost 0.0027 | nullB -0.0016 pct 0.18 -nullB -0.0025 p=0.413 | -nullC -0.0013 p=0.687 | med 0.0001 castig 50% fara top5 -0.0103
+    ani {2021: (49, -0.004), 2022: (52, -0.0058), 2023: (52, -0.0067), 2024: (53, 0.0014), 2025: (52, -0.0091), 2026: (44, -0.0)}
+H2 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+BTC_0 352 net 0.0026 brut 0.0040
+BTC_1 351 net -0.0017 brut -0.0003
+BTC_2 351 net 0.0031 brut 0.0045
+BTC_3 351 net -0.0037 brut -0.0023
+BTC_4 351 net -0.0010 brut 0.0004
+BTC_5 351 net -0.0010 brut 0.0004
+BTC_6 351 net -0.0011 brut 0.0003
+cos_0 302 net -0.0041 brut -0.0015
+cos_1 302 net -0.0035 brut -0.0008
+cos_2 302 net -0.0005 brut 0.0021
+cos_3 302 net -0.0044 brut -0.0018
+cos_4 302 net 0.0005 brut 0.0032
+cos_5 302 net -0.0004 brut 0.0023
+cos_6 302 net -0.0037 brut -0.0011

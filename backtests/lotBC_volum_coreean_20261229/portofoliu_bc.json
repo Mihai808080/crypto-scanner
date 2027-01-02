@@ -1,0 +1,23 @@
+{
+ "tranzactii": 1144,
+ "pozitii_simultane_max": 11,
+ "castig_total_in_N": 14.37,
+ "pe_an_in_N": {
+  "2020": 0.07,
+  "2021": 1.22,
+  "2022": 1.7,
+  "2023": 0.92,
+  "2024": 3.1,
+  "2025": 4.81,
+  "2026": 2.56
+ },
+ "scadere_maxima_in_N": -2.54,
+ "luni": 72,
+ "luni_pozitive": 48,
+ "luna_cea_mai_rea_in_N": -1.48,
+ "luna_cea_mai_buna_in_N": 1.98,
+ "sharpe_lunar_anualizat": 1.15,
+ "contributia_top10_tranzactii_in_N": 3.49,
+ "cea_mai_rea_tranzactie": -0.814,
+ "cea_mai_buna_tranzactie": 0.434
+}

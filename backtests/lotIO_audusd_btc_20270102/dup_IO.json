@@ -1,0 +1,20 @@
+{
+ "sus": {
+  "zile_aud": 408,
+  "fractii": {
+   "IE-H1 (USD/JPY >= p80)": 0.12,
+   "FY-H2 (USD/CNY <= p10)": 0.191,
+   "IK-H1/H2 (EUR/USD z >= 2)": 0.1
+  },
+  "duplicat": false
+ },
+ "jos": {
+  "zile_aud": 397,
+  "fractii": {
+   "ET-H1 (USD/JPY <= p10)": 0.068,
+   "FY-H1 (USD/CNY >= p90)": 0.186,
+   "IK-H3/H4 (EUR/USD z <= -2)": 0.126
+  },
+  "duplicat": false
+ }
+}

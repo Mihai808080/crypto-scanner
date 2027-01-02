@@ -1,0 +1,8 @@
+{"coins": 115, "formations": 287, "events": 1528, "H1": 1528}
+H1 24h n 1528 G 287 net -0.0056 [-0.0121;0.0009] p=0.0925 brut -0.0030 cost 0.0026 | nullB -0.0048 pct 0.28 -nullB -0.0005 p=0.888 | -nullC -0.0012 p=0.558 | med -0.0122 castig 41% fara top5 -0.0165
+    ani {2023: (64, 0.0175), 2024: (400, -0.0058), 2025: (804, -0.0069), 2026: (260, -0.0067)}
+H1 72h n 1528 G 287 net -0.0096 [-0.0199;0.0006] p=0.0655 brut -0.0070 cost 0.0026 | nullB -0.0039 pct 0.11 -nullB -0.0054 p=0.332 | -nullC -0.0042 p=0.187 | med -0.0164 castig 42% fara top5 -0.0257
+    ani {2023: (64, 0.0146), 2024: (400, -0.0008), 2025: (804, -0.0142), 2026: (260, -0.015)}
+H1 168h n 1528 G 287 net -0.0150 [-0.0297;-0.0002] p=0.0468 brut -0.0123 cost 0.0026 | nullB -0.0013 pct 0.14 -nullB -0.0133 p=0.119 | -nullC -0.0033 p=0.527 | med -0.0348 castig 41% fara top5 -0.0416
+    ani {2023: (64, 0.0363), 2024: (400, 0.0055), 2025: (804, -0.0267), 2026: (260, -0.0226)}
+H1 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

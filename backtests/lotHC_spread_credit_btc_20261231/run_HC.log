@@ -1,0 +1,6 @@
+H1 {'days_with_score': 2311, 'events': 176}
+H1 24h n 176 net -0.0041 [-0.0084;0.0001] p=0.0584 brut -0.0027 cost 0.0014 | -nullB -0.0017 p=0.45 pct 0.30 | -nullC -0.0010 p=0.64 | med -0.0031 castig 42% fara top5 -0.0074
+    ani {2020: (32, -0.0057), 2021: (24, 0.0113), 2022: (39, -0.0064), 2023: (14, -0.0032), 2024: (19, -0.0036), 2025: (25, -0.0036), 2026: (23, -0.0156)}
+H1 72h n 176 net -0.0036 [-0.0137;0.0065] p=0.481 brut -0.0022 cost 0.0014 | -nullB -0.0003 p=0.948 pct 0.45 | -nullC -0.0015 p=0.773 | med -0.0029 castig 45% fara top5 -0.0126
+    ani {2020: (32, -0.0002), 2021: (24, -0.0003), 2022: (39, 0.0131), 2023: (14, -0.0409), 2024: (19, -0.0038), 2025: (25, -0.0008), 2026: (23, -0.0203)}
+H1 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

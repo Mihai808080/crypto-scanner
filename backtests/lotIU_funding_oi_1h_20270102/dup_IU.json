@@ -1,0 +1,38 @@
+{
+ "H1": {
+  "n": 1024,
+  "HP": {
+   "pe_monedele_lotului": 279,
+   "suprapunere_24h": 0.5806451612903226,
+   "din_tot": 0.158203125
+  },
+  "HR": {
+   "pe_monedele_lotului": 178,
+   "suprapunere_24h": 0.5168539325842697,
+   "din_tot": 0.08984375
+  },
+  "HO": {
+   "pe_monedele_lotului": 178,
+   "suprapunere_24h": 0.9943820224719101,
+   "din_tot": 0.1728515625
+  }
+ },
+ "H3": {
+  "n": 2207,
+  "HP": {
+   "pe_monedele_lotului": 590,
+   "suprapunere_24h": 0.5322033898305085,
+   "din_tot": 0.14227458087902128
+  },
+  "HR": {
+   "pe_monedele_lotului": 403,
+   "suprapunere_24h": 0.3598014888337469,
+   "din_tot": 0.06570004531037607
+  },
+  "HO": {
+   "pe_monedele_lotului": 403,
+   "suprapunere_24h": 1.0,
+   "din_tot": 0.18260081558676938
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{"coins": 613, "days": 302, "crash_days": 302, "events": 3726, "H2": 3726}
+H2 24h n 3726 G 302 net -0.0031 [-0.0109;0.0046] p=0.429 brut -0.0006 cost 0.0025 | nullB -0.0017 pct 0.16 -nullB -0.0017 p=0.664 | nullC -0.0046 -nullC 0.0015 p=0.421 | med -0.0072 castig 45% fara top5 -0.0177
+    ani {2021: (452, -0.0048), 2022: (563, 0.0041), 2023: (627, -0.0063), 2024: (872, 0.0008), 2025: (877, -0.0081), 2026: (335, -0.0044)}
+H2 72h n 3726 G 302 net -0.0011 [-0.0123;0.0101] p=0.845 brut 0.0014 cost 0.0025 | nullB -0.0003 pct 0.38 -nullB -0.0009 p=0.88 | nullC -0.0022 -nullC 0.0010 p=0.741 | med -0.0139 castig 44% fara top5 -0.0254
+    ani {2021: (452, 0.008), 2022: (563, 0.0053), 2023: (627, 0.0006), 2024: (872, -0.0034), 2025: (877, -0.0018), 2026: (335, -0.0198)}
+H2 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

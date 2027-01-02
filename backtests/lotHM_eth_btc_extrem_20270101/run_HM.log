@@ -1,0 +1,18 @@
+H1 {'days_with_score': 2276, 'events': 155}
+H1 24h n 155 net -0.0017 [-0.0032;-0.0001] p=0.0369 brut -0.0003 cost 0.0014 | -nullB -0.0002 p=0.807 pct 0.39 | -nullC -0.0007 p=0.396 | med -0.0024 castig 39% fara top5 -0.0030
+    ani {2022: (13, -0.0012), 2023: (37, -0.0013), 2024: (65, -0.0012), 2025: (40, -0.0028)}
+H1 72h n 155 net -0.0011 [-0.0046;0.0024] p=0.534 brut 0.0003 cost 0.0014 | -nullB 0.0004 p=0.803 pct 0.65 | -nullC -0.0014 p=0.43 | med -0.0026 castig 42% fara top5 -0.0045
+    ani {2022: (13, 0.0049), 2023: (37, 0.0001), 2024: (65, -0.0001), 2025: (40, -0.0058)}
+H1 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H3 {'days_with_score': 2276, 'events': 428}
+H3 24h n 428 net -0.0015 [-0.0025;-0.0004] p=0.00869 brut -0.0001 cost 0.0014 | -nullB 0.0002 p=0.726 pct 0.64 | -nullC -0.0003 p=0.532 | med -0.0025 castig 37% fara top5 -0.0031
+    ani {2022: (33, -0.0005), 2023: (94, -0.0006), 2024: (184, -0.0012), 2025: (117, -0.0028)}
+H3 72h n 428 net -0.0011 [-0.0031;0.0009] p=0.285 brut 0.0003 cost 0.0014 | -nullB 0.0006 p=0.573 pct 0.68 | -nullC -0.0011 p=0.291 | med -0.0032 castig 40% fara top5 -0.0044
+    ani {2022: (33, 0.0036), 2023: (94, 0.0004), 2024: (184, 0.0005), 2025: (117, -0.0061)}
+H3 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}
+H4 {'days_with_score': 2276, 'events': 121}
+H4 24h n 121 net -0.0022 [-0.0062;0.0018] p=0.275 brut -0.0008 cost 0.0014 | -nullB 0.0009 p=0.654 pct 0.64 | -nullC 0.0007 p=0.736 | med 0.0011 castig 54% fara top5 -0.0049
+    ani {2021: (113, -0.0027), 2022: (5, 0.0025), 2025: (3, 0.0067)}
+H4 72h n 121 net -0.0055 [-0.0123;0.0013] p=0.112 brut -0.0041 cost 0.0014 | -nullB 0.0002 p=0.943 pct 0.53 | -nullC -0.0017 p=0.629 | med -0.0006 castig 49% fara top5 -0.0102
+    ani {2021: (113, -0.0067), 2022: (5, 0.0115), 2025: (3, 0.0112)}
+H4 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

@@ -1,0 +1,6 @@
+H2 {'events': 406, 'zile_scor': 3042}
+H2 24h n 406 net 0.0032 [-0.0017;0.0080] p=0.201 brut 0.0046 cost 0.0014 | -nullB 0.0044 p=0.0812 pct 1.00 | -nullC 0.0002 p=0.924 | med -0.0012 castig 48% fara top5 -0.0025
+    ani {2021: (50, 0.0083), 2022: (128, 0.0024), 2023: (62, 0.0032), 2024: (52, -0.0005), 2025: (66, 0.0034), 2026: (48, 0.0034)}
+H2 72h n 406 net 0.0024 [-0.0057;0.0106] p=0.559 brut 0.0038 cost 0.0014 | -nullB 0.0039 p=0.348 pct 0.90 | -nullC -0.0111 p=0.00864 | med 0.0020 castig 53% fara top5 -0.0058
+    ani {2021: (50, 0.0207), 2022: (128, -0.0093), 2023: (62, 0.0078), 2024: (52, -0.0038), 2025: (66, 0.0131), 2026: (48, -0.0002)}
+H2 VERDICT {'holm_lot': False, 'bate_nullB_95': False, 'dif_nullB_p05': False, 'dif_nullC_p05': False, 'ani_2din3': False, 'fara_top5_pozitiv': False, 'CASTIGATOR': False, 'holm_cum': False}

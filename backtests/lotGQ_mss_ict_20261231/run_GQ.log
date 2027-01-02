@@ -1,0 +1,15 @@
+D:\cs-wt-lotAY\backtests\lotGQ_mss_ict_20261231\stats_gq.py:49: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  for x in X: ys.setdefault(dt.datetime.utcfromtimestamp(x["t"] / 1000).year, []).append(x["r"])
+D:\cs-wt-lotAY\backtests\lotGQ_mss_ict_20261231\stats_gq.py:57: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  "prima": str(dt.datetime.utcfromtimestamp(X[0]["t"] / 1000).date()), "ultima": str(dt.datetime.utcfromtimestamp(X[-1]["t"] / 1000).date())}
+REF: n=12642 (310 monede, 2021-12-21..2026-11-30) bani=-0.043 CI[-0.070;-0.017] p=0.0013 motor=-0.028 castig=49% umplere=0.75 jum=-0.050/-0.037 faraTop1=-0.067 total=-547 vsREF=+0.000 iesiri={'TP': 3819, 'STOP': 4295, 'SUPERSEDED': 4497, 'INVALID': 31}
+   ani {2021: (56, -0.184), 2022: (2170, -0.023), 2023: (2398, -0.083), 2024: (3352, -0.036), 2025: (3320, -0.024), 2026: (1346, -0.063)}
+A: n=1457 (258 monede, 2021-12-21..2026-11-30) bani=-0.049 CI[-0.107;+0.009] p=0.0979 motor=-0.035 castig=53% umplere=0.73 jum=-0.077/-0.021 faraTop1=-0.071 total=-71 vsREF=-0.006 iesiri={'TP': 486, 'SUPERSEDED': 520, 'STOP': 451}
+   ani {2021: (4, 0.121), 2022: (231, 0.01), 2023: (258, -0.011), 2024: (431, -0.133), 2025: (370, -0.018), 2026: (163, -0.043)}
+   VERDICT {'holm_lot': False, 'bate_REF': False, 'ani_2din3': False, 'fara_top1_pozitiv': False, 'ambele_jumatati': False, 'CASTIGATOR': False, 'holm_cum': False}
+B15: n=5894 (299 monede, 2021-12-21..2026-11-28) bani=-0.137 CI[-0.206;-0.068] p=0.0001 motor=-0.091 castig=28% umplere=1.00 jum=-0.084/-0.189 faraTop1=-0.195 total=-805 vsREF=-0.093 iesiri={'STOP': 4216, 'TP': 1678}
+   ani {2021: (63, -0.319), 2022: (985, -0.055), 2023: (981, -0.048), 2024: (1581, -0.218), 2025: (1740, -0.158), 2026: (544, -0.118)}
+   VERDICT {'holm_lot': False, 'bate_REF': False, 'ani_2din3': False, 'fara_top1_pozitiv': False, 'ambele_jumatati': False, 'CASTIGATOR': False, 'holm_cum': False}
+B1H: n=1918 (266 monede, 2021-12-24..2026-11-18) bani=-0.092 CI[-0.197;+0.014] p=0.0883 motor=-0.069 castig=28% umplere=1.00 jum=-0.088/-0.095 faraTop1=-0.157 total=-176 vsREF=-0.048 iesiri={'TP': 536, 'STOP': 1382}
+   ani {2021: (3, 1.935), 2022: (322, -0.048), 2023: (348, -0.145), 2024: (561, -0.139), 2025: (502, -0.097), 2026: (182, 0.06)}
+   VERDICT {'holm_lot': False, 'bate_REF': False, 'ani_2din3': False, 'fara_top1_pozitiv': False, 'ambele_jumatati': False, 'CASTIGATOR': False, 'holm_cum': False}

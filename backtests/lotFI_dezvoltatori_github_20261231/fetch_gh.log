@@ -1,0 +1,129 @@
+mapate CoinGecko: 539 din 613
+0 0GUSDT 0gfoundation/0g-storage-node
+5 1000CHEEMSUSDT None
+10 1000WHYUSDT None
+15 2ZUSDT doublezerofoundation/network-shapley
+20 ACTUSDT None
+25 AEVOUSDT aevoxyz/aevo-sdk
+30 AINUSDT None
+35 AKEUSDT akedoorg/akedo
+40 ALLOUSDT allora-network/allora-chain
+45 ANKRUSDT Ankr-network/game-unity-sdk
+50 ARIAUSDT None
+55 ARXUSDT arcium-hq/examples
+60 ATOMUSDT cosmos/cosmos-sdk
+65 AVAUSDT AVA-Foundation/AVA-Plus-Rewards
+70 AZTECUSDT None
+75 BAKEUSDT BakeryProject/bakery-swap-core
+80 BANKUSDT Lorenzo-Protocol/lorenzo
+85 BATUSDT brave-intl/publishers
+90 BICOUSDT bcnmy/metatx-standard
+95 BLESSUSDT blessnetwork/b7s
+100 BNXUSDT None
+105 BSBUSDT BlockStreet-finance/everst-protocol
+110 BTSUSDT bitshares/bitshares-core
+115 C98USDT coin98/coin98-token-contract
+120 CCUSDT None
+125 CFXUSDT Conflux-Chain/conflux-rust
+130 CHRUSDT chromaway/ngcccbase
+135 COAIUSDT None
+140 COTIUSDT coti-io/confidentiality-contracts
+145 CTSIUSDT cartesi/machine-emulator
+150 CYBERUSDT None
+155 DENTUSDT None
+160 DODOUSDT None
+165 DUSDT None
+170 EDGEUSDT None
+175 ENJUSDT enjin/erc-1155
+180 ESPORTSUSDT None
+185 EULUSDT euler-xyz/euler-vault-kit
+190 FIDAUSDT Bonfida/token-vesting
+195 FLUIDUSDT instadapp/dsa-connect
+200 FORTHUSDT ampleforth/Forth
+205 FUSDT SynFutures/oyster-sdk
+210 GIGGLEUSDT None
+215 GOATUSDT None
+220 GTCUSDT gitcoinco/gitcoinco
+225 HEIUSDT litentry/heima
+230 HNTUSDT helium/erlang-hbbft
+235 HUSDT humanity-org/hp-basic-token
+240 IDEXUSDT idexio/IDEXd
+245 INUSDT infinit-xyz/infinit-cli
+250 IOUSDT ionet-official/io_launch_binaries
+255 JELLYJELLYUSDT None
+260 KAITOUSDT None
+265 KEEPUSDT keep-network/keep-core
+270 KLAYUSDT klaytn/klaytn
+275 LABUSDT None
+280 LIGHTUSDT bitlightlabs/bitlight-rgb20-contract
+285 LQTYUSDT liquity/dev
+290 MAGICUSDT TreasureProject/treasure-project-contracts
+295 MASKUSDT DimensionDev/Maskbook
+300 MBOXUSDT mobox-lab/mobox-platform
+305 METISUSDT MetisProtocol/metis
+310 MIRAUSDT None
+315 MONUSDT None
+320 MTLUSDT MetalPay/metal-token
+325 NAORISUSDT None
+330 NILUSDT NillionNetwork/nillion-python-starter
+335 NXPCUSDT NEXPACE-Limited/msn-contract
+340 OLUSDT bigtimestudios/big-time-erc20-token
+345 ONTUSDT ontio/ontology
+350 ORBSUSDT orbs-network/orbs-spec
+355 OXTUSDT OrchidTechnologies/orchid
+360 PHBUSDT PhoenixGlobal/CPX-Wallet-Android
+365 POLUSDT 0xPolygon/bor
+370 PORTALUSDT None
+375 PROVEUSDT succinctlabs/sp1
+380 QTUMUSDT qtumproject/qtum
+385 RAYUSDT raydium-io/raydium-clmm
+390 REIUSDT None
+395 RIFUSDT riflabs/RIF-Token
+400 RONINUSDT None
+405 RVNUSDT RavenProject/Ravencoin
+410 SANDUSDT thesandboxgame/sandbox-smart-contracts
+415 SEIUSDT sei-protocol/sei-chain
+420 SIRENUSDT None
+425 SLERFUSDT None
+430 SOLVUSDT solv-finance/erc-3525
+435 SPELLUSDT None
+440 SSVUSDT ssvlabs/ssv
+445 STGUSDT stargate-protocol/stargate
+450 SUNUSDT None
+455 SXPUSDT None
+460 TACUSDT src-company/tacit
+465 THETAUSDT thetatoken/theta-protocol-ledger
+470 TOWNSUSDT towns-protocol/towns
+475 TROYUSDT None
+480 TUSDT threshold-network/keep-core
+485 UMAUSDT UMAprotocol/protocol
+490 USUSDT Talus-Network/nexus
+495 VFYUSDT zkVerify/zkVerify
+500 VVVUSDT None
+505 WETUSDT None
+510 XCNUSDT Onyx-Protocol/Chain-Core
+515 XTZUSDT tezos/tezos-mirror
+520 YFIUSDT yearn/iearn-finance
+525 ZEREBROUSDT None
+530 ZKJUSDT None
+535 ZRXUSDT 0xProject/0x-monorepo
+repo-uri: 356
+gh 0 00labs/huma-signals 27
+gh 20 BakeryProject/bakery-swap-core 0
+gh 40 EspressoSystems/jellyfish 130
+gh 60 LumiaChain/agglayer-lumia-to-l2 1
+gh 80 OrderlyNetwork/js-sdk 166
+gh 100 SuperFarmDAO/SuperFarm-Contracts 39
+gh 120 aevoxyz/aevo-sdk 4
+gh 140 bigtimestudios/big-time-erc20-token 4
+gh 160 chainbase-labs/Agentkey 17
+gh 180 doublezerofoundation/network-shapley 10
+gh 200 gmx-io/gmx-synthetics 172
+gh 220 instadapp/dsa-connect 160
+gh 240 livepeer/livepeerjs 98
+gh 260 oceanprotocol/market 176
+gh 280 pyth-network/pyth-crosschain 313
+gh 300 shibaone/static 88
+gh 320 superrare/pixura-contracts 38
+gh 340 vechain/thor 314
+gata 356

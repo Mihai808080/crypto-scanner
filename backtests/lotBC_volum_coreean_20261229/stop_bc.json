@@ -1,0 +1,30 @@
+{
+ "fara_stop": {
+  "medie": 0.0126,
+  "p": 0.0009,
+  "stopuri_atinse": 0,
+  "cea_mai_rea": -0.814,
+  "fara_top5": 0.0005
+ },
+ "stop_15%": {
+  "medie": 0.0089,
+  "p": 0.0145,
+  "stopuri_atinse": 153,
+  "cea_mai_rea": -0.189,
+  "fara_top5": -0.0032
+ },
+ "stop_25%": {
+  "medie": 0.0102,
+  "p": 0.0063,
+  "stopuri_atinse": 51,
+  "cea_mai_rea": -0.267,
+  "fara_top5": -0.0019
+ },
+ "stop_40%": {
+  "medie": 0.0111,
+  "p": 0.0034,
+  "stopuri_atinse": 19,
+  "cea_mai_rea": -0.417,
+  "fara_top5": -0.0011
+ }
+}
